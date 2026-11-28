@@ -216,6 +216,8 @@ Deno.serve(async (req: Request) => {
           ubicacion_ciudad: sanitizeGeographicText(row.ubicacion_ciudad),
           direccion_avistamiento: sanitizeGeographicText(row.direccion_avistamiento),
           descripcion: sanitizeGeographicText(row.descripcion),
+        detalle_sonido: sanitizeGeographicText(row.detalle_sonido),
+        comentarios_adicionales: sanitizeGeographicText(row.comentarios_adicionales),
         });
         if (encoder.encode(JSON.stringify(allCases)).byteLength > MAX_CASE_CONTEXT_BYTES) {
           return json(413, {
