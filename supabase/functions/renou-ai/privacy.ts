@@ -9,7 +9,7 @@ function normalize(value: unknown): string {
   return String(value);
 }
 
-export function sanitizeGeographicText(value: unknown, maxLength = 4000): string {
+export function sanitizeGeographicText(value: unknown, maxLength = Number.MAX_SAFE_INTEGER): string {
   return normalize(value)
     .normalize("NFC")
     .replace(/[\r\n\t]+/g, " ")
