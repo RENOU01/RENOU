@@ -51,16 +51,6 @@ function normalize(value: unknown): string {
   return String(value);
 }
 
-function scoreCase(row: Record<string, unknown>, terms: string[]): number {
-  const fields = [
-    "tipo", "ce", "ie", "resultado", "fecha", "hora",
-    "referencia_temporal", "ubicacion_textual", "ubicacion_detalle",
-    "ubicacion_ciudad", "direccion_avistamiento", "descripcion", "D1", "D2", "D3", "D4", "D5",
-    "E1", "E2", "E3", "F1", "F3",
-  ];
-  const haystack = fields.map((key) => normalize(row[key])).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
-  return terms.reduce((total, term) => total + (haystack.includes(term) ? 1 : 0), 0);
-}
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
@@ -275,7 +265,7 @@ Deno.serve(async (req: Request) => {
       "Puedes utilizar país, departamento, ciudad y dirección del avistamiento registrados en cada caso para análisis geográficos agregados y comparaciones territoriales.",
       "La descripción del fenómeno y la dirección del avistamiento son datos del hecho investigado, no datos del domicilio del denunciante. Consérvalos para el análisis; no elimines números de calles, rutas, padrones ni referencias geográficas.",
       "Las coordenadas GPS latitud y longitud son datos numéricos originales; no redondees, no trunques y no conviertas su precisión. Usa el valor completo recibido desde la base de datos.",
-      "El contexto incluye un análisis geoespacial calculado sobre todos los casos autorizados recorridos y los expedientes completos de todos esos casos.");
+      "El contexto incluye un análisis geoespacial calculado sobre todos los casos autorizados recorridos y los expedientes completos de todos esos casos.",
       "Las coordenadas latitud y longitud se conservan con toda la precisión numérica almacenada en RENOU; no las redondees ni supongas una precisión adicional.",
       "Utiliza los conteos de pares cercanos y sus identificadores para analizar proximidad a menos de 1, 5, 10 y 25 km. Los ejemplos de pares son una muestra de los pares más cercanos, no la totalidad.",
       "Cuando la consulta pregunte por distancias o concentraciones, basa la respuesta en las métricas geoespaciales del contexto y cita los identificadores RENOU disponibles.",
