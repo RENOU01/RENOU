@@ -30,23 +30,22 @@ Deno.test("free text preserves ordinary case questions and descriptive phrases",
   }
 });
 
-Deno.test("geographic sanitization removes common personal identifiers", () => {
-  const value = "Canelones +598 99 123 456 juan@example.com 4.567.890-1";
+Deno.test("geographic sanitization preserves street numbers, routes, dates and coordinates", () => {
+  const value = "Av. 18 de Julio 1234, Ruta 8 km 42.5, coordenadas -34.905812, -56.191347, fecha 2026-11-13";
   const sanitized = sanitizeGeographicText(value);
-  if (/\+598|099|@|4\.567\.890-1/.test(sanitized)) {
-    throw new Error(`Quedó un identificador personal: ${sanitized}`);
-  }
+  if (sanitized !== value) throw new Error(`Se alteró información geográfica: ${sanitized}`);
 });
 
-Deno.test("geographic sanitization preserves dates, RENOU IDs and place names", () => {
-  const value = "Montevideo, caso RENOU-2026-000001, fecha 2026-11-13";
+Deno.test("geographic sanitization removes explicit contact details but preserves location numbers", () => {
+  const value = "Ruta 8 km 42, teléfono 099 123 456, contacto juan@example.com, CI 4.567.890-1";
   const sanitized = sanitizeGeographicText(value);
-  if (sanitized !== value) throw new Error(`Se alteró texto no personal: ${sanitized}`);
+  if (!sanitized.includes("Ruta 8 km 42")) throw new Error("Se eliminó una referencia geográfica");
+  if (/099 123 456|@|4\.567\.890-1/.test(sanitized)) throw new Error(`Quedó un dato personal: ${sanitized}`);
 });
 
-Deno.test("geographic sanitization enforces the output length", () => {
-  const sanitized = sanitizeGeographicText("Canelones".repeat(30), 40);
-  if (sanitized.length > 40) throw new Error("No se respetó el límite de longitud");
+Deno.test("geographic sanitization enforces only the explicit safety length cap", () => {
+  const sanitized = sanitizeGeographicText("Canelones ".repeat(500), 40);
+  if (sanitized.length > 40) throw new Error("No se respetó el límite solicitado");
 });
 
 Deno.test("only active investigators receive research scope", () => {
@@ -54,7 +53,7 @@ Deno.test("only active investigators receive research scope", () => {
   if (resolveAccessScope(false) !== "public") throw new Error("Usuario sin ficha activa debe conservar alcance público");
 });
 
-Deno.test("public scope never passes an authenticated non-investigator ID to the privileged cases RPC", () => {
+Deno.test("public scope never passes a non-investigator ID to the privileged cases RPC", () => {
   if (resolveCasesUserId("public", "user-123") !== null) throw new Error("El alcance público debe enviar p_user_id null");
   if (resolveCasesUserId("research", "investigator-123") !== "investigator-123") throw new Error("El investigador activo debe conservar su ID");
   if (resolveCasesUserId("research", null) !== null) throw new Error("No debe inventarse un ID de investigador");
