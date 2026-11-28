@@ -10,9 +10,9 @@
 - No devuelve expedientes al navegador; devuelve únicamente respuesta y contadores.
 - La RPC no selecciona nombres, correos, teléfonos, identidad de personas, dirección aproximada (`C4dir`), detalle libre del sonido (`D5d`) ni metadatos administrativos. Los campos de ubicación incluidos (`C4p`, `C4d`, `C4c`) describen país, departamento y ciudad del caso; son texto aportado en el formulario y deben seguir considerándose datos no confiables, no identidad verificada.
 - La clave Gemini se obtiene de `GEMINI_API_KEY`, como secreto de Supabase.
-- Antes de enviar a Gemini, país, departamento y ciudad pasan por normalización, límite de longitud y filtros básicos de correo/teléfono. Es una defensa adicional, no una garantía de anonimización; no se envían dirección aproximada ni campos libres excluidos por la RPC.
+- Antes de enviar a Gemini, los textos de ubicación, dirección del avistamiento y descripción pasan por normalización y filtros de contacto explícito. Se conservan números de calle, rutas, padrones y referencias geográficas; no se eliminan números aislados por parecer teléfonos. Es una defensa adicional, no una garantía de anonimización.
 
-## Requisitos previos
+## Precisión geográfica y alcance de datos\n\n- `latitud` y `longitud` se entregan directamente desde `numeric(9,6)` sin `round()`, truncamiento ni conversión a dos decimales. Se conserva toda la precisión almacenada en PostgreSQL (seis decimales en el esquema actual).\n- La dirección `C4dir` y `descripcion` corresponden al avistamiento y se incluyen para el análisis del fenómeno. No deben confundirse con domicilio ni datos de contacto del denunciante.\n\n## Requisitos previos
 
 1. Ejecutar `sql/renou_ai_keyset_pagination.sql`.
 2. Ejecutar `sql/renou_ai_rate_limit.sql`.
