@@ -12,23 +12,22 @@ function normalize(value: unknown): string {
 export function sanitizeGeographicText(value: unknown, maxLength = 4000): string {
   return normalize(value)
     .normalize("NFC")
-    .replace(/[\\r\\n\\t]+/g, " ")
-    .replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, "[dato personal omitido]")
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[dato personal omitido]")
     // Solo elimina teléfonos/documentos cuando están identificados expresamente como tales.
     // No elimina números sueltos: pueden ser números de puerta, rutas, padrones o referencias.
-    .replace(/\\b(?:tel[eé]fono|celular|m[oó]vil|contacto|llamar al)\\s*[:：#-]?\\s*\\+?[0-9][0-9 .()/-]{5,}[0-9]/gi, "[dato personal omitido]")
-    .replace(/\\b(?:c[eé]dula|documento|CI)\\s*[:：#-]?\\s*\\d{1,2}\\.?\\d{3}\\.?\\d{3}-?\\d\\b/gi, "[dato personal omitido]")
-    .replace(/\\s+/g, " ")
+    .replace(/\b(?:tel[eé]fono|celular|m[oó]vil|contacto|llamar al)\s*[:：#-]?\s*\+?[0-9][0-9 .()/-]{5,}[0-9]/gi, "[dato personal omitido]")
+    .replace(/\b(?:c[eé]dula|documento|CI)\s*[:：#-]?\s*\d{1,2}\.?\d{3}\.?\d{3}-?\d\b/gi, "[dato personal omitido]")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, maxLength);
 }
 
 export function containsLikelyPersonalData(value: string): boolean {
-  const email = /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i;
-  const phone = /(?<![A-Z0-9.-])(?:\\+\\d{1,3}[\\s().-]?)?(?:\\d{2,4}[\\s().-]){1,3}\\d{3,4}(?![A-Z0-9.-])|\\b\\d{8,15}\\b/;
-  const uruguayId = /\\b\\d{1,2}\\.?\\d{3}\\.?\\d{3}-?\\d\\b/;
-  // Heurística contextual: evita confundir "testigo de luz" o "persona observó" con nombres.
-  const identifiedPerson = /\\b(?:[Tt]estigo|[Dd]enunciante|[Rr]eportante|[Ii]nvestigador(?:a)?|[Ss]eñor|[Ss]eñora|[Ss]r\\.?|[Ss]ra\\.?)(?:\\s*[:：]\\s*(?:(?:llamado|de nombre|identificado como)\\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}|\\s+(?:(?:llamado|de nombre|identificado como)\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?))\\b/u;
+  const email = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+  const phone = /(?<![A-Z0-9.-])(?:\+\d{1,3}[\s().-]?)?(?:\d{2,4}[\s().-]){1,3}\d{3,4}(?![A-Z0-9.-])|\b\d{8,15}\b/;
+  const uruguayId = /\b\d{1,2}\.?\d{3}\.?\d{3}-?\d\b/;
+  const identifiedPerson = /\b(?:[Tt]estigo|[Dd]enunciante|[Rr]eportante|[Ii]nvestigador(?:a)?|[Ss]eñor|[Ss]eñora|[Ss]r\.?|[Ss]ra\.?)(?:\s*[:：]\s*(?:(?:llamado|de nombre|identificado como)\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}|\s+(?:(?:llamado|de nombre|identificado como)\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?))\b/u;
   return email.test(value) || phone.test(value) || uruguayId.test(value) || identifiedPerson.test(value);
 }
 
