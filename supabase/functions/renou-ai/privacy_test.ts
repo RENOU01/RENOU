@@ -43,6 +43,11 @@ Deno.test("geographic sanitization removes explicit contact details but preserve
   if (/099 123 456|@|4\.567\.890-1/.test(sanitized)) throw new Error(`Quedó un dato personal: ${sanitized}`);
 });
 
+Deno.test("geographic sanitization does not silently truncate long public descriptions", () => {
+  const longText = "Descripción pública del fenómeno. ".repeat(300);
+  if (sanitizeGeographicText(longText) !== longText) throw new Error("Se truncó una descripción pública");
+});
+
 Deno.test("geographic sanitization enforces only the explicit safety length cap", () => {
   const sanitized = sanitizeGeographicText("Canelones ".repeat(500), 40);
   if (sanitized.length > 40) throw new Error("No se respetó el límite solicitado");
