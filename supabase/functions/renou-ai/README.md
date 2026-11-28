@@ -8,7 +8,7 @@
 - Investigador: publicados y no publicados, tras validar JWT y cuenta activa.
 - Nunca acepta `user_id`, rol, alcance ni permisos desde el cuerpo de la petición.
 - No devuelve expedientes al navegador; devuelve únicamente respuesta y contadores.
-- La RPC no selecciona nombres, correos, teléfonos, identidad de personas, dirección aproximada (`C4dir`), detalle libre del sonido (`D5d`) ni metadatos administrativos. Los campos de ubicación incluidos (`C4p`, `C4d`, `C4c`) describen país, departamento y ciudad del caso; son texto aportado en el formulario y deben seguir considerándose datos no confiables, no identidad verificada.
+- La RPC no selecciona nombres, correos, teléfonos, identidad de personas, detalle libre del sonido (`D5d`) ni metadatos administrativos. Incluye `C4dir` (dirección del avistamiento) y `descripcion`, porque describen el fenómeno y su ubicación, no el domicilio del denunciante. Los textos aportados en el formulario siguen considerándose no confiables.
 - La clave Gemini se obtiene de `GEMINI_API_KEY`, como secreto de Supabase.
 - Antes de enviar a Gemini, los textos de ubicación, dirección del avistamiento y descripción pasan por normalización y filtros de contacto explícito. Se conservan números de calle, rutas, padrones y referencias geográficas; no se eliminan números aislados por parecer teléfonos. Es una defensa adicional, no una garantía de anonimización.
 
@@ -32,7 +32,7 @@ supabase functions deploy renou-ai
 
 ## Historial completo y límites de esta fase
 
-La RPC usa paginación por cursor sobre el identificador único del caso, sin OFFSET ni techo fijo de 100.000 filas. La Edge Function recorre todas las páginas y calcula agregaciones por año y tipo; conserva en memoria únicamente los 35 casos con mayor coincidencia, no el historial entero.
+La RPC usa paginación por cursor sobre el identificador único del caso, sin OFFSET ni techo fijo de filas. La Edge Function recorre todas las páginas y prepara los expedientes completos para Gemini, además de agregaciones por año, tipo y proximidad geográfica. No selecciona únicamente los casos que coinciden con palabras de la consulta.
 
 Si no puede completar el recorrido dentro del tiempo máximo preventivo, devuelve un error y no genera una respuesta parcial. Aunque la paginación no tiene techo por cantidad de filas, el tiempo de ejecución de Edge Functions sí impone un límite práctico. Antes de habilitarla con un historial grande, se debe medir la duración real y, si es necesario, trasladar búsqueda y agregaciones a PostgreSQL para evitar descargar todos los registros en cada consulta.
 
@@ -42,7 +42,7 @@ La función de control horario depura como máximo 500 registros vencidos por co
 
 El límite público usa únicamente `cf-connecting-ip`, encabezado que la plataforma Supabase establece para las solicitudes; si no está presente, utiliza un único grupo compartido. No se confía en `x-real-ip`. La documentación de Supabase identifica `cf-connecting-ip` como encabezado establecido por la plataforma. CORS no evita llamadas desde clientes no navegador y no es una defensa contra abuso.
 
-La coincidencia de casos es léxica inicial, no búsqueda semántica.
+La consulta envía a Gemini todos los expedientes del alcance autorizado, dentro de un límite preventivo de 900 KB de contexto. Si el conjunto supera ese tamaño, la función rechaza la solicitud y no envía una muestra parcial. Para historiales mayores se requiere procesamiento por lotes con síntesis acumulativa o agregaciones en PostgreSQL; no se debe afirmar que el modelo analizó el historial completo cuando el límite impide hacerlo.
 
 ## Estado
 
@@ -52,7 +52,7 @@ Este código no despliega nada ni activa Gemini. Las dos opciones de configuraci
 ## Análisis geoespacial y precisión de coordenadas
 
 - La RPC entrega latitud y longitud como valores numéricos originales, sin redondeo ni truncamiento.
-- La Edge Function conserva esos valores y ejecuta el análisis de proximidad sobre todos los casos autorizados recorridos, no únicamente sobre los 35 casos seleccionados para detalle textual.
+- La Edge Function conserva esos valores y ejecuta el análisis de proximidad sobre todos los casos autorizados recorridos, además de incluir los expedientes completos en el contexto cuando el tamaño preventivo lo permite.
 - El módulo geoespacial calcula distancias Haversine y cuenta pares a menos de 1, 5, 10 y 25 km. Incluye una muestra de hasta 12 pares más cercanos dentro de 5 km, con identificadores RENOU y fechas disponibles.
 - Los pares son coincidencias de proximidad entre ubicaciones de incidentes; no prueban causalidad ni deben utilizarse para identificar denunciantes, testigos o investigadores.
 - Los casos sin coordenadas y las coordenadas fuera de rango se contabilizan por separado.
