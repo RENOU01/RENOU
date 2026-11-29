@@ -104,3 +104,6 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - El predicado del bucket `renou-media` se movió de `public` a `private`; la política Storage sigue operativa y la función ya no se publica como RPC.
 - Migraciones aplicadas: `sql/renou_views_security_invoker.sql` y `sql/renou_storage_private_helper.sql`.
 - La migración de cierre directo de `crear_avistamiento` continúa pendiente hasta confirmar que hCaptcha está configurado y que el nuevo formulario registra casos reales.
+
+- La operación destructiva `admin_vaciar_bd` conserva la restricción de cuenta raíz y ahora exige además que esa cuenta siga activa y sea administradora. Cambio aplicado y verificado; el rol `anon` no puede ejecutarla.
+- Migración aplicada: `sql/renou_admin_root_active_check.sql`.
