@@ -43,7 +43,14 @@ Deno.test("geographic sanitization removes explicit contact details but preserve
   if (/099 123 456|@|4\.567\.890-1/.test(sanitized)) throw new Error(`Quedó un dato personal: ${sanitized}`);
 });
 
-Deno.test("geographic sanitization removes explicitly labeled witness names", () => {\n  const value = "Avistamiento en Ruta 8 km 42. Testigo: Juan Pérez. Objeto luminoso al norte." ;\n  const sanitized = sanitizeGeographicText(value);\n  if (sanitized.includes("Juan Pérez")) throw new Error("No se eliminó el nombre explícito del testigo");\n  if (!sanitized.includes("Ruta 8 km 42")) throw new Error("Se perdió la ubicación del fenómeno");\n});\n\nDeno.test("geographic sanitization does not silently truncate long public descriptions", () => {
+Deno.test("geographic sanitization removes explicitly labeled witness names", () => {
+  const value = "Avistamiento en Ruta 8 km 42. Testigo: Juan Pérez. Objeto luminoso al norte.";
+  const sanitized = sanitizeGeographicText(value);
+  if (sanitized.includes("Juan Pérez")) throw new Error("No se eliminó el nombre explícito del testigo");
+  if (!sanitized.includes("Ruta 8 km 42")) throw new Error("Se perdió la ubicación del fenómeno");
+});
+
+Deno.test("geographic sanitization does not silently truncate long public descriptions", () => {
   const longText = "Descripción pública del fenómeno. ".repeat(300);
   const expected = longText.trim().replace(/\s+/g, " ");
   if (sanitizeGeographicText(longText) !== expected) throw new Error("Se truncó una descripción pública");
