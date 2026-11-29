@@ -70,7 +70,7 @@ revoke all on function public.admin_exportar_avistamientos_audip(integer, text)
 grant execute on function public.admin_exportar_avistamientos_audip(integer, text)
   to authenticated;
 
-revoke select on table public.avistamientos_audip from anon, authenticated;
+revoke all privileges on table public.avistamientos_audip from anon, authenticated;
 grant select on table public.avistamientos_audip to service_role;
 
 commit;
