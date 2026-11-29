@@ -36,4 +36,4 @@ jobs:
       - name: Type check
         run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai-jobs/index.ts supabase/functions/renou-ai-worker/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts supabase/functions/renou-ai/case_sanitizer_test.ts
       - name: Run tests
-        run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts
+        run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts supabase/functions/renou-ai/case_sanitizer_test.ts
