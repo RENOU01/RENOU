@@ -70,3 +70,9 @@ where id=1;
 -- RLS de tablas de límites, telemetría, trabajos, lotes y puntos GPS: true.
 -- SELECT de anon/authenticated sobre tablas privadas: false.
 -- enabled_public=false y enabled_research=false hasta autorización expresa.
+
+select
+  to_regclass('public.renou_ai_worker_heartbeat') is not null as worker_heartbeat_table_created,
+  to_regprocedure('public.renou_ai_record_worker_heartbeat(text)') is not null as worker_heartbeat_rpc_created,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_worker_heartbeat')),false) as worker_heartbeat_rls,
+  case when to_regclass('public.renou_ai_worker_heartbeat') is null then false else has_table_privilege('anon','public.renou_ai_worker_heartbeat','SELECT') end as worker_heartbeat_anon_select;
