@@ -129,3 +129,5 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - Verificación posterior: 22 casos permanecen en la tabla y los 22 siguen visibles en la vista pública. La consulta como rol `anon` devolvió los 22.
 - Los registros históricos existentes tenían hasta seis decimales; no se inventó precisión adicional. La precisión nueva se conservará en futuros ingresos que la aporten.
 - `geospatial.ts` ya no redondea las distancias Haversine a seis decimales. El test ahora falla si detecta ese redondeo.
+- El filtro de consultas de RENOU AI ahora reconoce coordenadas decimales GPS largas como geografía pública, no como teléfonos. Prueba específica con latitud/longitud de 12 decimales aprobada.
+- CI del commit `3238a93`: type check y todos los tests de privacidad, geoespacial y CAPTCHA aprobados.
