@@ -50,6 +50,13 @@ Deno.test("geographic sanitization removes explicitly labeled witness names", ()
   if (!sanitized.includes("Ruta 8 km 42")) throw new Error("Se perdió la ubicación del fenómeno");
 });
 
+Deno.test("geographic sanitization removes names with honorifics but keeps the incident narrative", () => {
+  const value = "Los testigos la Sra. Natalia Guerra y el Sr. Jorge Méndez vieron una luz sobre Ruta 8 km 42.";
+  const sanitized = sanitizeGeographicText(value);
+  if (sanitized.includes("Natalia Guerra") || sanitized.includes("Jorge Méndez")) throw new Error("Se conservaron nombres identificables");
+  if (!sanitized.includes("Ruta 8 km 42") || !sanitized.includes("vieron una luz")) throw new Error("Se eliminó información del fenómeno o su ubicación");
+});
+
 Deno.test("geographic sanitization does not silently truncate long public descriptions", () => {
   const longText = "Descripción pública del fenómeno. ".repeat(300);
   const expected = longText.trim().replace(/\s+/g, " ");
