@@ -48,6 +48,12 @@ Verificación: `sql/renou_ai_verify_setup.sql`.
 
 No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna función.
 
+## Integración con la interfaz
+
+- El endpoint síncrono heredado `/renou-ai` conserva su límite de contexto de 900.000 bytes y no debe utilizarse para historiales extensos.
+- La nueva interfaz debe crear trabajos en `/renou-ai-jobs` con `action=create`, conservar el token de acceso devuelto y consultar `action=status` hasta completar.
+- El HTML actual todavía no integra este ciclo; no se modificó para evitar alterar la web productiva.
+
 ## Límites de seguridad y operación
 
 - Los flags `enabled_public` y `enabled_research` deben permanecer desactivados hasta la aprobación.
