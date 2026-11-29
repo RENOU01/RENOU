@@ -2,7 +2,9 @@
 
 ## Protección de datos
 
-- No consulta `avistamientos_audip`.
+- RENOU AI no consulta `avistamientos_audip`; esa vista contiene datos de contacto y metadatos internos.
+- El acceso directo a `avistamientos_audip` está revocado para `anon` y `authenticated`. El respaldo integral la exporta mediante `admin_exportar_avistamientos_audip`, RPC que valida que el usuario sea administrador activo y pagina los registros.
+- La tabla `investigadores` ya no concede SELECT de tabla a `anon`: el equipo público conserva solo acceso por columnas a nombre, rol, grupo, email de contacto público, foto, orden y estado activo. Teléfono, `es_admin`, UUID y fecha de creación no están disponibles para visitantes.
 - Lee casos exclusivamente mediante `renou_ai_get_cases_page`, con una lista fija de campos.
 - Público: casos publicados.
 - Investigador: publicados y no publicados, tras validar JWT y cuenta activa.
@@ -20,10 +22,12 @@
 ## Requisitos previos
 
 1. Ejecutar `sql/renou_ai_keyset_pagination.sql`.
-2. Ejecutar `sql/renou_ai_rate_limit.sql`.
-3. Confirmar que las funciones nuevas solo tienen EXECUTE para `service_role`.
-4. Mantener `enabled_public=false` y `enabled_research=false`.
-5. Configurar `GEMINI_API_KEY` como secreto de Edge Function. Las variables Supabase estándar deben estar disponibles en el entorno.
+2. Ejecutar `sql/renou_ai_admin_backup_access.sql` para restringir la vista interna y conservar el respaldo administrativo.
+3. Ejecutar `sql/renou_ai_public_data_permissions.sql` para aplicar los permisos de columnas públicas de investigadores.
+4. Ejecutar `sql/renou_ai_rate_limit.sql`.
+5. Confirmar que las funciones privadas solo tienen EXECUTE para los roles previstos.
+6. Mantener `enabled_public=false` y `enabled_research=false`.
+7. Configurar `GEMINI_API_KEY` como secreto de Edge Function. Las variables Supabase estándar deben estar disponibles en el entorno.
 
 ## Despliegue futuro
 
