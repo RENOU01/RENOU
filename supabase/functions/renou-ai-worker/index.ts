@@ -236,7 +236,7 @@ Deno.serve(async (req: Request) => {
       }).eq("id", jobId);
       await recordGeminiUsage(admin as unknown as UsageClient, {
         request_id: requestId, scope: claimedJob.scope as "public" | "research",
-        model: String(config.model), started_at: new Date(startedAt).toISOString(),
+        model: String(activeJob.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: providerResponse.status, outcome: "provider_http_error",
         cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
@@ -251,7 +251,7 @@ Deno.serve(async (req: Request) => {
     catch {
       await recordGeminiUsage(admin as unknown as UsageClient, {
         request_id: requestId, scope: claimedJob.scope as "public" | "research",
-        model: String(config.model), started_at: new Date(startedAt).toISOString(),
+        model: String(activeJob.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: providerResponse.status, outcome: "invalid_response",
         cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
@@ -268,7 +268,7 @@ Deno.serve(async (req: Request) => {
     const totalTokens = typeof usage.totalTokenCount === "number" && Number.isSafeInteger(usage.totalTokenCount) ? usage.totalTokenCount : null;
     await recordGeminiUsage(admin as unknown as UsageClient, {
       request_id: requestId, scope: claimedJob.scope as "public" | "research",
-      model: String(config.model), started_at: new Date(startedAt).toISOString(),
+      model: String(activeJob.model), started_at: new Date(startedAt).toISOString(),
       latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
       http_status: providerResponse.status, outcome: "success",
       cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
