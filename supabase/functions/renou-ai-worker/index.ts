@@ -160,7 +160,7 @@ Deno.serve(async (req: Request) => {
       safeCases,
       batchNumber,
       typeof claimedJob.running_summary === "string" ? claimedJob.running_summary : null,
-    ) + "\\n\\nMÉTRICAS GEOESPACIALES ACUMULADAS SOBRE LOS EXPEDIENTES YA RECORRIDOS DEL SNAPSHOT:\\n" +
+    ) + "\n\nMÉTRICAS GEOESPACIALES ACUMULADAS SOBRE LOS EXPEDIENTES YA RECORRIDOS DEL SNAPSHOT:\n" +
       JSON.stringify(geoSummary);
     const systemInstruction = [
       String(config.system_prompt || ""),
