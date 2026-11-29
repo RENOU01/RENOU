@@ -1,0 +1,3 @@
+[functions.renou-ai]
+# La función permite consultas públicas sin sesión y valida internamente JWT de investigadores.
+verify_jwt = false
