@@ -49,6 +49,11 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
   try {
+    const { error: heartbeatError } = await admin.rpc("renou_ai_record_worker_heartbeat", { p_status: "online" });
+    if (heartbeatError) {
+      console.error("RENOU AI worker heartbeat failed.");
+      return json(503, { status: "not_ready", error_code: "worker_heartbeat_failed" });
+    }
     const { error: cleanupError } = await admin.rpc("renou_ai_cleanup_expired_jobs", { p_limit: 100 });
     if (cleanupError) console.error("RENOU AI expired-job cleanup failed.");
     const raw = await req.text();
