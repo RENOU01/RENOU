@@ -138,9 +138,9 @@ security definer
 set search_path = public, pg_temp
 as $function$
 begin
-  return auth.role() = 'service_role'
+  return (auth.jwt() ->> 'role') = 'service_role'
      and p_token is not null
-     and length(trim(p_token)) >= 10;
+     and length(trim(p_token)) between 10 and 8192;
 end;
 $function$;
 
