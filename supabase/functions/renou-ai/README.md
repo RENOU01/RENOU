@@ -17,7 +17,7 @@ Esta implementación está en la rama `feature/renou-ai-isolated`, derivada de `
 1. La API valida consulta, sesión, alcance, configuración y límite horario.
 2. Fija `snapshot_until_id` y `snapshot_created_at` al crear el trabajo, para excluir altas posteriores.
 3. Genera un token aleatorio para el usuario; en la base solo queda su hash SHA-256.
-4. El worker reclama un trabajo mediante lease atómico.
+4. El worker reclama un trabajo mediante lease atómico y token único; un proceso antiguo no puede confirmar ni liberar el lease de otro worker.
 5. Lee hasta 10 expedientes, sin saltos de cursor y sin pasar el ID máximo del snapshot.
 6. Agrega sus coordenadas al acumulador geoespacial global. La operación es idempotente ante reintentos.
 7. Gemini actualiza una síntesis acumulada con los casos del lote y las métricas geoespaciales globales.
