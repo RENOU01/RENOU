@@ -54,3 +54,76 @@ begin
   end loop;
 end;
 $block$;
+
+
+-- Las cargas públicas quedan limitadas a casos recientes no publicados y URLs del bucket propio.
+create or replace function public.adjuntar_media(p_id text, p_urls text[])
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+declare v_prefix text;
+begin
+  if p_id is null or length(p_id) < 5 or length(p_id) > 128 then
+    raise exception 'ID de caso inválido' using errcode = '22023';
+  end if;
+  if p_urls is null or cardinality(p_urls) < 1 or cardinality(p_urls) > 10 then
+    raise exception 'Cantidad de archivos inválida' using errcode = '22023';
+  end if;
+  v_prefix := 'https://utpgxsierjklrqnexeqt.supabase.co/storage/v1/object/public/renou-media/' || p_id || '/';
+  if exists (
+    select 1 from unnest(p_urls) as u(url)
+    where url is null or length(url) > 2048
+       or left(url, length(v_prefix)) <> v_prefix
+       or substring(url from length(v_prefix) + 1) !~ '^[A-Za-z0-9_-]+\.[A-Za-z0-9]{1,10}$'
+  ) then
+    raise exception 'Solo se permiten archivos del bucket renou-media asociados al caso' using errcode = '22023';
+  end if;
+  update public.avistamientos a
+  set media_urls = coalesce(a.media_urls, '{}'::text[]) || p_urls
+  where a.id = p_id and a.publicado is false
+    and a.created_at >= now() - interval '24 hours';
+  if not found then
+    raise exception 'Caso inexistente, publicado o fuera de la ventana de carga' using errcode = '42501';
+  end if;
+end;
+$function$;
+
+create or replace function public.guardar_meta_ip(p_id text, p_ip text, p_ciudad text, p_pais text)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  if p_id is null or length(p_id) < 5 or length(p_id) > 128 then
+    raise exception 'ID de caso inválido' using errcode = '22023';
+  end if;
+  if p_ip is not null and length(p_ip) > 45 then
+    raise exception 'IP inválida' using errcode = '22023';
+  end if;
+  if p_ciudad is not null and length(p_ciudad) > 120 then
+    raise exception 'Ciudad inválida' using errcode = '22023';
+  end if;
+  if p_pais is not null and length(p_pais) > 120 then
+    raise exception 'País inválido' using errcode = '22023';
+  end if;
+  if p_ip is not null then
+    begin
+      perform p_ip::inet;
+    exception when others then
+      raise exception 'IP inválida' using errcode = '22023';
+    end;
+  end if;
+  update public.avistamientos
+  set meta_ip = coalesce(p_ip, meta_ip),
+      meta_ciudad_ip = p_ciudad,
+      meta_pais_ip = p_pais
+  where id = p_id and publicado is false
+    and created_at >= now() - interval '24 hours';
+  if not found then
+    raise exception 'Caso inexistente, publicado o fuera de la ventana de metadatos' using errcode = '42501';
+  end if;
+end;
+$function$;
