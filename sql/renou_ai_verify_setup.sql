@@ -43,14 +43,11 @@ where id=1;
 
 -- Verifica que la proyección de casos incluya los campos no personales del formulario.
 with fn as (
-  select coalesce((
-    select pg_get_functiondef(p.oid)
-    from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-    where n.nspname='public' and p.proname='renou_ai_get_cases_page'
-      and pg_get_function_identity_arguments(p.oid)='p_user_id uuid, p_limit integer, p_after_id text'
-    limit 1
-  ), '') as definition
-)
+  select coalesce(
+    pg_get_functiondef(to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text)')),
+    ''
+  ) as definition
+
 select
   position($q$'F2'$q$ in definition) > 0 as incluye_f2,
   position($q$'I1'$q$ in definition) > 0 as incluye_i1,
