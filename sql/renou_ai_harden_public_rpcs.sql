@@ -23,3 +23,33 @@ revoke execute on function public.admin_crear_investigador(text,text,text,text,t
 revoke execute on function public.admin_desactivar_investigador(uuid) from anon;
 
 commit;
+
+-- Las operaciones de gestión requieren administrador activo, no solo es_admin=true.
+do $block$
+declare
+  f record;
+  v_definition text;
+begin
+  for f in
+    select p.oid
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname in (
+        'admin_actualizar_investigador',
+        'admin_crear_investigador',
+        'admin_desactivar_investigador',
+        'admin_registrar_investigador'
+      )
+  loop
+    v_definition := pg_get_functiondef(f.oid);
+    v_definition := regexp_replace(
+      v_definition,
+      'select es_admin into is_admin from public\.investigadores where id = (auth\.uid\(\)|caller_id);\s*if not found or not is_admin then',
+      'if not public.renou_ai_is_admin() then',
+      'gi'
+    );
+    execute v_definition;
+  end loop;
+end;
+$block$;
