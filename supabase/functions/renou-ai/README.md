@@ -216,3 +216,8 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - Prueba de paginación repetida con tamaño 10: recorrió 22/22 casos publicados en tres páginas, sin IDs duplicados ni cursor perdido.
 - La auditoría de logs de las últimas 24 horas encontró solo pruebas sintéticas del endpoint de recepción (HTTP 503 por secreto hCaptcha ausente). La IA no está desplegada y ambos flags siguen desactivados; no hay llamadas de RENOU AI a Gemini registradas.
 - Workflow `RENOU HTML syntax check`: extracción de scripts y `node --check` aprobados para `main`.
+
+
+## Integridad de expedientes (revisión de esquema)
+
+La RPC `renou_ai_get_cases_page` pagina sobre `avistamientos` con cursor estable por `id`. La revisión de esquema detectó que la proyección inicial omitía campos no personales del formulario (F2, I1-I4, J1, estado, anonimato y enlace de video). La migración de esta rama amplía la proyección para incluirlos y agrega el conteo de adjuntos sin exponer URLs de Storage. Se excluyen nombre, email, teléfono, IP, metadatos de dispositivo, investigador asignado y observaciones internas.
