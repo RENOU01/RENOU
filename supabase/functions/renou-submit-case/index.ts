@@ -105,7 +105,7 @@ Deno.serve(async (request: Request) => {
       const caseId = typeof body?.caseId === "string" ? body.caseId : "";
       const uploadToken = typeof body?.uploadToken === "string" ? body.uploadToken : "";
       const urls = Array.isArray(body?.urls) ? body.urls : [];
-      if (!/^[A-Za-z0-9_-]{5,128}$/.test(caseId) || urls.length < 1 || urls.length > 10 ||
+      if (!/^[A-Za-z0-9_-]{5,128}$/.test(caseId) || urls.length < 1 || urls.length > 40 ||
           urls.some((url: unknown) => typeof url !== "string" || url.length > 2048)) {
         return jsonResponse({ error: "Datos de adjuntos inválidos." }, 400, origin);
       }
