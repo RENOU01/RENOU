@@ -37,6 +37,11 @@ async function runRenouAIJob() {
     return;
   }
   if (renouAIJobPolling) return;
+  if (renouAIJobState) {
+    setRenouAIJobStatus('Ya existe un trabajo activo. Reanudá el seguimiento antes de iniciar otro.', true);
+    updateRenouAIJobButtons();
+    return;
+  }
 
   const question = document.getElementById("ai-job-question")?.value.trim() || "";
   if (!question || question.length > 2000) {
