@@ -151,7 +151,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: config, error: configError } = await admin.from("renou_ai_config")
-      .select("enabled_public,enabled_research,provider,model,public_requests_per_hour,research_requests_per_hour")
+      .select("enabled_public,enabled_research,provider,model,public_requests_per_hour,research_requests_per_hour,max_output_tokens,temperature,system_prompt")
       .eq("id", 1).single();
     if (configError || !config) return response(503, { error: "No se pudo leer la configuración RENOU AI." }, origin);
     if (scope === "public" && config.enabled_public !== true) return response(403, { error: "La IA pública está desactivada." }, origin);
