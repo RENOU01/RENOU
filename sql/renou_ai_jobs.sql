@@ -103,6 +103,41 @@ revoke all on table public.renou_ai_job_batches from public, anon, authenticated
 grant select, insert, update, delete on table public.renou_ai_jobs to service_role;
 grant select, insert, update, delete on table public.renou_ai_job_batches to service_role;
 
+-- Limpieza acotada de trabajos vencidos; las tablas hijas se eliminan por CASCADE.
+create or replace function public.renou_ai_cleanup_expired_jobs(p_limit integer default 500)
+returns integer
+language plpgsql
+volatile
+security invoker
+set search_path = public, pg_temp
+as $function$
+declare
+  v_deleted integer;
+begin
+  if p_limit is null or p_limit < 1 or p_limit > 5000 then
+    raise exception 'Límite de limpieza inválido' using errcode = '22023';
+  end if;
+  with expired as (
+    select id
+    from public.renou_ai_jobs
+    where expires_at <= now()
+    order by expires_at
+    limit p_limit
+    for update skip locked
+  )
+  delete from public.renou_ai_jobs j
+  using expired e
+  where j.id = e.id;
+  get diagnostics v_deleted = row_count;
+  return v_deleted;
+end;
+$function$;
+
+revoke all on function public.renou_ai_cleanup_expired_jobs(integer)
+  from public, anon, authenticated;
+grant execute on function public.renou_ai_cleanup_expired_jobs(integer)
+  to service_role;
+
 -- Reclamo atómico: dos workers no pueden apropiarse simultáneamente del mismo trabajo.
 -- SECURITY INVOKER y EXECUTE solo para service_role; no abre un endpoint público.
 create or replace function public.renou_ai_claim_job(
