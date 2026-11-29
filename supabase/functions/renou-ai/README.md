@@ -63,3 +63,11 @@ No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna fu
 - Los fallos de proveedor se reintentan con un máximo de cinco intentos.
 - La tabla de telemetría no almacena preguntas, respuestas ni expedientes.
 - No se despliega ni fusiona automáticamente.
+
+
+## Secretos y activación del worker
+
+- Supabase Edge Functions necesita `GEMINI_API_KEY` y `RENOU_AI_WORKER_SECRET`.
+- GitHub Actions necesita `SUPABASE_URL`, `SUPABASE_ANON_KEY` y el mismo valor de `RENOU_AI_WORKER_SECRET`.
+- Si falta la clave Gemini o el secreto del worker en Supabase, la API no crea trabajos pendientes.
+- Si faltan secretos de GitHub Actions, el scheduler omite la llamada sin procesar trabajos.
