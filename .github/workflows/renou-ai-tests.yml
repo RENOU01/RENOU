@@ -1,0 +1,96 @@
+name: RENOU AI checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+    paths:
+      - "supabase/functions/renou-ai/**"
+      - "supabase/functions/renou-ai-jobs/**"
+      - "supabase/functions/renou-ai-worker/**"
+      - "supabase/config.toml"
+      - "index.html"
+      - "renou-ai-panel.js"
+      - "sql/renou_ai_*.sql"
+      - "tests/sql/**"
+      - ".github/workflows/renou-ai-tests.yml"
+      - ".github/workflows/renou-ai-worker.yml"
+permissions:
+  contents: read
+
+concurrency:
+  group: renou-ai-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Type check and RENOU AI unit tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: renou_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d renou_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type check
+        run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai-jobs/index.ts supabase/functions/renou-ai-worker/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts supabase/functions/renou-ai/case_sanitizer_test.ts
+      - name: Check browser client syntax
+        run: node --check renou-ai-panel.js
+      - name: Check inline scripts in index.html
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const { execFileSync } = require("child_process");
+          const html = fs.readFileSync("index.html", "utf8");
+          const scripts = html.split("<script").slice(1).flatMap((part) => {
+            const headerEnd = part.indexOf(">");
+            const scriptEnd = part.indexOf("</script>");
+            if (headerEnd < 0 || scriptEnd < 0) return [];
+            if (part.slice(0, headerEnd).toLowerCase().includes("src=")) return [];
+            return [part.slice(headerEnd + 1, scriptEnd)];
+          });
+          scripts.forEach((script, index) => {
+            const path = `/tmp/renou-inline-${index}.js`;
+            fs.writeFileSync(path, script);
+            execFileSync(process.execPath, ["--check", path], { stdio: "inherit" });
+          });
+          console.log(`Checked ${scripts.length} inline script(s).`);
+          NODE
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Create isolated database fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d renou_test -v ON_ERROR_STOP=1 -f tests/sql/renou_ai_fixture.sql
+      - name: Apply and smoke-test SQL migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          for migration in \
+            sql/renou_ai_keyset_pagination.sql \
+            sql/renou_ai_rate_limit.sql \
+            sql/renou_ai_usage_telemetry.sql \
+            sql/renou_ai_jobs.sql; do
+            echo "Applying $migration"
+            psql -h localhost -U postgres -d renou_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -h localhost -U postgres -d renou_test -v ON_ERROR_STOP=1 -f sql/renou_ai_verify_setup.sql
+          psql -h localhost -U postgres -d renou_test -v ON_ERROR_STOP=1 -f tests/sql/renou_ai_smoke.sql
+      - name: Run tests
+        run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts supabase/functions/renou-ai/case_sanitizer_test.ts
