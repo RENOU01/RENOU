@@ -52,14 +52,14 @@ with fn as (
   ), '') as definition
 )
 select
-  position($q > 0 as incluye_f2,
-  position($q > 0 as incluye_i1,
-  position($q > 0 as incluye_i2,
-  position($q > 0 as incluye_i3,
-  position($q > 0 as incluye_i4,
-  position($q > 0 as incluye_j1,
-  position($q > 0 as incluye_video_link,
-  position($q > 0 as incluye_conteo_adjuntos
+  position($q$'F2'$q$ in definition) > 0 as incluye_f2,
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
