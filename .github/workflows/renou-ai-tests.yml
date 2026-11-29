@@ -48,5 +48,20 @@ jobs:
         run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai-jobs/index.ts supabase/functions/renou-ai-worker/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts supabase/functions/renou-ai/case_sanitizer_test.ts
       - name: Check browser client syntax
         run: node --check renou-ai-panel.js
+      - name: Check inline scripts in index.html
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const { execFileSync } = require("child_process");
+          const html = fs.readFileSync("index.html", "utf8");
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+            .filter((match) => !/\\bsrc\\s*=/.test(match[1]));
+          scripts.forEach((match, index) => {
+            const path = `/tmp/renou-inline-${index}.js`;
+            fs.writeFileSync(path, match[2]);
+            execFileSync(process.execPath, ["--check", path], { stdio: "inherit" });
+          });
+          console.log(`Checked ${scripts.length} inline script(s).`);
+          NODE
       - name: Run tests
         run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts supabase/functions/renou-ai/case_sanitizer_test.ts
