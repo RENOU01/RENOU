@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
     if (!jobId) return json(200, { status: "idle", message: "No hay trabajos pendientes." });
 
     const { data: beforeClaim, error: jobError } = await admin.from("renou_ai_jobs")
-      .select("id,scope,owner_user_id,question,status,cursor_after_id,snapshot_until_id,cases_scanned,pages_processed,batches_processed,running_summary,attempts,expires_at")
+      .select("id,scope,owner_user_id,question,status,cursor_after_id,snapshot_until_id,snapshot_created_at,cases_scanned,pages_processed,batches_processed,running_summary,attempts,expires_at")
       .eq("id", jobId).maybeSingle();
     if (jobError || !beforeClaim) return json(404, { error: "Trabajo no encontrado." });
 
@@ -124,6 +124,7 @@ Deno.serve(async (req: Request) => {
       p_limit: PAGE_SIZE,
       p_after_id: claimedJob.cursor_after_id || null,
       p_until_id: claimedJob.snapshot_until_id,
+      p_snapshot_created_at: claimedJob.snapshot_created_at,
     });
     if (pageError) throw new Error("case_page_read_failed");
     const page = pageData as { cases?: Record<string, unknown>[]; has_more?: boolean; next_id?: string | null } | null;
