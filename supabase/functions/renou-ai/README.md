@@ -73,6 +73,7 @@ No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna fu
 - GitHub Actions necesita `SUPABASE_URL`, `SUPABASE_ANON_KEY` y el mismo valor de `RENOU_AI_WORKER_SECRET`.
 - Si falta la clave Gemini o el secreto del worker en Supabase, la API no crea trabajos pendientes.
 - Si faltan secretos de GitHub Actions, el scheduler omite la llamada sin procesar trabajos.
+- La API solo acepta nuevos trabajos si el worker informó actividad en los últimos 15 minutos; si el scheduler está detenido, no deja trabajos en cola sin procesar.
 
 
 ## Pruebas de integración SQL
