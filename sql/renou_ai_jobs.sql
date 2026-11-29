@@ -15,6 +15,7 @@ create table if not exists public.renou_ai_jobs (
   status text not null default 'queued'
     check (status in ('queued', 'processing', 'completed', 'failed')),
   cursor_after_id text null,
+  snapshot_until_id text null,
   cases_scanned integer not null default 0 check (cases_scanned >= 0),
   pages_processed integer not null default 0 check (pages_processed >= 0),
   batches_processed integer not null default 0 check (batches_processed >= 0),
@@ -69,7 +70,6 @@ grant select, insert, update, delete on table public.renou_ai_job_batches to ser
 -- SECURITY INVOKER y EXECUTE solo para service_role; no abre un endpoint público.
 create or replace function public.renou_ai_claim_job(
   p_job_id uuid,
-  p_access_token_hash text,
   p_lease_seconds integer default 90
 )
 returns setof public.renou_ai_jobs
@@ -85,7 +85,6 @@ as $function$
          started_at = coalesce(started_at, now()),
          updated_at = now()
    where id = p_job_id
-     and access_token_hash = p_access_token_hash
      and expires_at > now()
      and (
        status = 'queued'
@@ -94,15 +93,15 @@ as $function$
   returning *;
 $function$;
 
-revoke all on function public.renou_ai_claim_job(uuid, text, integer)
+revoke all on function public.renou_ai_claim_job(uuid, integer)
   from public, anon, authenticated;
-grant execute on function public.renou_ai_claim_job(uuid, text, integer)
+grant execute on function public.renou_ai_claim_job(uuid, integer)
   to service_role;
 
 commit;
 
 -- Política de operación:
--- 1. La API crea el trabajo con un token aleatorio; solo almacena SHA-256(token).
+-- 1. La API crea el trabajo con un token aleatorio; solo almacena SHA-256(token) y fija snapshot_until_id al ID máximo existente.
 -- 2. Cada ejecución del worker reclama el trabajo con renou_ai_claim_job.
 -- 3. Lee una página de casos, analiza ese lote y guarda IDs + síntesis parcial.
 -- 4. Actualiza cursor/contadores y libera lease para la siguiente ejecución.
