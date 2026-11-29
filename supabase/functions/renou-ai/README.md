@@ -1,0 +1,59 @@
+# RENOU AI — procesamiento asíncrono aislado
+
+Esta implementación está en la rama `feature/renou-ai-isolated`, derivada de `main`. No modifica la recepción de denuncias ni la web pública.
+
+## Componentes
+
+- `renou-ai-jobs`: crea trabajos y permite consultar estado mediante token aleatorio. En trabajos de investigación también exige la misma sesión investigadora propietaria.
+- `renou-ai-worker`: procesa una página por invocación, con autenticación propia mediante `RENOU_AI_WORKER_SECRET`.
+- `renou_ai_jobs`: estado durable, snapshot, cursor, intentos, progreso y síntesis acumulada.
+- `renou_ai_job_batches`: identificadores de casos y síntesis de cada página.
+- `renou_ai_job_geo_points`: coordenadas del fenómeno por trabajo, conservadas en texto original y numéricas para cálculo; RLS habilitada y acceso solo de `service_role`.
+- `renou_ai_add_geo_points`: agrega puntos de forma idempotente y calcula pares Haversine entre páginas, con grilla espacial e índice.
+- `renou_ai_commit_batch`: confirma en una transacción la síntesis, el cursor y el avance del trabajo.
+
+## Secuencia de trabajo
+
+1. La API valida consulta, sesión, alcance, configuración y límite horario.
+2. Fija `snapshot_until_id` y `snapshot_created_at` al crear el trabajo, para excluir altas posteriores.
+3. Genera un token aleatorio para el usuario; en la base solo queda su hash SHA-256.
+4. El worker reclama un trabajo mediante lease atómico y token único; un proceso antiguo no puede confirmar ni liberar el lease de otro worker.
+5. Lee hasta 10 expedientes, sin saltos de cursor y sin pasar el ID máximo del snapshot.
+6. Agrega sus coordenadas al acumulador geoespacial global. La operación es idempotente ante reintentos.
+7. Gemini actualiza una síntesis acumulada con los casos del lote y las métricas geoespaciales globales.
+8. Una función SQL confirma el lote, IDs, tokens, cursor y estado. El trabajo solo queda completado al guardar la última página.
+
+Los casos no se truncarán para que quepan en un contexto. Se procesan en páginas sucesivas. La dirección y descripción del avistamiento son datos del fenómeno y se conservan. Las coordenadas GPS originales se almacenan como texto y no se redondean.
+
+## Ejecución periódica
+
+`.github/workflows/renou-ai-worker.yml` está preparado para invocar el worker cada cinco minutos, tres veces por ejecución. Para activarlo después de aprobar y fusionar el PR se necesitan los secretos de GitHub Actions:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `RENOU_AI_WORKER_SECRET` (mismo valor también configurado como secreto de la función Edge en Supabase)
+
+Y el secreto `GEMINI_API_KEY` en Supabase Edge Functions. Ninguno se configura desde esta rama. La programación no funciona hasta que el workflow esté en la rama predeterminada y existan los secretos.
+
+## Migraciones
+
+Aplicación manual, solo después de revisar y aprobar:
+
+1. `sql/renou_ai_keyset_pagination.sql`
+2. `sql/renou_ai_rate_limit.sql`
+3. `sql/renou_ai_usage_telemetry.sql`
+4. `sql/renou_ai_jobs.sql`
+
+Verificación: `sql/renou_ai_verify_setup.sql`.
+
+No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna función.
+
+## Límites de seguridad y operación
+
+- Los flags `enabled_public` y `enabled_research` deben permanecer desactivados hasta la aprobación.
+- La API de trabajos no entrega datos de expedientes; devuelve solo el progreso y, al finalizar, la síntesis.
+- Los tokens de acceso a trabajos públicos se muestran una sola vez y se almacenan solo como hash.
+- Los resultados caducan a los siete días; el worker depura hasta 100 trabajos vencidos en cada ejecución.
+- Los fallos de proveedor se reintentan con un máximo de cinco intentos.
+- La tabla de telemetría no almacena preguntas, respuestas ni expedientes.
+- No se despliega ni fusiona automáticamente.
