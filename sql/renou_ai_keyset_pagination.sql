@@ -50,10 +50,13 @@ begin
       a.id,
       jsonb_strip_nulls(jsonb_build_object(
         'id', a.id,
+        'created_at', a.created_at,
         'tipo', a.tipo,
+        'estado', a.estado,
         'ce', a.ce,
         'ie', a.ie,
         'resultado', a.resultado,
+        'anonimo', a.anonimo,
         'fecha', a."C1",
         'hora', a."C2",
         'referencia_temporal', a."C3",
@@ -77,7 +80,14 @@ begin
         'E2', a."E2",
         'E3', a."E3",
         'F1', a."F1",
-        'F3', a."F3"
+        'F2', a."F2",
+        'F3', a."F3",
+        'I1', a."I1",
+        'I2', a."I2",
+        'I3', a."I3",
+        'I4', a."I4",
+        'J1', a."J1",
+        'video_link', a.video_link
       )) as case_data
     from public.avistamientos a
     where (a.publicado is true or v_is_active_investigator is true)
