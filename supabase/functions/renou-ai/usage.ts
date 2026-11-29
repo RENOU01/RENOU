@@ -16,7 +16,7 @@ export type GeminiUsageCounts = {
 
 export type UsageClient = {
   from(table: string): {
-    insert(row: Record<string, unknown>): Promise<{ error: unknown }>;
+    insert(row: Record<string, unknown>): PromiseLike<{ error: unknown }>;
   };
 };
 
