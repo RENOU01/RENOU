@@ -25,7 +25,7 @@ function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-async function releaseOrFail(admin: ReturnType<typeof createClient>, job: Record<string, unknown>, code: string) {
+async function releaseOrFail(admin: any, job: Record<string, unknown>, code: string) {
   const attempts = Number(job.attempts || 0);
   const failed = attempts >= MAX_ATTEMPTS;
   await admin.from("renou_ai_jobs").update({
@@ -86,9 +86,10 @@ Deno.serve(async (req: Request) => {
     if (claimError) throw new Error("job_claim_failed");
     const claimed = Array.isArray(claimData) ? claimData[0] : claimData;
     if (!claimed) return json(200, { status: "busy", job_id: jobId });
-    claimedJob = { ...beforeClaim, ...claimed };
+    const activeJob: Record<string, unknown> = { ...beforeClaim, ...claimed };
+    claimedJob = activeJob;
 
-    if (new Date(String(claimedJob.expires_at)).getTime() <= Date.now()) {
+    if (new Date(String(activeJob.expires_at)).getTime() <= Date.now()) {
       await admin.from("renou_ai_jobs").update({ status: "failed", lease_until: null, last_error_code: "job_expired", completed_at: new Date().toISOString() }).eq("id", jobId);
       return json(410, { status: "failed", error_code: "job_expired" });
     }
@@ -104,7 +105,7 @@ Deno.serve(async (req: Request) => {
       .select("enabled_public,enabled_research,provider,model,max_output_tokens,temperature,system_prompt")
       .eq("id", 1).single();
     if (configError || !config) throw new Error("ai_config_unavailable");
-    const enabled = claimedJob.scope === "research" ? config.enabled_research : config.enabled_public;
+    const enabled = activeJob.scope === "research" ? config.enabled_research : config.enabled_public;
     if (enabled !== true || config.provider !== "gemini" || !/^[a-zA-Z0-9._-]{1,100}$/.test(config.model || "")) {
       await admin.from("renou_ai_jobs").update({
         status: "failed", lease_until: null, last_error_code: "ai_disabled_or_config_invalid",
@@ -116,17 +117,17 @@ Deno.serve(async (req: Request) => {
     const temperature = Number(config.temperature);
     if (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 128 || maxOutputTokens > 4096 ||
       !Number.isFinite(temperature) || temperature < 0 || temperature > 1) {
-      await releaseOrFail(admin, claimedJob, "ai_generation_config_invalid");
+      await releaseOrFail(admin, activeJob, "ai_generation_config_invalid");
       return json(503, { status: "retry", error_code: "ai_generation_config_invalid" });
     }
 
-    const userId = claimedJob.scope === "research" ? String(claimedJob.owner_user_id) : null;
+    const userId = activeJob.scope === "research" ? String(activeJob.owner_user_id) : null;
     const { data: pageData, error: pageError } = await admin.rpc("renou_ai_get_cases_page", {
       p_user_id: userId,
       p_limit: PAGE_SIZE,
-      p_after_id: claimedJob.cursor_after_id || null,
-      p_until_id: claimedJob.snapshot_until_id,
-      p_snapshot_created_at: claimedJob.snapshot_created_at,
+      p_after_id: activeJob.cursor_after_id || null,
+      p_until_id: activeJob.snapshot_until_id,
+      p_snapshot_created_at: activeJob.snapshot_created_at,
     });
     if (pageError) throw new Error("case_page_read_failed");
     const page = pageData as { cases?: Record<string, unknown>[]; has_more?: boolean; next_id?: string | null } | null;
@@ -145,7 +146,7 @@ Deno.serve(async (req: Request) => {
     const safeCases = cases.map((item) => sanitizeCaseForAi(item));
     const { data: geoSummary, error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
       p_job_id: jobId,
-      p_lease_token: claimedJob.lease_token,
+      p_lease_token: activeJob.lease_token,
       p_points: cases.map((item) => ({
         id: item.id,
         latitud: item.latitud,
@@ -155,12 +156,12 @@ Deno.serve(async (req: Request) => {
     });
     if (geoError) throw new Error("geospatial_aggregation_failed");
 
-    const batchNumber = Number(claimedJob.batches_processed || 0) + 1;
+    const batchNumber = Number(activeJob.batches_processed || 0) + 1;
     const prompt = buildBatchPrompt(
-      String(claimedJob.question),
+      String(activeJob.question),
       safeCases,
       batchNumber,
-      typeof claimedJob.running_summary === "string" ? claimedJob.running_summary : null,
+      typeof activeJob.running_summary === "string" ? activeJob.running_summary : null,
     ) + "\n\nMÉTRICAS GEOESPACIALES ACUMULADAS SOBRE LOS EXPEDIENTES YA RECORRIDOS DEL SNAPSHOT:\n" +
       JSON.stringify(geoSummary);
     const systemInstruction = [
