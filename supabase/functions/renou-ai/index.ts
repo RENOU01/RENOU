@@ -155,6 +155,14 @@ Deno.serve(async (req: Request) => {
       return json(503, { error: "La configuración de límites o generación de RENOU AI está fuera de los rangos permitidos." }, origin);
     }
 
+    if (config.provider !== "gemini") {
+      return json(501, { error: "El proveedor configurado todavía no está implementado." }, origin);
+    }
+    if (!GEMINI_API_KEY) return json(503, { error: "Falta configurar GEMINI_API_KEY en los secretos de Supabase." }, origin);
+    if (!/^[a-zA-Z0-9._-]{1,100}$/.test(config.model || "")) {
+      return json(503, { error: "El modelo configurado no es válido." }, origin);
+    }
+
     // El límite se aplica con una ventana persistente en PostgreSQL.
     // Supabase documenta cf-connecting-ip como encabezado establecido por su plataforma.
     // No se confía en x-real-ip porque no verificamos que sea sobrescrito en esta ruta.
@@ -171,14 +179,6 @@ Deno.serve(async (req: Request) => {
     if (rateError) return json(503, { error: "No se pudo verificar el límite de consultas." }, origin);
     if (!rateResult?.allowed) {
       return json(429, { error: "Se alcanzó el límite de consultas por hora." }, origin);
-    }
-
-    if (config.provider !== "gemini") {
-      return json(501, { error: "El proveedor configurado todavía no está implementado." }, origin);
-    }
-    if (!GEMINI_API_KEY) return json(503, { error: "Falta configurar GEMINI_API_KEY en los secretos de Supabase." }, origin);
-    if (!/^[a-zA-Z0-9._-]{1,100}$/.test(config.model || "")) {
-      return json(503, { error: "El modelo configurado no es válido." }, origin);
     }
 
     // Recorre el historial autorizado por cursor y prepara todos los expedientes.
