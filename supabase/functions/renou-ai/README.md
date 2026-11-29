@@ -164,3 +164,6 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - La tabla principal y la vista pública conservan los 22 casos.
 - CI de los últimos commits: type check y suites aprobadas.
 - Pendiente de verificación operativa: envío real con hCaptcha y carga de un adjunto desde el navegador. No se pudo comprobar desde las herramientas disponibles si los secretos `HCAPTCHA_SECRET` y `HCAPTCHA_SITEKEY` están configurados correctamente.
+- Corregí el límite de adjuntos: el formulario permite 40 archivos y ahora la Edge Function/RPC admiten hasta 40 por caso, sin duplicados. Prueba transaccional: 40 aceptados, el 41 rechazado.
+- Moví el límite de 10 reportes por hora desde `inet_client_addr()` (que identifica el pool de PostgREST y no al navegador) a la Edge Function, usando el encabezado confiable `cf-connecting-ip` y el limitador atómico de PostgreSQL. Prueba transaccional: 10 permitidos, el 11 bloqueado.
+- La función SQL de alta dejó de contar la IP del pool como si fuera la del usuario; los metadatos con consentimiento se guardan por la operación firmada del Edge.
