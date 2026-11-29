@@ -178,3 +178,12 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - No se desactivó hCaptcha ni se abrió de nuevo la RPC pública para evitar recibir reportes sin verificación.
 - El envío real de reportes queda bloqueado hasta agregar `HCAPTCHA_SECRET` en Supabase Dashboard → Edge Functions → Secrets. Después, el smoke test debe responder HTTP 403 al token falso (eso confirma que el secreto está presente y que el CAPTCHA se está verificando).
 - La prueba automatizada no creó ningún expediente; la base conserva 22 casos.
+
+
+## Verificaciones adicionales — 29/11/2026
+- Prueba de extremo a extremo SQL (transacción revertida): la RPC `renou_ai_get_cases_page` devolvió exactamente latitud `-34.123456789123456789`, longitud `-56.987654321987654321`, ambas coordenadas reportadas y dirección `Ruta 8 km 42,5`.
+- Lectura pública simulada con rol `anon`: 22 casos visibles y cero columnas personales o administrativas en `avistamientos_publicos`.
+- Asegurado `registrar_actividad`: ahora exige usuario autenticado con ficha de investigador activa; anon no puede ejecutarla. Prueba negativa sin sesión rechazada.
+- El resto de funciones administrativas revisadas exige administrador activo o investigador activo según la operación. No se revocaron permisos necesarios para panel y backup.
+- CI del commit `dbce8f0`: type-check, privacidad, geoespacial, payload GPS y smoke test no creador finalizaron correctamente.
+- El endpoint de recepción continúa en versión 5. Sigue pendiente cargar `HCAPTCHA_SECRET`; no se desactiva la verificación.
