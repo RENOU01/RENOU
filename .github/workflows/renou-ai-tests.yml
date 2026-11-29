@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - "supabase/functions/renou-ai/**"
+      - "supabase/functions/renou-submit-case/**"
+      - "index.html"
+      - "supabase/config.toml"
+      - "sql/renou_ai_harden_public_rpcs.sql"
       - ".github/workflows/renou-ai-tests.yml"
   push:
     branches:
@@ -31,7 +35,7 @@ jobs:
           deno-version: v2.x
 
       - name: Type check
-        run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts
+        run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-submit-case/index.ts supabase/functions/renou-submit-case/tests.ts
 
       - name: Run privacy tests
-        run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts
+        run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-submit-case/tests.ts
