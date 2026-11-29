@@ -6,7 +6,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { containsLikelyPersonalData, resolveAccessScope, resolveCasesUserId, sanitizeGeographicText } from "./privacy.ts";
 import { GeospatialAnalyzer } from "./geospatial.ts";
-import { recordGeminiUsage, type UsageClient } from "./usage.ts";
+import { recordGeminiUsage, type GeminiUsageMetadata, type UsageClient } from "./usage.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
