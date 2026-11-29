@@ -183,6 +183,11 @@ Deno.serve(async (req: Request) => {
       owner_user_id: scope === "research" ? userId : null,
       access_token_hash: await sha256(accessToken),
       question,
+      provider: config.provider,
+      model: config.model,
+      max_output_tokens: Number(config.max_output_tokens),
+      temperature: Number(config.temperature),
+      system_prompt: String(config.system_prompt || ''),
       snapshot_until_id: lastCase.id,
       snapshot_created_at: snapshotCreatedAt,
     }).select("id,status,expires_at").single();
