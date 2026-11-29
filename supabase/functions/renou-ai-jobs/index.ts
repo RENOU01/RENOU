@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
         return response(400, { error: "Identificador o credencial de trabajo inválidos." }, origin);
       }
       const { data: job, error } = await admin.from("renou_ai_jobs")
-        .select("id,scope,owner_user_id,status,cases_scanned,pages_processed,batches_processed,final_answer,last_error_code,created_at,updated_at,expires_at")
+        .select("id,scope,owner_user_id,status,cases_scanned,pages_processed,batches_processed,geo_cases_with_coordinates,geo_cases_without_coordinates,geo_invalid_coordinates,geo_pairs_1km,geo_pairs_5km,geo_pairs_10km,geo_pairs_25km,geo_nearest_pair,final_answer,last_error_code,created_at,updated_at,expires_at")
         .eq("id", jobId)
         .eq("access_token_hash", await sha256(token))
         .maybeSingle();
@@ -98,6 +98,16 @@ Deno.serve(async (req: Request) => {
           cases_scanned: job.cases_scanned,
           pages_processed: job.pages_processed,
           batches_processed: job.batches_processed,
+        },
+        geospatial: {
+          cases_with_coordinates: job.geo_cases_with_coordinates,
+          cases_without_coordinates: job.geo_cases_without_coordinates,
+          invalid_coordinates: job.geo_invalid_coordinates,
+          pairs_within_1km: job.geo_pairs_1km,
+          pairs_within_5km: job.geo_pairs_5km,
+          pairs_within_10km: job.geo_pairs_10km,
+          pairs_within_25km: job.geo_pairs_25km,
+          nearest_pair: job.geo_nearest_pair,
         },
         answer: job.status === "completed" ? job.final_answer : null,
         error_code: job.status === "failed" ? job.last_error_code : null,
