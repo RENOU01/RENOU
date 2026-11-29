@@ -31,5 +31,8 @@ Deno.test("geospatial analyzer preserves sub-centesimal coordinate differences",
   const analyzer = new GeospatialAnalyzer();
   analyzer.add("RENOU-2026-000001", -34.90111, -56.16451, "2026-01-01");
   analyzer.add("RENOU-2026-000002", -34.90119, -56.16459, "2026-01-02");
-  if (analyzer.summary().pares_a_menos_de_1_km !== 1) throw new Error("Debió analizar coordenadas con precisión completa");
+  const result = analyzer.summary();
+  if (result.pares_a_menos_de_1_km !== 1) throw new Error("Debió analizar coordenadas con precisión completa");
+  const distance = result.ejemplos_pares_hasta_5_km[0]?.distancia_km;
+  if (typeof distance !== "number" || Number(distance.toFixed(2)) === distance) throw new Error("La distancia derivada perdió precisión inferior a 10 metros");
 });
