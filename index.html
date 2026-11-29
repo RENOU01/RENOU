@@ -3283,15 +3283,19 @@ async function restaurarBackup(){
   try{
     const info=await leerYValidarBackup(fileEl.files[0]);
     const resumenPrevio=info.disponibles.map(n=>n+': '+info.conteos[n]).join(' · ');
-    const binarios=info.parsed.formato==='RENOU_BACKUP_INTEGRAL_V4'?'\n\nEste V4 contiene archivos binarios de Storage y tablas auxiliares, pero el restaurador actual solo reingresa las tres tablas principales. Los binarios y tablas auxiliares deberán recuperarse por separado.':'\n\nImportante: este JSON conserva las URLs de los adjuntos, pero no contiene los archivos binarios de Storage.';
+    const binarios=info.parsed.formato==='RENOU_BACKUP_INTEGRAL_V4'?'\n\nEste V4 contiene archivos binarios de Storage. Esta restauración reingresa las tablas base; las vistas derivadas se reconstruyen desde sus tablas originales. Los binarios de Storage requieren una restauración separada.':'\n\nImportante: este JSON conserva las URLs de los adjuntos, pero no contiene los archivos binarios de Storage.';
     const avisoParcial='\n\nLa restauración se ejecuta registro por registro. Si ocurre un error, algunos registros podrían quedar restaurados y otros no. No se eliminan registros ausentes del archivo.';
     if(!confirm('Archivo validado. Se intentarán restaurar estos registros:\n'+resumenPrevio+'\n\nTotal: '+info.total+'. Los IDs existentes serán actualizados y los nuevos insertados.'+binarios+avisoParcial+'\n\n¿Continuar?')){msg.textContent='Restauración cancelada. No se modificó la base de datos.';return;}
     restauracionEnCurso=true;
     const boton=document.querySelector('#tab-backup button[onclick="restaurarBackup()"]');if(boton){boton.disabled=true;boton.textContent='Restaurando...';}
     let ok=0,err=0;const errores=[];const resumen=[];
     for(const nombre of info.disponibles){
-      if(nombre!=='avistamientos'){
-        resumen.push(nombre+': vista derivada, no se restaura; se reconstruye desde avistamientos.');
+      if(['avistamientos_publicos','avistamientos_audip'].includes(nombre)){
+        resumen.push(nombre+': vista derivada, no se restaura; se reconstruye desde las tablas base.');
+        continue;
+      }
+      if(!['avistamientos','investigadores','agrupaciones','actividad_log'].includes(nombre)){
+        resumen.push(nombre+': tabla no reconocida; omitida por seguridad.');
         continue;
       }
       const registros=info.tablas[nombre];let okTabla=0,errTabla=0;
@@ -3301,7 +3305,7 @@ async function restaurarBackup(){
           if(nombre==='avistamientos'){
             const r=await sb.rpc('admin_restaurar_caso',{p_caso:caso});error=r.error;
           }else{
-            const r=await sb.from(nombre).upsert(caso,{onConflict:'id'});error=r.error;
+            const r=await sb.rpc('admin_restaurar_backup_registro',{p_tabla:nombre,p_registro:caso});error=r.error;
           }
         }catch(e){error=e;}
         if(error){console.error('Error restaurando '+nombre+' caso '+caso.id+':',error.message||error);err++;errTabla++;if(errores.length<20)errores.push(nombre+' / '+caso.id+': '+(error.message||String(error)));}
@@ -3309,6 +3313,14 @@ async function restaurarBackup(){
         if((i+1)%5===0||i===registros.length-1)msg.textContent='Restaurando '+nombre+'... '+(i+1)+'/'+registros.length+' · '+ok+' correctos · '+err+' errores';
       }
       resumen.push(nombre+': '+okTabla+'/'+registros.length+' OK'+(errTabla?' · '+errTabla+' errores':''));
+    }
+    if(info.disponibles.some(n=>['agrupaciones','actividad_log'].includes(n))){
+      try{
+        const sync=await sb.rpc('admin_sincronizar_secuencias_backup');
+        if(sync.error)throw sync.error;
+      }catch(e){
+        err++;if(errores.length<20)errores.push('secuencias: '+(e.message||String(e)));
+      }
     }
     msg.style.color=err>0?'#FFC832':'#39FF14';
     msg.textContent=(err>0?'Restauración terminada con errores. ':'Restauración finalizada correctamente. ')+ok+' registros procesados correctamente y '+err+' con error. '+resumen.join(' · ')+(errores.length?' · Detalles: '+errores.join(' | '):'');
