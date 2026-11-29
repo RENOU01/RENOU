@@ -37,7 +37,7 @@ create table if not exists public.renou_ai_jobs (
   final_answer text null,
   started_at timestamptz null,
   completed_at timestamptz null,
-  expires_at timestamptz not null default (now() + interval '7 days'),
+  expires_at timestamptz not null default (now() + interval '30 days'),
   constraint renou_ai_job_owner_scope check (
     (scope = 'public' and owner_user_id is null)
     or (scope = 'research' and owner_user_id is not null)
