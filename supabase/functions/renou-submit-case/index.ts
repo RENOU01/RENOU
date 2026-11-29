@@ -22,6 +22,11 @@ function jsonResponse(
   });
 }
 
+async function sha256(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 async function serviceRpc(
   supabaseUrl: string,
   serviceRoleKey: string,
@@ -154,6 +159,24 @@ Deno.serve(async (request: Request) => {
     );
     if (!captchaValid) {
       return jsonResponse({ error: "La verificación de seguridad falló. Completa nuevamente el CAPTCHA." }, 403, origin);
+    }
+
+    // Rate limit por IP real del cliente, recibida del proxy de Supabase.
+    // No usar inet_client_addr() dentro de PostgreSQL: identifica al pool de conexiones,
+    // no al navegador, y podría bloquear a todos los usuarios detrás de Edge.
+    const clientIp = request.headers.get("cf-connecting-ip") ?? "shared-public-bucket";
+    const rateKey = await sha256("report:" + clientIp);
+    const rateResponse = await serviceRpc(supabaseUrl, serviceRoleKey, "renou_ai_consume_rate_limit", {
+      p_key_hash: rateKey,
+      p_limit: 10,
+    });
+    if (!rateResponse.ok) {
+      console.error("Report rate limit RPC error:", rateResponse.status, (await rateResponse.text()).slice(0, 1000));
+      return jsonResponse({ error: "No se pudo verificar el límite de reportes. Intenta nuevamente." }, 503, origin);
+    }
+    const rateResult = await rateResponse.json();
+    if (!rateResult?.allowed) {
+      return jsonResponse({ error: "Se alcanzó el límite de 10 reportes por hora desde esta conexión." }, 429, origin);
     }
 
     const rpcArgs = buildCreateCaseArgs(payload, meta, captchaToken);
