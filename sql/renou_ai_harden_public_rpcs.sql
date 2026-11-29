@@ -76,21 +76,7 @@ begin
     select 1 from unnest(p_urls) as u(url)
     where url is null or length(url) > 2048
        or left(url, length(v_prefix)) <> v_prefix
-       or substring(url from length(v_prefix) + 1) !~ '^[A-Za-z0-9_-]+[.][A-Za-z0-9]{1,10}
-  ) then
-    raise exception 'Solo se permiten archivos del bucket renou-media asociados al caso' using errcode = '22023';
-  end if;
-  update public.avistamientos a
-  set media_urls = coalesce(a.media_urls, '{}'::text[]) || p_urls
-  where a.id = p_id and a.publicado is false
-    and a.created_at >= now() - interval '24 hours';
-  if not found then
-    raise exception 'Caso inexistente, publicado o fuera de la ventana de carga' using errcode = '42501';
-  end if;
-end;
-$function$;
-
-
+       or substring(url from length(v_prefix) + 1) !~ '^[A-Za-z0-9_-]+[.][A-Za-z0-9]{1,10}$'
   ) then
     raise exception 'Solo se permiten archivos del bucket renou-media asociados al caso' using errcode = '22023';
   end if;
