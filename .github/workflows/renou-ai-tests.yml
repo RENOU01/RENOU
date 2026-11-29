@@ -43,3 +43,43 @@ jobs:
 
       - name: Run privacy tests
         run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-submit-case/tests.ts
+
+  report-endpoint-smoke:
+    name: Verify production report endpoint configuration
+    runs-on: ubuntu-latest
+    needs: privacy-tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify hCaptcha secrets without creating a report
+        shell: bash
+        run: |
+          set -euo pipefail
+          SUPABASE_URL="https://utpgxsierjklrqnexeqt.supabase.co"
+          SUPABASE_KEY="$(grep -oE "const SUPABASE_KEY='[^']+'" index.html | head -1 | cut -d"'" -f2)"
+          if [ -z "$SUPABASE_KEY" ]; then
+            echo "No se encontró la clave pública de Supabase en index.html."
+            exit 1
+          fi
+          RESPONSE="$(curl --silent --show-error --max-time 20 \
+            --write-out $'\\n%{http_code}' \
+            --request POST "$SUPABASE_URL/functions/v1/renou-submit-case" \
+            --header "Origin: https://renou01.github.io" \
+            --header "apikey: $SUPABASE_KEY" \
+            --header "Authorization: Bearer $SUPABASE_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{"payload":{"tipo":"LP","C1":"2026-11-29","C4c":"Prueba automatizada","descripción":"Solicitud de prueba que no debe crear un expediente."},"meta":{},"captchaToken":"invalid-smoke-test-token-12345"}')"
+          STATUS="$(printf '%s\\n' "$RESPONSE" | tail -n 1)"
+          BODY="$(printf '%s\\n' "$RESPONSE" | sed '$d')"
+          if [ "$STATUS" != "403" ]; then
+            echo "Se esperaba 403 por CAPTCHA inválido. Código recibido: $STATUS"
+            echo "$BODY"
+            exit 1
+          fi
+          if ! printf '%s' "$BODY" | grep -qi "verificación de seguridad"; then
+            echo "El endpoint respondió 403, pero no por rechazo de CAPTCHA."
+            echo "$BODY"
+            exit 1
+          fi
+          echo "Endpoint activo; secretos hCaptcha presentes; el token inválido fue rechazado y no se creó ningún caso."
