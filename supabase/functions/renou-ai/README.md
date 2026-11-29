@@ -169,3 +169,12 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - Desplegué `renou-submit-case` versión 4 con límite horario de 10 reportes por IP confiable en Edge y asociación de hasta 40 adjuntos por caso. Las pruebas CI del commit `fea177b` finalizaron correctamente.
 - La RPC de alta ya no utiliza `inet_client_addr()` para identificar denunciantes; esa dirección pertenece al pool de base de datos. La IP del visitante se obtiene del proxy de Edge y solo se guarda si se otorgó consentimiento.
 - Verificación de la RPC de historial: 22/22 casos publicados en una consulta, con descripciones, direcciones del fenómeno y coordenadas GPS devueltas como texto decimal.
+
+
+## Bloqueo detectado por smoke test hCaptcha — 29/11/2026
+- El test de producción envió un token CAPTCHA deliberadamente inválido; no crea casos.
+- La Edge Function respondió HTTP 503 `El servicio de recepción no está configurado`. La clave pública de Supabase y la URL están presentes en el sitio; el sitekey hCaptcha ahora tiene fallback al valor público del formulario.
+- Falta el secreto privado `HCAPTCHA_SECRET` en los secretos de Edge Functions de Supabase. No se encontró en Vault ni existe un gestor de secretos disponible desde las herramientas conectadas.
+- No se desactivó hCaptcha ni se abrió de nuevo la RPC pública para evitar recibir reportes sin verificación.
+- El envío real de reportes queda bloqueado hasta agregar `HCAPTCHA_SECRET` en Supabase Dashboard → Edge Functions → Secrets. Después, el smoke test debe responder HTTP 403 al token falso (eso confirma que el secreto está presente y que el CAPTCHA se está verificando).
+- La prueba automatizada no creó ningún expediente; la base conserva 22 casos.
