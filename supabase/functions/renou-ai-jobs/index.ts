@@ -3,6 +3,7 @@ import { containsLikelyPersonalData, resolveAccessScope } from "../renou-ai/priv
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const encoder = new TextEncoder();
 const origins = new Set([
@@ -154,6 +155,7 @@ Deno.serve(async (req: Request) => {
     if (configError || !config) return response(503, { error: "No se pudo leer la configuración RENOU AI." }, origin);
     if (scope === "public" && config.enabled_public !== true) return response(403, { error: "La IA pública está desactivada." }, origin);
     if (scope === "research" && config.enabled_research !== true) return response(403, { error: "La IA para investigadores está desactivada." }, origin);
+    if (!GEMINI_KEY) return response(503, { error: "El proveedor de IA no está configurado." }, origin);
     if (config.provider !== "gemini" || !/^[a-zA-Z0-9._-]{1,100}$/.test(config.model || "")) {
       return response(503, { error: "Proveedor o modelo de IA no válido." }, origin);
     }
@@ -179,6 +181,7 @@ Deno.serve(async (req: Request) => {
       access_token_hash: await sha256(accessToken),
       question,
       snapshot_until_id: lastCase.id,
+      snapshot_created_at: new Date().toISOString(),
     }).select("id,status,expires_at").single();
     if (insertError || !job) {
       console.error("RENOU AI job creation failed.");
