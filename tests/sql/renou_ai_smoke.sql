@@ -69,6 +69,15 @@ begin
     raise exception 'Second rate-limited request should be denied';
   end if;
 
+  -- Worker heartbeat enables job creation only while scheduler calls are recent.
+  perform public.renou_ai_record_worker_heartbeat('online');
+  if not exists (
+    select 1 from public.renou_ai_worker_heartbeat
+    where id is true and last_seen > now() - interval '1 minute'
+  ) then
+    raise exception 'Worker heartbeat was not recorded';
+  end if;
+
   -- Create one leased job for geospatial and commit tests.
   insert into public.renou_ai_jobs(
     scope, owner_user_id, access_token_hash, question,
