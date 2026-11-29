@@ -17,7 +17,7 @@ Esta implementación está en la rama `feature/renou-ai-isolated`, derivada de `
 1. La API valida consulta, sesión, alcance, configuración y límite horario.
 2. Fija `snapshot_until_id` y `snapshot_created_at` al crear el trabajo, para excluir altas posteriores.
 3. Genera un token aleatorio para el usuario; en la base solo queda su hash SHA-256.
-4. El worker reclama un trabajo mediante lease atómico y token único; un proceso antiguo no puede confirmar ni liberar el lease de otro worker.
+4. El worker reclama un trabajo mediante lease atómico y token único; un proceso antiguo no puede confirmar ni liberar el lease de otro worker. El proveedor, modelo, temperatura, tokens máximos e instrucciones quedan congelados en cada trabajo para evitar mezclas si cambia la configuración durante el análisis.
 5. Lee hasta 10 expedientes, sin saltos de cursor y sin pasar el ID máximo del snapshot.
 6. Agrega sus coordenadas al acumulador geoespacial global. La operación es idempotente ante reintentos.
 7. Gemini actualiza una síntesis acumulada con los casos del lote y las métricas geoespaciales globales.
@@ -48,12 +48,26 @@ Verificación: `sql/renou_ai_verify_setup.sql`.
 
 No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna función.
 
+## Integración con la interfaz
+
+- El endpoint síncrono heredado `/renou-ai` conserva su límite de contexto de 900.000 bytes y no debe utilizarse para historiales extensos.
+- La nueva interfaz debe crear trabajos en `/renou-ai-jobs` con `action=create`, conservar el token de acceso devuelto y consultar `action=status` hasta completar.
+- El HTML actual todavía no integra este ciclo; no se modificó para evitar alterar la web productiva.
+
 ## Límites de seguridad y operación
 
 - Los flags `enabled_public` y `enabled_research` deben permanecer desactivados hasta la aprobación.
 - La API de trabajos no entrega datos de expedientes; devuelve solo el progreso y, al finalizar, la síntesis.
 - Los tokens de acceso a trabajos públicos se muestran una sola vez y se almacenan solo como hash.
-- Los resultados caducan a los siete días; el worker depura hasta 100 trabajos vencidos en cada ejecución.
+- Los resultados caducan a los treinta días; el worker depura hasta 100 trabajos vencidos en cada ejecución.
 - Los fallos de proveedor se reintentan con un máximo de cinco intentos.
 - La tabla de telemetría no almacena preguntas, respuestas ni expedientes.
 - No se despliega ni fusiona automáticamente.
+
+
+## Secretos y activación del worker
+
+- Supabase Edge Functions necesita `GEMINI_API_KEY` y `RENOU_AI_WORKER_SECRET`.
+- GitHub Actions necesita `SUPABASE_URL`, `SUPABASE_ANON_KEY` y el mismo valor de `RENOU_AI_WORKER_SECRET`.
+- Si falta la clave Gemini o el secreto del worker en Supabase, la API no crea trabajos pendientes.
+- Si faltan secretos de GitHub Actions, el scheduler omite la llamada sin procesar trabajos.
