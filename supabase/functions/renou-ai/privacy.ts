@@ -19,6 +19,8 @@ export function sanitizeGeographicText(value: unknown, maxLength = Number.MAX_SA
     .replace(/\b(?:tel[eé]fono|celular|m[oó]vil|contacto|llamar al)\s*[:：#-]?\s*\+?[0-9][0-9 .()/-]{5,}[0-9]/gi, "[dato personal omitido]")
     .replace(/\b(?:c[eé]dula|documento|CI)\s*[:：#-]?\s*\d{1,2}\.?\d{3}\.?\d{3}-?\d\b/gi, "[dato personal omitido]")
     .replace(/\b(?:testigo|denunciante|reportante|persona de contacto|nombre(?: y apellido)?)\s*[:：-]\s*(?:llamado\s+|de nombre\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}/giu, "[dato personal omitido]")
+    .replace(/\b(?:Sr\.?|Sra\.?|Señor|Señora|Dr\.?|Dra\.?|Lic\.?|Prof\.?)\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}/gu, "[persona omitida]")
+    .replace(/\b(?:testigos?|denunciantes?|reportantes?|investigadores?)\s+(?:(?:llamado|de nombre|identificado como)\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}/giu, "[persona omitida]")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, maxLength);
