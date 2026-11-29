@@ -6,7 +6,7 @@
 begin;
 
 drop function if exists public.renou_ai_get_cases_page(uuid, integer, text);
-drop function if exists public.renou_ai_get_cases_page(uuid, integer, text, text, timestamp with time zone);
+drop function if exists public.renou_ai_get_cases_page(uuid, integer, text, text);
 
 create or replace function public.renou_ai_get_cases_page(
   p_user_id uuid default null,
@@ -126,9 +126,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.renou_ai_get_cases_page(uuid, integer, text, text)
+revoke all on function public.renou_ai_get_cases_page(uuid, integer, text, text, timestamp with time zone)
   from public, anon, authenticated;
-grant execute on function public.renou_ai_get_cases_page(uuid, integer, text, text)
+grant execute on function public.renou_ai_get_cases_page(uuid, integer, text, text, timestamp with time zone)
   to service_role;
 
 commit;
