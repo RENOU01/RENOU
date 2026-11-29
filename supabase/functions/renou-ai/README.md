@@ -12,7 +12,12 @@
 - La clave Gemini se obtiene de `GEMINI_API_KEY`, como secreto de Supabase.
 - Antes de enviar a Gemini, los textos de ubicación, dirección del avistamiento, descripción, detalle de sonido y comentarios pasan por normalización y filtros de contacto explícito. Se conservan números de calle, rutas, padrones y referencias geográficas; no se eliminan números aislados por parecer teléfonos. Es una defensa adicional, no una garantía de anonimización.
 
-## Precisión geográfica y alcance de datos\n\n- `latitud` y `longitud` se entregan directamente desde columnas `numeric`, sin `round()`, truncamiento ni conversión. Se conserva el valor decimal exacto almacenado en PostgreSQL; los registros actuales muestran hasta seis decimales, pero no se fuerza esa cantidad.\n- La dirección `C4dir` y `descripcion` corresponden al avistamiento y se incluyen para el análisis del fenómeno. No deben confundirse con domicilio ni datos de contacto del denunciante.\n\n## Requisitos previos
+## Precisión geográfica y alcance de datos
+
+- `latitud` y `longitud` se entregan directamente desde columnas `numeric`, sin `round()`, truncamiento ni conversión. Se conserva el valor decimal exacto almacenado en PostgreSQL; los registros actuales muestran hasta seis decimales, pero no se fuerza esa cantidad.
+- La dirección `C4dir` y `descripcion` corresponden al avistamiento y se incluyen para el análisis del fenómeno. No deben confundirse con domicilio ni datos de contacto del denunciante.
+
+## Requisitos previos
 
 1. Ejecutar `sql/renou_ai_keyset_pagination.sql`.
 2. Ejecutar `sql/renou_ai_rate_limit.sql`.
