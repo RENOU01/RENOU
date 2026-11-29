@@ -167,3 +167,6 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - Corregí el límite de adjuntos: el formulario permite 40 archivos y ahora la Edge Function/RPC admiten hasta 40 por caso, sin duplicados. Prueba transaccional: 40 aceptados, el 41 rechazado.
 - Moví el límite de 10 reportes por hora desde `inet_client_addr()` (que identifica el pool de PostgREST y no al navegador) a la Edge Function, usando el encabezado confiable `cf-connecting-ip` y el limitador atómico de PostgreSQL. Prueba transaccional: 10 permitidos, el 11 bloqueado.
 - La función SQL de alta dejó de contar la IP del pool como si fuera la del usuario; los metadatos con consentimiento se guardan por la operación firmada del Edge.
+- Desplegué `renou-submit-case` versión 4 con límite horario de 10 reportes por IP confiable en Edge y asociación de hasta 40 adjuntos por caso. Las pruebas CI del commit `fea177b` finalizaron correctamente.
+- La RPC de alta ya no utiliza `inet_client_addr()` para identificar denunciantes; esa dirección pertenece al pool de base de datos. La IP del visitante se obtiene del proxy de Edge y solo se guarda si se otorgó consentimiento.
+- Verificación de la RPC de historial: 22/22 casos publicados en una consulta, con descripciones, direcciones del fenómeno y coordenadas GPS devueltas como texto decimal.
