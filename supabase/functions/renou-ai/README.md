@@ -94,3 +94,13 @@ La consulta envía a Gemini todos los expedientes del alcance autorizado, dentro
 - El cálculo se ejecuta en memoria durante el recorrido paginado. Antes de habilitar el servicio con un historial grande, se debe medir consumo de memoria y duración; si el volumen lo exige, trasladar los agregados geoespaciales a PostgreSQL sin cambiar el alcance de acceso.
 
 La migración SQL que restringe la RPC a `service_role` está preparada en esta rama, pero todavía no se aplicó en producción. La comprobación directa confirmó que `anon` aún puede ejecutarla hasta completar la transición del formulario.
+
+
+## Correcciones de seguridad verificadas en producción (29-11-2026)
+
+- Las vistas `avistamientos_publicos` e `investigadores_publicos` ahora usan `security_invoker=true`.
+- Los roles `anon` y `authenticated` consultan 22 casos publicados y 8 perfiles activos mediante RLS; las pruebas por rol dieron resultado correcto.
+- El advisor dejó de informar vistas SECURITY DEFINER.
+- El predicado del bucket `renou-media` se movió de `public` a `private`; la política Storage sigue operativa y la función ya no se publica como RPC.
+- Migraciones aplicadas: `sql/renou_views_security_invoker.sql` y `sql/renou_storage_private_helper.sql`.
+- La migración de cierre directo de `crear_avistamiento` continúa pendiente hasta confirmar que hCaptcha está configurado y que el nuevo formulario registra casos reales.
