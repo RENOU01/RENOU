@@ -1,4 +1,4 @@
--- RENOU AI: verificación posterior a ejecutar los dos SQL nuevos
+-- RENOU AI: verificación posterior a aplicar las migraciones de preparación
 -- Solo consulta existencia, permisos y estado de activación. No lee casos ni datos personales.
 
 select
@@ -40,6 +40,31 @@ select enabled_public, enabled_research
 from public.renou_ai_config
 where id=1;
 
+
+-- Verifica que la proyección de casos incluya los campos no personales del formulario.
+with fn as (
+  select pg_get_functiondef('public.renou_ai_get_cases_page(uuid,integer,text)'::regprocedure) as definition
+)
+select
+  position("'F2'" in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  has_table_privilege('anon','public.renou_ai_usage_events','SELECT') as telemetria_anon_select,
+  has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') as telemetria_authenticated_select,
+  has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') as telemetria_service_role_insert;
+
 -- Valores esperados:
 -- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
 -- paginacion_service_role=true.
@@ -48,3 +73,6 @@ where id=1;
 -- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
 -- tabla_service_role_select=true.
 -- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
