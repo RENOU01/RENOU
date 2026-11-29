@@ -6,6 +6,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { containsLikelyPersonalData, resolveAccessScope, resolveCasesUserId, sanitizeGeographicText } from "./privacy.ts";
 import { GeospatialAnalyzer } from "./geospatial.ts";
+import { recordGeminiUsage, type UsageClient } from "./usage.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -289,6 +290,30 @@ Deno.serve(async (req: Request) => {
     ].join("\n");
 
     // Evita que una espera indefinida del proveedor agote el tiempo de la Edge Function.
+    const geminiRequestId = crypto.randomUUID();
+    const geminiStartedAt = Date.now();
+    const geminiStartedAtIso = new Date(geminiStartedAt).toISOString();
+    const contextBytes = encoder.encode(JSON.stringify({ question, context, systemInstruction })).byteLength;
+    const recordUsage = async (
+      outcome: "success" | "provider_http_error" | "timeout" | "network_error" | "invalid_response",
+      httpStatus: number | null,
+      usageMetadata: GeminiUsageMetadata | null = null,
+    ) => {
+      await recordGeminiUsage(admin as unknown as UsageClient, {
+        request_id: geminiRequestId,
+        scope,
+        model: config.model,
+        started_at: geminiStartedAtIso,
+        latency_ms: Math.max(0, Date.now() - geminiStartedAt),
+        http_status: httpStatus,
+        outcome,
+        cases_scanned: totalCases,
+        pages_read: pagesRead,
+        context_bytes: contextBytes,
+        usage_metadata: usageMetadata,
+      });
+    };
+
     const geminiController = new AbortController();
     const geminiTimeout = setTimeout(() => geminiController.abort(), 20_000);
     let geminiResponse: Response;
@@ -296,6 +321,13 @@ Deno.serve(async (req: Request) => {
       candidates?: Array<{
         content?: { parts?: Array<{ text?: string }> };
       }>;
+      usageMetadata?: {
+        promptTokenCount?: unknown;
+        candidatesTokenCount?: unknown;
+        thoughtsTokenCount?: unknown;
+        cachedContentTokenCount?: unknown;
+        totalTokenCount?: unknown;
+      };
     } | null;
     try {
       geminiResponse = await fetch(
@@ -318,18 +350,25 @@ Deno.serve(async (req: Request) => {
       geminiData = await geminiResponse.json();
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
+        await recordUsage("timeout", null);
         return json(504, { error: "El proveedor de IA superó el tiempo máximo de respuesta." }, origin);
       }
+      await recordUsage("network_error", null);
       throw error;
     } finally {
       clearTimeout(geminiTimeout);
     }
     if (!geminiResponse.ok) {
+      await recordUsage("provider_http_error", geminiResponse.status, geminiData?.usageMetadata || null);
       return json(502, { error: "El proveedor de IA no pudo procesar la consulta.", provider_status: geminiResponse.status }, origin);
     }
     const answer = geminiData?.candidates?.[0]?.content?.parts
       ?.map((part: { text?: string }) => part.text || "").join("").trim();
-    if (!answer) return json(502, { error: "El proveedor no devolvió una respuesta válida." }, origin);
+    if (!answer) {
+      await recordUsage("invalid_response", geminiResponse.status, geminiData?.usageMetadata || null);
+      return json(502, { error: "El proveedor no devolvió una respuesta válida." }, origin);
+    }
+    await recordUsage("success", geminiResponse.status, geminiData?.usageMetadata || null);
 
     return json(200, {
       answer,
