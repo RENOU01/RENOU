@@ -24,7 +24,9 @@
 
 ## Bloqueo de CAPTCHA
 
-La sobrecarga pública actual de `crear_avistamiento` recibe `p_captcha_token`, pero la función SQL `verificar_captcha` existente no valida correctamente la respuesta remota de hCaptcha. La integración debe migrarse a una Edge Function que haga un POST `application/x-www-form-urlencoded` a `https://api.hcaptcha.com/siteverify` y solo continúe cuando `success=true`. No habilitar la recepción pública ni considerar el CAPTCHA una protección efectiva hasta completar y probar ese cambio. La clave secreta debe quedar en un secreto del servidor, no en el frontend ni en SQL.
+La recepción pública se migró en el código a `renou-submit-case`: valida hCaptcha con un POST `application/x-www-form-urlencoded` a `https://api.hcaptcha.com/siteverify` y solo continúa cuando `success=true`. La función usa `SUPABASE_SERVICE_ROLE_KEY` solo en servidor para llamar a la RPC. La migración SQL final revoca el acceso directo a `crear_avistamiento` y hace que `verificar_captcha` solo acepte llamadas internas de `service_role`.
+
+Antes de activar: rotar la clave secreta hCaptcha actual y configurar `HCAPTCHA_SECRET` y `HCAPTCHA_SITEKEY` como secretos de Edge Function. No poner la clave secreta en el frontend, Git ni SQL. La recepción pública fallará de forma cerrada hasta configurar esos secretos y desplegar la función.
 
 ## Requisitos previos
 
@@ -32,11 +34,13 @@ La sobrecarga pública actual de `crear_avistamiento` recibe `p_captcha_token`, 
 2. Ejecutar `sql/renou_ai_admin_backup_access.sql` para restringir la vista interna y conservar el respaldo administrativo.
 3. Ejecutar `sql/renou_ai_public_data_permissions.sql` para aplicar los permisos de columnas públicas de investigadores.
 4. Ejecutar `sql/renou_ai_investigator_access.sql` para separar perfiles privados de la proyección pública.
-5. Ejecutar `sql/renou_ai_harden_public_rpcs.sql` para cerrar las sobrecargas sin CAPTCHA y la ejecución anónima de RPC administrativas.
-6. Ejecutar `sql/renou_ai_rate_limit.sql`.
-7. Confirmar que las funciones privadas solo tienen EXECUTE para los roles previstos.
-8. Mantener `enabled_public=false` y `enabled_research=false`.
-9. Configurar `GEMINI_API_KEY` como secreto de Edge Function. Las variables Supabase estándar deben estar disponibles en el entorno.
+5. Ejecutar `sql/renou_ai_rate_limit.sql`.
+6. Configurar `HCAPTCHA_SECRET` y `HCAPTCHA_SITEKEY` como secretos del servidor; rotar primero la clave secreta existente.
+7. Desplegar `renou-submit-case` y probar tokens válidos, inválidos, vencidos y reutilizados.
+8. Ejecutar `sql/renou_ai_harden_public_rpcs.sql` después de desplegar la función, para que el navegador ya no pueda llamar directamente a `crear_avistamiento`.
+9. Confirmar permisos y que el respaldo administrativo siga funcionando.
+10. Mantener `enabled_public=false` y `enabled_research=false`.
+11. Configurar `GEMINI_API_KEY` y desplegar `renou-ai` solo cuando corresponda.
 
 ## Despliegue futuro
 
@@ -45,6 +49,7 @@ La sobrecarga pública actual de `crear_avistamiento` recibe `p_captcha_token`, 
 Cuando se autorice el despliegue, desde la raíz del repositorio y con Supabase CLI vinculado al proyecto correcto:
 
 ```bash
+supabase functions deploy renou-submit-case
 supabase functions deploy renou-ai
 ```
 
