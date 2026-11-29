@@ -1,3 +1,11 @@
 [functions.renou-ai]
 # La función permite consultas públicas sin sesión y valida internamente JWT de investigadores.
 verify_jwt = false
+
+[functions.renou-ai-jobs]
+# La API de trabajos admite solicitudes públicas; verifica sesión investigadora en su propio código.
+verify_jwt = false
+
+[functions.renou-ai-worker]
+# Worker protegido por RENOU_AI_WORKER_SECRET; no expone autenticación de service_role.
+verify_jwt = false
