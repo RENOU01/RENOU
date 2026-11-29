@@ -52,7 +52,9 @@ No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna fu
 
 - El endpoint síncrono heredado `/renou-ai` conserva su límite de contexto de 900.000 bytes y no debe utilizarse para historiales extensos.
 - La nueva interfaz debe crear trabajos en `/renou-ai-jobs` con `action=create`, conservar el token de acceso devuelto y consultar `action=status` hasta completar.
-- El HTML actual todavía no integra este ciclo; no se modificó para evitar alterar la web productiva.
+- `index.html` incluye un panel de consulta dentro de la pestaña RENOU AI del administrador. Crea el trabajo y consulta su progreso mediante `/renou-ai-jobs`.
+- El token de seguimiento se conserva solo en memoria del navegador, no en localStorage. Si se recarga la página, el trabajo sigue en el servidor pero se pierde la credencial de seguimiento.
+- No se creó todavía una interfaz pública de chat; el panel actual es administrativo.
 
 ## Límites de seguridad y operación
 
