@@ -178,8 +178,11 @@ declare
   v_close jsonb;
   v_pair jsonb;
 begin
-  if p_points is null or jsonb_typeof(p_points) <> 'array' or jsonb_array_length(p_points) > 50 then
+  if p_points is null or jsonb_typeof(p_points) <> 'array' then
     raise exception 'Lista de coordenadas inválida' using errcode = '22023';
+  end if;
+  if jsonb_array_length(p_points) > 50 then
+    raise exception 'La página supera el máximo de 50 coordenadas' using errcode = '22023';
   end if;
 
   select * into v_job from public.renou_ai_jobs
