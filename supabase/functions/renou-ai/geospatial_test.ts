@@ -34,5 +34,5 @@ Deno.test("geospatial analyzer preserves sub-centesimal coordinate differences",
   const result = analyzer.summary();
   if (result.pares_a_menos_de_1_km !== 1) throw new Error("Debió analizar coordenadas con precisión completa");
   const distance = result.ejemplos_pares_hasta_5_km[0]?.distancia_km;
-  if (typeof distance !== "number" || Number(distance.toFixed(2)) === distance) throw new Error("La distancia derivada perdió precisión inferior a 10 metros");
+  if (typeof distance !== "number" || Number(distance.toFixed(6)) === distance) throw new Error("La distancia derivada fue redondeada a seis decimales");
 });
