@@ -55,7 +55,7 @@ export function parseGeminiUsage(metadata: GeminiUsageMetadata | null | undefine
 export async function recordGeminiUsage(client: UsageClient, event: GeminiUsageEvent): Promise<void> {
   const counts = parseGeminiUsage(event.usage_metadata);
   try {
-    const { error } = await client.from("renou_ai_usage_events").insert({
+    const write = client.from("renou_ai_usage_events").insert({
       request_id: event.request_id,
       scope: event.scope,
       provider: "gemini",
@@ -71,7 +71,15 @@ export async function recordGeminiUsage(client: UsageClient, event: GeminiUsageE
       context_bytes: event.context_bytes,
       ...counts,
     });
-    if (error) console.error("RENOU AI telemetry write failed.");
+    // La telemetría no puede consumir el tiempo de respuesta del usuario:
+    // si Supabase no confirma en 1,5 s, se abandona el intento.
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<"timeout">((resolve) => {
+      timeoutId = setTimeout(() => resolve("timeout"), 1500);
+    });
+    const result = await Promise.race([write, timeout]);
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+    if (result === "timeout" || result.error) console.error("RENOU AI telemetry write failed.");
   } catch {
     // Una caída de red o una excepción de Supabase nunca altera la respuesta del modelo.
     console.error("RENOU AI telemetry write failed.");
