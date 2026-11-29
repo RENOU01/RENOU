@@ -1138,6 +1138,21 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
           <button class="act-btn act-save" id="ai-save-btn" onclick="saveRenouAIConfig()" style="max-width:240px">GUARDAR CONFIGURACIÓN</button>
           <button class="act-btn act-publish" onclick="loadRenouAIConfig()" style="max-width:160px">DESCARTAR CAMBIOS</button>
         </div>
+        <div style="background:#16314A;border:1px solid rgba(57,255,20,.2);border-radius:8px;padding:1rem;margin-top:1.5rem">
+          <h3 style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1.5px;color:#39FF14;margin-bottom:1rem">5. ANÁLISIS DEL HISTORIAL RENOU</h3>
+          <p class="field-hint" style="margin-bottom:12px">Consulta de prueba para administradores. El servidor determina el alcance según tu cuenta y procesa todos los expedientes del snapshot autorizado, por páginas. No se activa la IA desde este panel.</p>
+          <div class="field">
+            <label for="ai-job-question">Pregunta de análisis</label>
+            <textarea id="ai-job-question" rows="4" maxlength="2000" placeholder="Ej.: ¿Qué patrones temporales y geográficos aparecen en los avistamientos registrados?"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="act-btn act-save" id="ai-job-run-btn" onclick="runRenouAIJob()" style="max-width:260px">ANALIZAR HISTORIAL COMPLETO</button>
+            <button class="act-btn act-publish" id="ai-job-resume-btn" onclick="resumeRenouAIJob()" style="max-width:220px;display:none">REANUDAR SEGUIMIENTO</button>
+          </div>
+          <div id="ai-job-status" role="status" aria-live="polite" style="font-size:12px;color:#8BA3BC;padding:10px 12px;background:#10283E;border:1px solid rgba(57,255,20,.15);border-radius:6px;margin-top:12px">El servicio asíncrono se habilitará cuando se despliegue y configure con autorización.</div>
+          <div id="ai-job-progress" aria-live="polite" style="font-size:12px;color:#8BA3BC;padding:8px 2px"></div>
+          <pre id="ai-job-answer" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#10283E;color:#E8F4FD;border:1px solid rgba(57,255,20,.15);border-radius:6px;padding:14px;font:13px/1.6 system-ui;margin-top:8px"></pre>
+        </div>
       </div>
 
       <!-- SUB-PESTAÑA: LOG DE ACTIVIDAD (solo admin) -->
@@ -2091,6 +2106,7 @@ async function doLogin(){
 }
 
 async function doLogout(){
+  if(typeof clearRenouAIJobState==='function')clearRenouAIJobState();
   if(isCfg)await sb.auth.signOut();
   panelSession=null;
   document.getElementById('panel-login').style.display='block';
@@ -3372,5 +3388,6 @@ async function vaciarBaseDatos(){
 }
 window.addEventListener('load',initApp);
 </script>
+<script src="renou-ai-panel.js"></script>
 </body>
 </html>
