@@ -36,6 +36,15 @@ Deno.test("hCaptcha fails closed on HTTP and network errors", async () => {
   if (await verifyHCaptcha("token-valid-123456", "secret", "site", networkError)) throw new Error("No debe aceptar error de red");
 });
 
+Deno.test("create RPC payload preserves GPS decimal strings beyond JavaScript number precision", () => {
+  const lat = "-34.123456789123456789";
+  const lon = "-56.987654321987654321";
+  const args = buildCreateCaseArgs({ lat, lon, C5la: lat, C5lo: lon }, {}, "captcha-token");
+  if (args.p_lat !== lat || args.p_lon !== lon || args.p_c5la !== lat || args.p_c5lo !== lon) {
+    throw new Error("El payload convirtió o alteró la cadena decimal GPS original");
+  }
+});
+
 Deno.test("create RPC payload preserves original GPS coordinates and public incident fields", () => {
   const p = {
     tipo: "LP", A1: "anónimo", A2: "si", C1: "2026-11-29", C2: "21:00",
