@@ -21,6 +21,55 @@ function jsonResponse(
   });
 }
 
+async function signedUploadToken(caseId: string, issuedAt: number, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const data = new TextEncoder().encode(`${caseId}:${issuedAt}`);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, data));
+  const hex = Array.from(signature, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `v1.${issuedAt}.${hex}`;
+}
+
+async function validUploadToken(caseId: string, token: string, secret: string): Promise<boolean> {
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts[0] !== "v1") return false;
+  const issuedAt = Number(parts[1]);
+  if (!Number.isSafeInteger(issuedAt) || Date.now() - issuedAt > 24 * 60 * 60 * 1000 ||
+      issuedAt > Date.now() + 60_000) return false;
+  const expected = await signedUploadToken(caseId, issuedAt, secret);
+  const a = new TextEncoder().encode(expected);
+  const b = new TextEncoder().encode(token);
+  if (a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) mismatch |= a[i] ^ b[i];
+  return mismatch === 0;
+}
+
+async function serviceRpc(
+  supabaseUrl: string,
+  serviceRoleKey: string,
+  functionName: string,
+  args: Record<string, unknown>,
+): Promise<Response> {
+  return await fetch(
+    supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + functionName,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": serviceRoleKey,
+        "Authorization": "Bearer " + serviceRoleKey,
+      },
+      body: JSON.stringify(args),
+    },
+  );
+}
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin") ?? "";
   if (!ALLOWED_ORIGINS.has(origin)) {
@@ -50,6 +99,41 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "El reporte supera el tamaño permitido." }, 413, origin);
     }
     const body = JSON.parse(raw);
+    const operation = typeof body?.operation === "string" ? body.operation : "create";
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !serviceRoleKey) {
+      console.error("Falta configurar SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY.");
+      return jsonResponse({ error: "El servicio de recepción no está configurado. Intenta más tarde." }, 503, origin);
+    }
+
+    if (operation === "attach-media") {
+      const caseId = typeof body?.caseId === "string" ? body.caseId : "";
+      const uploadToken = typeof body?.uploadToken === "string" ? body.uploadToken : "";
+      const urls = Array.isArray(body?.urls) ? body.urls : [];
+      if (!/^[A-Za-z0-9_-]{5,128}$/.test(caseId) || urls.length < 1 || urls.length > 10 ||
+          urls.some((url: unknown) => typeof url !== "string" || url.length > 2048)) {
+        return jsonResponse({ error: "Datos de adjuntos inválidos." }, 400, origin);
+      }
+      if (!await validUploadToken(caseId, uploadToken, serviceRoleKey)) {
+        return jsonResponse({ error: "La autorización para adjuntar archivos no es válida o venció." }, 403, origin);
+      }
+      const attachResponse = await serviceRpc(supabaseUrl, serviceRoleKey, "adjuntar_media", {
+        p_id: caseId,
+        p_urls: urls,
+      });
+      if (!attachResponse.ok) {
+        const errorText = await attachResponse.text();
+        console.error("adjuntar_media RPC error:", attachResponse.status, errorText.slice(0, 1000));
+        return jsonResponse({ error: "No se pudieron asociar los archivos al reporte." }, 400, origin);
+      }
+      return jsonResponse({ ok: true }, 200, origin);
+    }
+
+    if (operation !== "create") {
+      return jsonResponse({ error: "Operación no permitida." }, 400, origin);
+    }
+
     const payload = body?.payload;
     const meta = body?.meta && typeof body.meta === "object" ? body.meta : {};
     const captchaToken = typeof body?.captchaToken === "string" ? body.captchaToken : "";
@@ -61,8 +145,6 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "El reporte no contiene los campos mínimos requeridos." }, 400, origin);
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const hcaptchaSecret = Deno.env.get("HCAPTCHA_SECRET");
     const hcaptchaSitekey = Deno.env.get("HCAPTCHA_SITEKEY");
 
@@ -81,18 +163,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const rpcArgs = buildCreateCaseArgs(payload, meta, captchaToken);
-    const rpcResponse = await fetch(
-      supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/crear_avistamiento",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": serviceRoleKey,
-          "Authorization": "Bearer " + serviceRoleKey,
-        },
-        body: JSON.stringify(rpcArgs),
-      },
-    );
+    const rpcResponse = await serviceRpc(supabaseUrl, serviceRoleKey, "crear_avistamiento", rpcArgs);
 
     if (!rpcResponse.ok) {
       const errorText = await rpcResponse.text();
@@ -106,7 +177,23 @@ Deno.serve(async (request: Request) => {
       console.error("crear_avistamiento respondió sin ID.");
       return jsonResponse({ error: "La base de datos no confirmó el registro del reporte." }, 502, origin);
     }
-    return jsonResponse(saved, 200, origin);
+    let metaSaved = true;
+    if (meta && typeof meta === "object" &&
+        (meta.ip || meta.ciudad || meta.pais)) {
+      const metaResponse = await serviceRpc(supabaseUrl, serviceRoleKey, "guardar_meta_ip", {
+        p_id: saved.id,
+        p_ip: typeof meta.ip === "string" ? meta.ip : null,
+        p_ciudad: typeof meta.ciudad === "string" ? meta.ciudad : null,
+        p_pais: typeof meta.pais === "string" ? meta.pais : null,
+      });
+      if (!metaResponse.ok) {
+        metaSaved = false;
+        console.error("guardar_meta_ip RPC error:", metaResponse.status, (await metaResponse.text()).slice(0, 1000));
+      }
+    }
+
+    const uploadToken = await signedUploadToken(saved.id, Date.now(), serviceRoleKey);
+    return jsonResponse({ ...saved, uploadToken, metaSaved }, 200, origin);
   } catch (error) {
     console.error("renou-submit-case:", error);
     return jsonResponse({ error: "No se pudo procesar el reporte. Intenta nuevamente." }, 500, origin);
