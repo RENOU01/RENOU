@@ -89,7 +89,7 @@ Deno.serve(async (request: Request) => {
       }
       const metaResponse = await serviceRpc(supabaseUrl, serviceRoleKey, "guardar_meta_ip", {
         p_id: caseId,
-        p_ip: typeof metaData.ip === "string" ? metaData.ip : null,
+        p_ip: request.headers.get("cf-connecting-ip"),
         p_ciudad: typeof metaData.ciudad === "string" ? metaData.ciudad : null,
         p_pais: typeof metaData.pais === "string" ? metaData.pais : null,
       });
