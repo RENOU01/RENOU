@@ -1,0 +1,8255 @@
+-- RENOU AI: verificación posterior a aplicar las migraciones de preparación
+-- Solo consulta existencia, permisos y estado de activación. No lee casos ni datos personales.
+
+select
+  to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text)') is not null
+    as paginacion_creada,
+  has_function_privilege('anon',
+    'public.renou_ai_get_cases_page(uuid,integer,text)', 'EXECUTE')
+    as paginacion_anon,
+  has_function_privilege('authenticated',
+    'public.renou_ai_get_cases_page(uuid,integer,text)', 'EXECUTE')
+    as paginacion_authenticated,
+  has_function_privilege('service_role',
+    'public.renou_ai_get_cases_page(uuid,integer,text)', 'EXECUTE')
+    as paginacion_service_role;
+
+select
+  to_regprocedure('public.renou_ai_consume_rate_limit(text,integer)') is not null
+    as rate_limit_creado,
+  has_function_privilege('anon',
+    'public.renou_ai_consume_rate_limit(text,integer)', 'EXECUTE')
+    as rate_limit_anon,
+  has_function_privilege('authenticated',
+    'public.renou_ai_consume_rate_limit(text,integer)', 'EXECUTE')
+    as rate_limit_authenticated,
+  has_function_privilege('service_role',
+    'public.renou_ai_consume_rate_limit(text,integer)', 'EXECUTE')
+    as rate_limit_service_role;
+
+select
+  c.relrowsecurity as rls_habilitado,
+  has_table_privilege('anon','public.renou_ai_rate_limits','SELECT') as tabla_anon_select,
+  has_table_privilege('authenticated','public.renou_ai_rate_limits','SELECT') as tabla_authenticated_select,
+  has_table_privilege('service_role','public.renou_ai_rate_limits','SELECT') as tabla_service_role_select
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname='public' and c.relname='renou_ai_rate_limits';
+
+select enabled_public, enabled_research
+from public.renou_ai_config
+where id=1;
+
+
+-- Verifica que la proyección de casos incluya los campos no personales del formulario.
+with fn as (
+  select coalesce((
+    select pg_get_functiondef(p.oid)
+    from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname='renou_ai_get_cases_page'
+      and pg_get_function_identity_arguments(p.oid)='p_user_id uuid, p_limit integer, p_after_id text'
+    limit 1
+  ), '') as definition
+)
+select
+  position($q > 0 as incluye_f2,
+  position($q > 0 as incluye_i1,
+  position($q > 0 as incluye_i2,
+  position($q > 0 as incluye_i3,
+  position($q > 0 as incluye_i4,
+  position($q > 0 as incluye_j1,
+  position($q > 0 as incluye_video_link,
+  position($q > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I4'$q$ in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+J1'$q$ in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I4'$q$ in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+video_link'$q$ in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I4'$q$ in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+J1'$q$ in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I4'$q$ in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I4'$q$ in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+J1'$q$ in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I4'$q$ in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+video_link'$q$ in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I4'$q$ in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+J1'$q$ in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I4'$q$ in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I3'$q$ in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I2'$q$ in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+I1'$q$ in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+F2'$q$ in definition) > 0 as incluye_f2,
+  position("'I1'" in definition) > 0 as incluye_i1,
+  position("'I2'" in definition) > 0 as incluye_i2,
+  position("'I3'" in definition) > 0 as incluye_i3,
+  position("'I4'" in definition) > 0 as incluye_i4,
+  position("'J1'" in definition) > 0 as incluye_j1,
+  position("'video_link'" in definition) > 0 as incluye_video_link,
+  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+from fn;
+
+-- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
+select
+  to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
+    as telemetria_rls_habilitado,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
+
+-- Valores esperados:
+-- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
+-- paginacion_service_role=true.
+-- rate_limit_creado=true; rate_limit_anon=false; rate_limit_authenticated=false;
+-- rate_limit_service_role=true.
+-- rls_habilitado=true; tabla_anon_select=false; tabla_authenticated_select=false;
+-- tabla_service_role_select=true.
+-- enabled_public=false y enabled_research=false.
+
+-- Proyección: todos los campos de control deben ser true.
+-- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
