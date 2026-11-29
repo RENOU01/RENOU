@@ -10,6 +10,15 @@ Deno.test("geospatial analyzer counts close cases using original coordinates", (
   if (result.ejemplos_pares_hasta_5_km.length !== 1) throw new Error("Debió conservar el ejemplo de proximidad");
 });
 
+Deno.test("geospatial analyzer accepts exact GPS decimal strings returned by PostgreSQL", () => {
+  const analyzer = new GeospatialAnalyzer();
+  analyzer.add("RENOU-2026-000001", "-34.901100123456789", "-56.164500987654321", "2026-01-01");
+  analyzer.add("RENOU-2026-000002", "-34.901200123456789", "-56.164600987654321", "2026-01-02");
+  const result = analyzer.summary();
+  if (result.total_casos_con_coordenadas !== 2) throw new Error("Debió aceptar coordenadas GPS en texto");
+  if (result.pares_a_menos_de_1_km !== 1) throw new Error("Debió calcular proximidad con coordenadas GPS en texto");
+});
+
 Deno.test("geospatial analyzer does not count distant cases as close", () => {
   const analyzer = new GeospatialAnalyzer();
   analyzer.add("RENOU-2026-000001", -34.9011, -56.1645, "2026-01-01");
