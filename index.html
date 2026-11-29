@@ -3088,6 +3088,19 @@ function initKeepAlive(){
 async function obtenerTablaCompleta(nombreTabla){
   if(!sb)throw new Error('No hay una conexión activa con Supabase.');
   const salida=[];const tam=500;let desde=0;
+  if(nombreTabla==='avistamientos_audip'){
+    let afterId=null;
+    while(true){
+      const{data,error}=await sb.rpc('admin_exportar_avistamientos_audip',{p_limit:tam,p_after_id:afterId});
+      if(error)throw new Error('Tabla '+nombreTabla+': '+error.message);
+      const bloque=Array.isArray(data?.records)?data.records:[];
+      salida.push(...bloque);
+      if(data?.has_more!==true)break;
+      afterId=typeof data?.next_id==='string'?data.next_id:null;
+      if(!afterId||bloque.length===0)throw new Error('La exportación administrativa devolvió un cursor incompleto.');
+    }
+    return salida;
+  }
   while(true){
     const{data,error}=await sb.from(nombreTabla).select('*').order('id',{ascending:true}).range(desde,desde+tam-1);
     if(error)throw new Error('Tabla '+nombreTabla+': '+error.message);
