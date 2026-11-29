@@ -16,6 +16,7 @@ create table if not exists public.renou_ai_usage_events (
   ),
   http_status smallint,
   latency_ms integer not null check (latency_ms >= 0),
+  provider_latency_ms integer not null check (provider_latency_ms >= 0),
   cases_scanned integer not null check (cases_scanned >= 0),
   pages_read integer not null check (pages_read >= 0),
   context_bytes integer not null check (context_bytes >= 0),
