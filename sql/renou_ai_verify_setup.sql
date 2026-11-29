@@ -8263,3 +8263,9 @@ select
 select
   to_regprocedure('public.renou_ai_claim_job(uuid,integer)') is not null as claim_job_created,
   to_regprocedure('public.renou_ai_commit_batch(uuid,text,text,boolean,text[],text,integer,integer,integer,integer)') is not null as commit_batch_created;
+
+select
+  to_regprocedure('public.renou_ai_add_geo_points(uuid,jsonb)') is not null as geo_aggregation_created,
+  to_regprocedure('public.renou_ai_claim_job(uuid,integer)') is not null as claim_job_created,
+  to_regprocedure('public.renou_ai_commit_batch(uuid,text,text,boolean,text[],text,integer,integer,integer,integer)') is not null as commit_batch_created,
+  to_regclass('public.renou_ai_job_geo_points') is not null as geo_points_table_created;
