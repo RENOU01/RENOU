@@ -261,6 +261,15 @@ Deno.serve(async (req: Request) => {
     const promptTokens = typeof usage.promptTokenCount === "number" && Number.isSafeInteger(usage.promptTokenCount) ? usage.promptTokenCount : null;
     const outputTokens = typeof usage.candidatesTokenCount === "number" && Number.isSafeInteger(usage.candidatesTokenCount) ? usage.candidatesTokenCount : null;
     const totalTokens = typeof usage.totalTokenCount === "number" && Number.isSafeInteger(usage.totalTokenCount) ? usage.totalTokenCount : null;
+    await recordGeminiUsage(admin as unknown as UsageClient, {
+      request_id: requestId, scope: claimedJob.scope as "public" | "research",
+      model: String(config.model), started_at: new Date(startedAt).toISOString(),
+      latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
+      http_status: providerResponse.status, outcome: "success",
+      cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
+      usage_metadata: usage,
+    });
+
     const { data: commit, error: commitError } = await admin.rpc("renou_ai_commit_batch", {
       p_job_id: jobId,
       p_lease_token: claimedJob.lease_token,
@@ -275,15 +284,6 @@ Deno.serve(async (req: Request) => {
       p_provider_latency_ms: Date.now() - providerStarted,
     });
     if (commitError) throw new Error("batch_commit_failed");
-
-    await recordGeminiUsage(admin as unknown as UsageClient, {
-      request_id: requestId, scope: claimedJob.scope as "public" | "research",
-      model: String(config.model), started_at: new Date(startedAt).toISOString(),
-      latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
-      http_status: providerResponse.status, outcome: "success",
-      cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
-      usage_metadata: usage,
-    });
 
     return json(200, {
       status: commit?.status || (hasMore ? "queued" : "completed"),
