@@ -1,0 +1,43 @@
+name: RENOU AI background worker
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renou-ai-worker
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      RENOU_AI_WORKER_SECRET: ${{ secrets.RENOU_AI_WORKER_SECRET }}
+    steps:
+      - name: Process up to three pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" || -z "$RENOU_AI_WORKER_SECRET" ]]; then
+            echo "Worker omitido: faltan secretos requeridos. No se realizó ninguna llamada."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            response="$(curl --silent --show-error --fail-with-body \
+              --request POST "$SUPABASE_URL/functions/v1/renou-ai-worker" \
+              --header "apikey: $SUPABASE_ANON_KEY" \
+              --header "x-renou-worker-secret: $RENOU_AI_WORKER_SECRET" \
+              --header "Content-Type: application/json" \
+              --data '{}')"
+            echo "$response"
+            if grep -q '"status":"idle"' <<< "$response"; then
+              break
+            fi
+          done
