@@ -489,8 +489,8 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
     <button type="button" class="btn-back" id="gps-btn" onclick="useGPS()" style="width:100%;margin-bottom:.75rem;text-align:center">&#128205; Usar mi ubicación actual</button>
     <p class="field-hint" style="margin-bottom:1rem">Si no usas el GPS, el caso se ubicara en el centro del departamento selecciónado (aproximado). Un investigador de RENOU podra precisarlo luego.</p>
     <div class="field-row">
-      <div class="field"><label>Latitud</label><input type="number" id="C5la" placeholder="-34.9" step="0.0001"><div class="field-hint">Uruguay: entre -30 y -35</div></div>
-      <div class="field"><label>Longitud</label><input type="number" id="C5lo" placeholder="-56.2" step="0.0001"><div class="field-hint">Uruguay: entre -53 y -58</div></div>
+      <div class="field"><label>Latitud</label><input type="number" id="C5la" placeholder="-34.9" step="any"><div class="field-hint">Uruguay: entre -30 y -35</div></div>
+      <div class="field"><label>Longitud</label><input type="number" id="C5lo" placeholder="-56.2" step="any"><div class="field-hint">Uruguay: entre -53 y -58</div></div>
     </div>
     <div class="form-nav">
       <button class="btn-back" onclick="goStep(2)">Atras</button>
@@ -1497,30 +1497,30 @@ async function lookupIpLocation(){
 async function saveDB(p, consentMeta=false, captchaToken=null){
   if(!isCfg){const n={...p,id:'RENOU-'+new Date().getFullYear()+'-'+String(DB.length+1).padStart(6,'0'),created_at:new Date().toISOString(),media_urls:[],estado:'EI-1 Recibido',ce:'CE-E',ie:'IE-1',publicado:false};DB.unshift(n);localStorage.setItem('renou_db',JSON.stringify(DB));return n;}
   const meta=consentMeta?collectDeviceMeta():{navegador:null,so:null,dispositivo:null,userAgent:null,idioma:null,pantalla:null,zonaHoraria:null};
-  const{data,error}=await sb.rpc('crear_avistamiento',{
-    p_tipo:p.tipo, p_a1:p.A1, p_a2:p.A2,
-    p_nombre:p.nombre, p_email:p.email, p_telefono:p.teléfono, p_b4:p.B4,
-    p_c1:p.C1, p_c2:p.C2, p_c3:p.C3, p_c4p:p.C4p, p_c4d:p.C4d, p_c4c:p.C4c, p_c4dir:p.C4dir,
-    p_c5la:p.C5la, p_c5lo:p.C5lo, p_lat:p.lat, p_lon:p.lon,
-    p_d1:p.D1, p_d2:p.D2, p_d3:p.D3, p_d4:p.D4, p_d5:p.D5, p_d5d:p.D5d,
-    p_e1:p.E1, p_e2:p.E2, p_e3:p.E3,
-    p_f1:p.F1, p_f3:p.F3,
-    p_descripcion:p.descripción, p_extra:p.extra,
-    p_i1:p.I1, p_i2:p.I2, p_i3:p.I3, p_i4:p.I4,
-    p_j1:p.J1, p_anonimo:p.anónimo,
-    p_meta_navegador:meta.navegador, p_meta_so:meta.so,
-    p_meta_dispositivo:meta.dispositivo, p_meta_user_agent:meta.userAgent,
-    p_meta_idioma:meta.idioma, p_meta_pantalla:meta.pantalla,
-    p_meta_zona_horaria:meta.zonaHoraria,
-    p_captcha_token:captchaToken
+  const response=await fetch(SUPABASE_URL+'/functions/v1/renou-submit-case',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'apikey':SUPABASE_KEY,
+      'Authorization':'Bearer '+SUPABASE_KEY
+    },
+    body:JSON.stringify({payload:p,meta,captchaToken})
   });
-  if(error)throw error;
+  let data=null;
+  try{data=await response.json();}catch(e){}
+  if(!response.ok)throw new Error(data&&data.error?data.error:'No se pudo validar el CAPTCHA o guardar el reporte.');
   const saved=Array.isArray(data)?data[0]:data;
   if(!saved||!saved.id)throw new Error('La base de datos no confirmó el alta del reporte (respuesta sin ID). No se puede informar el envío como exitoso.');
   if(saved&&saved.id&&consentMeta){
-    lookupIpLocation().then(loc=>{
+    lookupIpLocation().then(async loc=>{
       if(loc.ciudad||loc.pais||loc.ip){
-        sb.rpc('guardar_meta_ip',{p_id:saved.id,p_ip:loc.ip,p_ciudad:loc.ciudad,p_pais:loc.pais}).then(()=>{});
+        try{
+          await fetch(SUPABASE_URL+'/functions/v1/renou-submit-case',{
+            method:'POST',
+            headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
+            body:JSON.stringify({operation:'save-meta',caseId:saved.id,meta:loc,uploadToken:saved.uploadToken})
+          });
+        }catch(e){console.warn('No se pudieron guardar metadatos con consentimiento:',e);}
       }
     });
   }
@@ -1541,10 +1541,15 @@ async function uploadMedia(caseId,files){
   }
   return{urls,errors};
 }
-async function attachMedia(caseId,urls){
+async function attachMedia(caseId,urls,uploadToken){
   if(!isCfg||!urls.length)return;
-  const{error}=await sb.rpc('adjuntar_media',{p_id:caseId,p_urls:urls});
-  if(error)throw error;
+  const response=await fetch(SUPABASE_URL+'/functions/v1/renou-submit-case',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
+    body:JSON.stringify({operation:'attach-media',caseId,urls,uploadToken})
+  });
+  const data=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error(data&&data.error?data.error:'No se pudieron asociar los adjuntos.');
 }
 function renderStats(){const p=pub(DB);document.getElementById('hn-total').textContent=p.length;document.getElementById('hn-uy').textContent=p.filter(d=>(d.C4p||d.depto||'').toLowerCase().includes('uruguay')||(!d.C4p&&!d.depto)).length;document.getElementById('hn-media').textContent=p.filter(d=>d.media_urls&&d.media_urls.length>0).length;}
 function renderHome(){
@@ -1692,8 +1697,8 @@ function useGPS(){
   if(!navigator.geolocation){toast('Tu navegador no soporta GPS',true);return;}
   btn.innerHTML='<span class="spin"></span> Obteniendo ubicación...';
   navigator.geolocation.getCurrentPosition(function(pos){
-    document.getElementById('C5la').value=pos.coords.latitude.toFixed(6);
-    document.getElementById('C5lo').value=pos.coords.longitude.toFixed(6);
+    document.getElementById('C5la').value=String(pos.coords.latitude);
+    document.getElementById('C5lo').value=String(pos.coords.longitude);
     btn.innerHTML='&#128205; Ubicación cargada &#10003;';
     toast('Ubicación GPS cargada');
     setTimeout(()=>{btn.innerHTML='&#128205; Usar mi ubicación actual';},2500);
@@ -1779,10 +1784,14 @@ async function submitForm(){
   const anon=F.A1==='anónimo';
   const deptoSel=document.getElementById('C4d').value;
   const depto=deptoSel==='otro'?(document.getElementById('C4d-otro').value||null):(deptoSel||null);
-  const gpsLat=parseFloat(document.getElementById('C5la').value);
-  const gpsLon=parseFloat(document.getElementById('C5lo').value);
-  let finalLat=gpsLat, finalLon=gpsLon;
-  if(isNaN(finalLat)||isNaN(finalLon)){
+  // Validar numéricamente, pero conservar el texto GPS original para no pasar por Number/parseFloat.
+  const gpsLatRaw=document.getElementById('C5la').value.trim();
+  const gpsLonRaw=document.getElementById('C5lo').value.trim();
+  const gpsLat=Number(gpsLatRaw);
+  const gpsLon=Number(gpsLonRaw);
+  let finalLat=Number.isFinite(gpsLat)?gpsLatRaw:null;
+  let finalLon=Number.isFinite(gpsLon)?gpsLonRaw:null;
+  if(!Number.isFinite(gpsLat)||!Number.isFinite(gpsLon)){
     const[dLat,dLon]=coordsForDepto(depto, document.getElementById('C4p').value);
     finalLat=dLat; finalLon=dLon;
   }
@@ -1794,7 +1803,7 @@ async function submitForm(){
     teléfono:anon?null:document.getElementById('B3').value||null,B4:anon?null:document.getElementById('B4').value||null,
     C1:document.getElementById('C1').value,C2:document.getElementById('C2').value||null,C3:F.C3,
     C4p:document.getElementById('C4p').value,C4d:depto,C4c:document.getElementById('C4c').value,C4dir:document.getElementById('C4dir').value||null,
-    C5la:isNaN(gpsLat)?null:gpsLat,C5lo:isNaN(gpsLon)?null:gpsLon,
+    C5la:Number.isFinite(gpsLat)?gpsLatRaw:null,C5lo:Number.isFinite(gpsLon)?gpsLonRaw:null,
     lat:finalLat,lon:finalLon,
     D1:F.D1,D2:F.D2,D3:F.D3,D4:F.D4,D5:F.D5,D5d:F.D5==='Si'?document.getElementById('D5d').value:null,
     E1:F.E1,E2:F.E2,E3:F.E3,F1:F.F1,F3:F.F3||null,
@@ -1809,7 +1818,7 @@ async function submitForm(){
     if(saved&&isCfg&&F.media.length){
       const result=await uploadMedia(saved.id,F.media);
       if(result.urls.length){
-        try{await attachMedia(saved.id,result.urls);}catch(mediaErr){result.errors.push('No se pudieron asociar los archivos al caso: '+mediaErr.message);}
+        try{await attachMedia(saved.id,result.urls,saved.uploadToken);}catch(mediaErr){result.errors.push('No se pudieron asociar los archivos al caso: '+mediaErr.message);}
       }
       if(result.errors.length)mediaWarning=' El reporte fue guardado, pero algunos adjuntos no pudieron procesarse: '+result.errors.join(' | ');
       if(!result.urls.length&&!result.errors.length)mediaWarning=' El reporte fue guardado, pero no se pudo confirmar la carga de los adjuntos.';
@@ -2199,7 +2208,7 @@ async function cargarInvestigadoresAsignables(seleccionado=''){
   if(!sel)return;
   sel.innerHTML='<option value="">Cargando personal...</option>';
   try{
-    const{data,error}=await sb.from('investigadores').select('nombre').order('nombre',{ascending:true});
+    const{data,error}=await sb.from('investigadores_publicos').select('nombre').order('nombre',{ascending:true});
     if(error)throw error;
     const nombres=[...new Set((data||[]).map(x=>(x.nombre||'').trim()).filter(Boolean))];
     if(seleccionado&&!nombres.includes(seleccionado))nombres.unshift(seleccionado);
@@ -2800,7 +2809,7 @@ async function loadInvestigadoresPúblicos(){
     return;
   }
   try{
-    const{data,error}=await sb.from('investigadores')
+    const{data,error}=await sb.from('investigadores_publicos')
       .select('nombre,rol,grupo,email_contacto,foto_url,orden')
       .eq('activo',true)
       .order('orden',{ascending:true})
@@ -3088,6 +3097,19 @@ function initKeepAlive(){
 async function obtenerTablaCompleta(nombreTabla){
   if(!sb)throw new Error('No hay una conexión activa con Supabase.');
   const salida=[];const tam=500;let desde=0;
+  if(nombreTabla==='avistamientos_audip'){
+    let afterId=null;
+    while(true){
+      const{data,error}=await sb.rpc('admin_exportar_avistamientos_audip',{p_limit:tam,p_after_id:afterId});
+      if(error)throw new Error('Tabla '+nombreTabla+': '+error.message);
+      const bloque=Array.isArray(data?.records)?data.records:[];
+      salida.push(...bloque);
+      if(data?.has_more!==true)break;
+      afterId=typeof data?.next_id==='string'?data.next_id:null;
+      if(!afterId||bloque.length===0)throw new Error('La exportación administrativa devolvió un cursor incompleto.');
+    }
+    return salida;
+  }
   while(true){
     const{data,error}=await sb.from(nombreTabla).select('*').order('id',{ascending:true}).range(desde,desde+tam-1);
     if(error)throw new Error('Tabla '+nombreTabla+': '+error.message);
@@ -3234,25 +3256,31 @@ async function leerYValidarBackup(file){
   if(file.size>100*1024*1024)throw new Error('El archivo supera 100 MB. Dividí el backup antes de intentar restaurarlo.');
   const parsed=JSON.parse(await file.text());
   const esCompleto=parsed&&['RENOU_BACKUP_COMPLETO_V2','RENOU_BACKUP_COMPLETO_V3','RENOU_BACKUP_INTEGRAL_V4'].includes(parsed.formato)&&parsed.tablas&&typeof parsed.tablas==='object';
+  const esIntegralV4=parsed?.formato==='RENOU_BACKUP_INTEGRAL_V4';
   const tablas=esCompleto?parsed.tablas:{avistamientos:Array.isArray(parsed)?parsed:null};
-  const nombres=['avistamientos','avistamientos_publicos','avistamientos_audip'];
+  const nombres=esIntegralV4
+    ?['avistamientos','avistamientos_publicos','avistamientos_audip','investigadores','agrupaciones','actividad_log']
+    :['avistamientos','avistamientos_publicos','avistamientos_audip'];
   const disponibles=nombres.filter(n=>Array.isArray(tablas[n]));
   if(!disponibles.length)throw new Error('El archivo no tiene un formato de backup RENOU reconocido.');
-  if(esCompleto&&disponibles.length!==3)throw new Error('El backup se identifica como completo, pero no contiene las tres tablas. No se restaurará para evitar una importación incompleta.');
+  if(esIntegralV4&&disponibles.length!==6)throw new Error('El backup integral debe contener las seis tablas. No se restaurará un archivo incompleto.');
   const conteos={};
   for(const nombre of disponibles){
     const registros=tablas[nombre];const ids=new Set();
     for(let i=0;i<registros.length;i++){
       const caso=registros[i];
       if(!caso||typeof caso!=='object'||Array.isArray(caso))throw new Error('Registro inválido en '+nombre+', posición '+(i+1)+'.');
-      if(typeof caso.id!=='string'||!caso.id.trim())throw new Error('Falta un ID válido en '+nombre+', posición '+(i+1)+'.');
-      if(ids.has(caso.id))throw new Error('ID duplicado dentro del backup: '+caso.id+' en '+nombre+'.');
-      ids.add(caso.id);
+      const idValido=(typeof caso.id==='string'&&caso.id.trim().length>0)||(typeof caso.id==='number'&&Number.isSafeInteger(caso.id)&&caso.id>0);
+      if(!idValido)throw new Error('Falta un ID válido en '+nombre+', posición '+(i+1)+'.');
+      const idKey=String(caso.id);
+      if(ids.has(idKey))throw new Error('ID duplicado dentro del backup: '+idKey+' en '+nombre+'.');
+      ids.add(idKey);
     }
     conteos[nombre]=registros.length;
   }
   const total=Object.values(conteos).reduce((a,b)=>a+b,0);
-  if(esCompleto&&Number.isFinite(Number(parsed.total_registros))&&Number(parsed.total_registros)!==total)throw new Error('El total declarado en el backup ('+parsed.total_registros+') no coincide con los registros leídos ('+total+').');
+  const totalDeclarado=esIntegralV4?parsed.total_registros_todas_las_tablas:parsed.total_registros;
+  if(esCompleto&&Number.isFinite(Number(totalDeclarado))&&Number(totalDeclarado)!==total)throw new Error('El total declarado en el backup ('+totalDeclarado+') no coincide con los registros leídos ('+total+').');
   if(esCompleto&&parsed.conteos){for(const n of disponibles){if(parsed.conteos[n]!==undefined&&Number(parsed.conteos[n])!==conteos[n])throw new Error('El conteo declarado para '+n+' no coincide con el contenido del archivo.');}}
   return{parsed,tablas,disponibles,conteos,total,esCompleto};
 }
@@ -3262,7 +3290,7 @@ async function inspeccionarBackup(){
   try{
     const info=await leerYValidarBackup(fileEl.files[0]);
     preview.style.color='#39FF14';
-    preview.textContent='Archivo válido ('+(info.esCompleto?'backup de tablas principales':'formato compatible')+'). '+info.total+' registros: '+info.disponibles.map(n=>n+' '+info.conteos[n]).join(' · ')+'. La validación no modificó la base de datos.';
+    preview.textContent='Archivo válido ('+(info.esCompleto?'backup integral de seis tablas':'formato compatible')+'). '+info.total+' registros: '+info.disponibles.map(n=>n+' '+info.conteos[n]).join(' · ')+'. La validación no modificó la base de datos.';
   }catch(e){preview.style.color='#FF4136';preview.textContent='No se puede validar el archivo: '+(e.message||e);}
 }
 
@@ -3276,13 +3304,21 @@ async function restaurarBackup(){
   try{
     const info=await leerYValidarBackup(fileEl.files[0]);
     const resumenPrevio=info.disponibles.map(n=>n+': '+info.conteos[n]).join(' · ');
-    const binarios=info.parsed.formato==='RENOU_BACKUP_INTEGRAL_V4'?'\n\nEste V4 contiene archivos binarios de Storage y tablas auxiliares, pero el restaurador actual solo reingresa las tres tablas principales. Los binarios y tablas auxiliares deberán recuperarse por separado.':'\n\nImportante: este JSON conserva las URLs de los adjuntos, pero no contiene los archivos binarios de Storage.';
+    const binarios=info.parsed.formato==='RENOU_BACKUP_INTEGRAL_V4'?'\n\nEste V4 contiene archivos binarios de Storage. Esta restauración reingresa las tablas base; las vistas derivadas se reconstruyen desde sus tablas originales. Los binarios de Storage requieren una restauración separada.':'\n\nImportante: este JSON conserva las URLs de los adjuntos, pero no contiene los archivos binarios de Storage.';
     const avisoParcial='\n\nLa restauración se ejecuta registro por registro. Si ocurre un error, algunos registros podrían quedar restaurados y otros no. No se eliminan registros ausentes del archivo.';
     if(!confirm('Archivo validado. Se intentarán restaurar estos registros:\n'+resumenPrevio+'\n\nTotal: '+info.total+'. Los IDs existentes serán actualizados y los nuevos insertados.'+binarios+avisoParcial+'\n\n¿Continuar?')){msg.textContent='Restauración cancelada. No se modificó la base de datos.';return;}
     restauracionEnCurso=true;
     const boton=document.querySelector('#tab-backup button[onclick="restaurarBackup()"]');if(boton){boton.disabled=true;boton.textContent='Restaurando...';}
     let ok=0,err=0;const errores=[];const resumen=[];
     for(const nombre of info.disponibles){
+      if(['avistamientos_publicos','avistamientos_audip'].includes(nombre)){
+        resumen.push(nombre+': vista derivada, no se restaura; se reconstruye desde las tablas base.');
+        continue;
+      }
+      if(!['avistamientos','investigadores','agrupaciones','actividad_log'].includes(nombre)){
+        resumen.push(nombre+': tabla no reconocida; omitida por seguridad.');
+        continue;
+      }
       const registros=info.tablas[nombre];let okTabla=0,errTabla=0;
       for(let i=0;i<registros.length;i++){
         const caso=registros[i];let error=null;
@@ -3290,7 +3326,7 @@ async function restaurarBackup(){
           if(nombre==='avistamientos'){
             const r=await sb.rpc('admin_restaurar_caso',{p_caso:caso});error=r.error;
           }else{
-            const r=await sb.from(nombre).upsert(caso,{onConflict:'id'});error=r.error;
+            const r=await sb.rpc('admin_restaurar_backup_registro',{p_tabla:nombre,p_registro:caso});error=r.error;
           }
         }catch(e){error=e;}
         if(error){console.error('Error restaurando '+nombre+' caso '+caso.id+':',error.message||error);err++;errTabla++;if(errores.length<20)errores.push(nombre+' / '+caso.id+': '+(error.message||String(error)));}
@@ -3298,6 +3334,14 @@ async function restaurarBackup(){
         if((i+1)%5===0||i===registros.length-1)msg.textContent='Restaurando '+nombre+'... '+(i+1)+'/'+registros.length+' · '+ok+' correctos · '+err+' errores';
       }
       resumen.push(nombre+': '+okTabla+'/'+registros.length+' OK'+(errTabla?' · '+errTabla+' errores':''));
+    }
+    if(info.disponibles.some(n=>['agrupaciones','actividad_log'].includes(n))){
+      try{
+        const sync=await sb.rpc('admin_sincronizar_secuencias_backup');
+        if(sync.error)throw sync.error;
+      }catch(e){
+        err++;if(errores.length<20)errores.push('secuencias: '+(e.message||String(e)));
+      }
     }
     msg.style.color=err>0?'#FFC832':'#39FF14';
     msg.textContent=(err>0?'Restauración terminada con errores. ':'Restauración finalizada correctamente. ')+ok+' registros procesados correctamente y '+err+' con error. '+resumen.join(' · ')+(errores.length?' · Detalles: '+errores.join(' | '):'');
