@@ -9,7 +9,7 @@ on:
       - "supabase/functions/renou-submit-case/**"
       - "index.html"
       - "supabase/config.toml"
-      - "sql/renou_ai_harden_public_rpcs.sql"
+      - "sql/*.sql"
       - ".github/workflows/renou-ai-tests.yml"
   push:
     branches:
