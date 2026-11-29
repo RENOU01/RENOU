@@ -187,3 +187,11 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - El resto de funciones administrativas revisadas exige administrador activo o investigador activo según la operación. No se revocaron permisos necesarios para panel y backup.
 - CI del commit `dbce8f0`: type-check, privacidad, geoespacial, payload GPS y smoke test no creador finalizaron correctamente.
 - El endpoint de recepción continúa en versión 5. Sigue pendiente cargar `HCAPTCHA_SECRET`; no se desactiva la verificación.
+
+
+## Backup V4: corrección de exportación/restauración — 29/11/2026
+- Detecté que el backup intentaba leer `avistamientos_audip` directamente, aunque esa vista está correctamente cerrada a usuarios autenticados. El sitio ahora usa `admin_exportar_avistamientos_audip`, que pagina y exige administrador activo. No se abrió el acceso a la vista privada.
+- El restaurador ya no intenta hacer UPSERT sobre `avistamientos_publicos` ni `avistamientos_audip`, porque son vistas derivadas y no tablas base.
+- La restauración V4 valida las seis tablas, reingresa `avistamientos` mediante su RPC administrativa y las tablas auxiliares `investigadores`, `agrupaciones` y `actividad_log` mediante `admin_restaurar_backup_registro`; luego sincroniza secuencias.
+- Los binarios de Storage siguen incluidos en el archivo V4 con SHA-256, pero el restaurador web aún no los re-subió automáticamente; el aviso lo informa expresamente.
+- Prueba de permisos: una sesión autenticada sin admin activo no puede usar la RPC de exportación privada.
