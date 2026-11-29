@@ -47,7 +47,7 @@ with fn as (
     pg_get_functiondef(to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text)')),
     ''
   ) as definition
-
+)
 select
   position($q$'F2'$q$ in definition) > 0 as incluye_f2,
   position($q$'I1'$q$ in definition) > 0 as incluye_i1,
