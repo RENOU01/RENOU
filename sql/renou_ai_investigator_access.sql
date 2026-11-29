@@ -8,6 +8,7 @@ from public.investigadores
 where activo is true;
 
 grant select on table public.investigadores_publicos to anon, authenticated;
+revoke insert, update, delete, truncate, references, trigger on table public.investigadores_publicos from anon, authenticated;
 
 drop policy if exists "Investigadores leen perfiles" on public.investigadores;
 drop policy if exists "Administradores activos leen todos los perfiles" on public.investigadores;
