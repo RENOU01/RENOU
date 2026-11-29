@@ -20,9 +20,14 @@ on:
       - "supabase/config.toml"
       - "sql/renou_ai_*.sql"
       - ".github/workflows/renou-ai-tests.yml"
+      - ".github/workflows/renou-ai-worker.yml"
 
 permissions:
   contents: read
+
+concurrency:
+  group: renou-ai-checks-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   tests:
