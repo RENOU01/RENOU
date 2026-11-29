@@ -53,23 +53,25 @@ export function parseGeminiUsage(metadata: GeminiUsageMetadata | null | undefine
 // respuestas, expedientes, coordenadas, IP, email, nombre ni ID del usuario.
 export async function recordGeminiUsage(client: UsageClient, event: GeminiUsageEvent): Promise<void> {
   const counts = parseGeminiUsage(event.usage_metadata);
-  const { error } = await client.from("renou_ai_usage_events").insert({
-    request_id: event.request_id,
-    scope: event.scope,
-    provider: "gemini",
-    model: event.model,
-    started_at: event.started_at,
-    completed_at: new Date().toISOString(),
-    outcome: event.outcome,
-    http_status: event.http_status,
-    latency_ms: event.latency_ms,
-    cases_scanned: event.cases_scanned,
-    pages_read: event.pages_read,
-    context_bytes: event.context_bytes,
-    ...counts,
-  });
-  if (error) {
-    // Un fallo de telemetría nunca debe convertir una respuesta válida en un error.
+  try {
+    const { error } = await client.from("renou_ai_usage_events").insert({
+      request_id: event.request_id,
+      scope: event.scope,
+      provider: "gemini",
+      model: event.model,
+      started_at: event.started_at,
+      completed_at: new Date().toISOString(),
+      outcome: event.outcome,
+      http_status: event.http_status,
+      latency_ms: event.latency_ms,
+      cases_scanned: event.cases_scanned,
+      pages_read: event.pages_read,
+      context_bytes: event.context_bytes,
+      ...counts,
+    });
+    if (error) console.error("RENOU AI telemetry write failed.");
+  } catch {
+    // Una caída de red o una excepción de Supabase nunca altera la respuesta del modelo.
     console.error("RENOU AI telemetry write failed.");
   }
 }
