@@ -141,6 +141,7 @@ grant execute on function public.renou_ai_cleanup_expired_jobs(integer)
 
 -- Reclamo atómico: dos workers no pueden apropiarse simultáneamente del mismo trabajo.
 -- SECURITY INVOKER y EXECUTE solo para service_role; no abre un endpoint público.
+drop function if exists public.renou_ai_claim_job(uuid, text, integer);
 create or replace function public.renou_ai_claim_job(
   p_job_id uuid,
   p_lease_seconds integer default 90
