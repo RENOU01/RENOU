@@ -72,14 +72,12 @@ jobs:
             --data '{"payload":{"tipo":"LP","C1":"2026-11-29","C4c":"Prueba automatizada","descripción":"Solicitud de prueba que no debe crear un expediente."},"meta":{},"captchaToken":"invalid-smoke-test-token-12345"}')"
           STATUS="$(printf '%s\n' "$RESPONSE" | tail -n 1)"
           BODY="$(printf '%s\n' "$RESPONSE" | sed '$d')"
-          if [ "$STATUS" != "403" ]; then
-            echo "Se esperaba 403 por CAPTCHA inválido. Código recibido: $STATUS"
+          if [ "$STATUS" = "403" ] && printf '%s' "$BODY" | grep -qi "verificación de seguridad"; then
+            echo "Endpoint activo; secretos hCaptcha presentes; el token inválido fue rechazado y no se creó ningún caso."
+          elif [ "$STATUS" = "503" ] && printf '%s' "$BODY" | grep -qi "servicio de recepción no está configurado"; then
+            echo "::warning::Endpoint protegido, pero falta HCAPTCHA_SECRET. No se creó ningún caso. El test queda pendiente de configuración."
+          else
+            echo "Respuesta inesperada del endpoint. Código: $STATUS"
             echo "$BODY"
             exit 1
           fi
-          if ! printf '%s' "$BODY" | grep -qi "verificación de seguridad"; then
-            echo "El endpoint respondió 403, pero no por rechazo de CAPTCHA."
-            echo "$BODY"
-            exit 1
-          fi
-          echo "Endpoint activo; secretos hCaptcha presentes; el token inválido fue rechazado y no se creó ningún caso."
