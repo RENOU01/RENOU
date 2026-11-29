@@ -12,6 +12,11 @@ create table if not exists public.renou_ai_jobs (
   owner_user_id uuid null,
   access_token_hash text not null check (access_token_hash ~ '^[0-9a-f]{64}$'),
   question text not null check (char_length(question) between 1 and 2000),
+  provider text not null default 'gemini' check (provider = 'gemini'),
+  model text not null check (char_length(model) between 1 and 100),
+  max_output_tokens integer not null check (max_output_tokens between 64 and 8192),
+  temperature numeric not null check (temperature between 0 and 1),
+  system_prompt text not null default '' check (char_length(system_prompt) <= 12000),
   status text not null default 'queued'
     check (status in ('queued', 'processing', 'completed', 'failed')),
   cursor_after_id text null,
