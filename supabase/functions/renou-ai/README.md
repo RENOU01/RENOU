@@ -73,3 +73,17 @@ No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna fu
 - GitHub Actions necesita `SUPABASE_URL`, `SUPABASE_ANON_KEY` y el mismo valor de `RENOU_AI_WORKER_SECRET`.
 - Si falta la clave Gemini o el secreto del worker en Supabase, la API no crea trabajos pendientes.
 - Si faltan secretos de GitHub Actions, el scheduler omite la llamada sin procesar trabajos.
+
+
+## Pruebas de integración SQL
+
+El workflow de CI levanta PostgreSQL 16 temporal y aplica las cuatro migraciones sobre un esquema fixture que replica las columnas relevantes de `avistamientos`. El smoke test verifica:
+
+- Paginación completa en páginas de 10: 25 casos publicados y 26 para un investigador activo, incluido uno no publicado.
+- Agregación geográfica entre páginas, distancias Haversine e idempotencia de reintentos.
+- Conservación literal de la precisión GPS original.
+- Confirmación transaccional de lote y rechazo de un lease token obsoleto.
+- Límites horarios y limpieza de trabajos vencidos.
+- RLS y privilegios esperados para tablas y RPC.
+
+Esta validación es aislada y no aplica cambios a Supabase productivo. La revisión final de diferencias de esquema/permisos de Supabase y la autorización de despliegue siguen pendientes.
