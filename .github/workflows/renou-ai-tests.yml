@@ -12,6 +12,7 @@ on:
       - "index.html"
       - "renou-ai-panel.js"
       - "sql/renou_ai_*.sql"
+      - "tests/sql/**"
       - ".github/workflows/renou-ai-tests.yml"
       - ".github/workflows/renou-ai-worker.yml"
   push:
