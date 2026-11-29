@@ -31,7 +31,11 @@ export function containsLikelyPersonalData(value: string): boolean {
   const phone = /(?<![A-Z0-9.-])(?:\+\d{1,3}[\s().-]?)?(?:\d{2,4}[\s().-]){1,3}\d{3,4}(?![A-Z0-9.-])|\b\d{8,15}\b/;
   const uruguayId = /\b\d{1,2}\.?\d{3}\.?\d{3}-?\d\b/;
   const identifiedPerson = /\b(?:[Tt]estigo|[Dd]enunciante|[Rr]eportante|[Ii]nvestigador(?:a)?|[Ss]eñor|[Ss]eñora|[Ss]r\.?|[Ss]ra\.?)(?:\s*[:：]\s*(?:(?:llamado|de nombre|identificado como)\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}|\s+(?:(?:llamado|de nombre|identificado como)\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?))\b/u;
-  return email.test(value) || phone.test(value) || uruguayId.test(value) || identifiedPerson.test(value);
+  // Los decimales GPS largos no son teléfonos: se excluyen solo del detector,
+  // nunca del contenido enviado a RENOU AI.
+  const withoutGpsDecimals = value.replace(/(?<![\\d.])[+-]?\\d{1,3}\\.\\d{6,}(?!\\d)/g, " ");
+  return email.test(withoutGpsDecimals) || phone.test(withoutGpsDecimals) ||
+    uruguayId.test(withoutGpsDecimals) || identifiedPerson.test(withoutGpsDecimals);
 }
 
 export function resolveAccessScope(isActiveInvestigator: boolean): "public" | "research" {
