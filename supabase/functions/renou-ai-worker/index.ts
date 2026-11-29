@@ -90,8 +90,11 @@ Deno.serve(async (req: Request) => {
       return json(410, { status: "failed", error_code: "job_expired" });
     }
     if (!GEMINI_KEY) {
-      await releaseOrFail(admin, claimedJob, "gemini_key_missing");
-      return json(503, { status: "retry", error_code: "gemini_key_missing" });
+      await admin.from("renou_ai_jobs").update({
+        status: "failed", lease_until: null, last_error_code: "gemini_key_missing",
+        completed_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+      }).eq("id", jobId);
+      return json(503, { status: "failed", error_code: "gemini_key_missing" });
     }
 
     const { data: config, error: configError } = await admin.from("renou_ai_config")
@@ -135,13 +138,25 @@ Deno.serve(async (req: Request) => {
       throw new Error("case_page_invalid");
     }
 
+    const { data: geoSummary, error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
+      p_job_id: jobId,
+      p_points: cases.map((item) => ({
+        id: item.id,
+        latitud: item.latitud,
+        longitud: item.longitud,
+        fecha: item.fecha,
+      })),
+    });
+    if (geoError) throw new Error("geospatial_aggregation_failed");
+
     const batchNumber = Number(claimedJob.batches_processed || 0) + 1;
     const prompt = buildBatchPrompt(
       String(claimedJob.question),
       cases,
       batchNumber,
       typeof claimedJob.running_summary === "string" ? claimedJob.running_summary : null,
-    );
+    ) + "\\n\\nMÉTRICAS GEOESPACIALES ACUMULADAS SOBRE LOS EXPEDIENTES YA RECORRIDOS DEL SNAPSHOT:\\n" +
+      JSON.stringify(geoSummary);
     const systemInstruction = [
       String(config.system_prompt || ""),
       "Eres RENOU AI. Responde en español con rigor y sin inventar.",
@@ -150,6 +165,7 @@ Deno.serve(async (req: Request) => {
       "No redondees coordenadas GPS; si las reproduces, conserva el texto exacto.",
       "No identifiques personas ni infieras datos personales. No afirmes causalidad.",
       "Actualiza una síntesis acumulativa compacta y conserva identificadores RENOU relevantes.",
+      "Las métricas geoespaciales acumuladas incluyen comparaciones entre lotes ya procesados; úsalas sin afirmar causalidad.",
     ].join("\n");
 
     const requestId = crypto.randomUUID();
