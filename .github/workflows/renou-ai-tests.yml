@@ -63,15 +63,15 @@ jobs:
             exit 1
           fi
           RESPONSE="$(curl --silent --show-error --max-time 20 \
-            --write-out $'\\n%{http_code}' \
+            --write-out $'\n%{http_code}' \
             --request POST "$SUPABASE_URL/functions/v1/renou-submit-case" \
             --header "Origin: https://renou01.github.io" \
             --header "apikey: $SUPABASE_KEY" \
             --header "Authorization: Bearer $SUPABASE_KEY" \
             --header "Content-Type: application/json" \
             --data '{"payload":{"tipo":"LP","C1":"2026-11-29","C4c":"Prueba automatizada","descripción":"Solicitud de prueba que no debe crear un expediente."},"meta":{},"captchaToken":"invalid-smoke-test-token-12345"}')"
-          STATUS="$(printf '%s\\n' "$RESPONSE" | tail -n 1)"
-          BODY="$(printf '%s\\n' "$RESPONSE" | sed '$d')"
+          STATUS="$(printf '%s\n' "$RESPONSE" | tail -n 1)"
+          BODY="$(printf '%s\n' "$RESPONSE" | sed '$d')"
           if [ "$STATUS" != "403" ]; then
             echo "Se esperaba 403 por CAPTCHA inválido. Código recibido: $STATUS"
             echo "$BODY"
