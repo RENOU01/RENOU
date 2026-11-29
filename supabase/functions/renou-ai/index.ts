@@ -140,6 +140,19 @@ Deno.serve(async (req: Request) => {
       return json(403, { error: "La IA para investigadores está desactivada." }, origin);
     }
 
+    const configuredOutputTokens = Number(config.max_output_tokens);
+    const configuredTemperature = Number(config.temperature);
+    const configuredPublicLimit = Number(config.public_requests_per_hour);
+    const configuredResearchLimit = Number(config.research_requests_per_hour);
+    if (
+      !Number.isInteger(configuredOutputTokens) || configuredOutputTokens < 128 || configuredOutputTokens > 4096 ||
+      !Number.isFinite(configuredTemperature) || configuredTemperature < 0 || configuredTemperature > 1 ||
+      !Number.isInteger(configuredPublicLimit) || configuredPublicLimit < 1 || configuredPublicLimit > 1000 ||
+      !Number.isInteger(configuredResearchLimit) || configuredResearchLimit < 1 || configuredResearchLimit > 5000
+    ) {
+      return json(503, { error: "La configuración de límites o generación de RENOU AI está fuera de los rangos permitidos." }, origin);
+    }
+
     // El límite se aplica con una ventana persistente en PostgreSQL.
     // Supabase documenta cf-connecting-ip como encabezado establecido por su plataforma.
     // No se confía en x-real-ip porque no verificamos que sea sobrescrito en esta ruta.
@@ -147,8 +160,8 @@ Deno.serve(async (req: Request) => {
     const rateIdentity = scope === "research" ? `research:${userId}` : `public:${trustedEdgeIp}`;
     const rateHash = await sha256(rateIdentity);
     const rateLimit = scope === "research"
-      ? config.research_requests_per_hour
-      : config.public_requests_per_hour;
+      ? configuredResearchLimit
+      : configuredPublicLimit;
     const { data: rateResult, error: rateError } = await admin.rpc("renou_ai_consume_rate_limit", {
       p_key_hash: rateHash,
       p_limit: rateLimit,
@@ -295,8 +308,8 @@ Deno.serve(async (req: Request) => {
             system_instruction: { parts: [{ text: systemInstruction }] },
             contents: [{ role: "user", parts: [{ text: `Consulta: ${question}\n\nContexto autorizado RENOU:\n${JSON.stringify(context)}` }] }],
             generationConfig: {
-              temperature: Number(config.temperature),
-              maxOutputTokens: Number(config.max_output_tokens),
+              temperature: configuredTemperature,
+              maxOutputTokens: configuredOutputTokens,
             },
           }),
         },
