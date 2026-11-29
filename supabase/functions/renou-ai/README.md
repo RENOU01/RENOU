@@ -31,7 +31,7 @@ Los casos no se truncarán para que quepan en un contexto. Se procesan en págin
 
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
-- `RENOU_AI_WORKER_SECRET`
+- `RENOU_AI_WORKER_SECRET` (mismo valor también configurado como secreto de la función Edge en Supabase)
 
 Y el secreto `GEMINI_API_KEY` en Supabase Edge Functions. Ninguno se configura desde esta rama. La programación no funciona hasta que el workflow esté en la rama predeterminada y existan los secretos.
 
