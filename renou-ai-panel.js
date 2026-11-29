@@ -87,13 +87,15 @@ async function pollRenouAIJob() {
   updateRenouAIJobButtons();
   try {
     while (renouAIJobState) {
+      const currentJob = renouAIJobState;
       const { data, error } = await sb.functions.invoke("renou-ai-jobs", {
         body: {
           action: "status",
-          job_id: renouAIJobState.job_id,
-          access_token: renouAIJobState.access_token,
+          job_id: currentJob.job_id,
+          access_token: currentJob.access_token,
         },
       });
+      if (!renouAIJobState || renouAIJobState.job_id !== currentJob.job_id) break;
       if (error) throw error;
       if (!data) throw new Error("La API no devolvió el estado del trabajo.");
 
