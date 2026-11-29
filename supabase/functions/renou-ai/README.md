@@ -9,6 +9,7 @@
 - Las sobrecargas antiguas de `crear_avistamiento` que no reciben token CAPTCHA quedaron sin EXECUTE. También se retiró la ejecución anónima de RPC administrativas, de registro de actividad y de `verificar_captcha`.
 - Las RPC de administración de investigadores ahora exigen un administrador activo. La carga pública de medios solo acepta URLs del bucket `renou-media` asociadas al caso no publicado y creado en las últimas 24 horas; los metadatos IP también quedan limitados a casos recientes no publicados.
 - Lee casos exclusivamente mediante `renou_ai_get_cases_page`, con una lista fija de campos.
+- La proyección ampliada incluye estado, fecha de creación, anonimato, campos D1-D5, E1-E3, F1-F3, I1-I4, J1, dirección del avistamiento, descripción, enlace de video y cantidad de adjuntos. No expone URLs de Storage.
 - Público: casos publicados.
 - Investigador: publicados y no publicados, tras validar JWT y cuenta activa.
 - Nunca acepta `user_id`, rol, alcance ni permisos desde el cuerpo de la petición.
@@ -21,6 +22,12 @@
 
 - `latitud` y `longitud` se entregan directamente desde columnas `numeric`, sin `round()`, truncamiento ni conversión. Se conserva el valor decimal exacto almacenado en PostgreSQL; los registros actuales muestran hasta seis decimales, pero no se fuerza esa cantidad.
 - La dirección `C4dir` y `descripcion` corresponden al avistamiento y se incluyen para el análisis del fenómeno. No deben confundirse con domicilio ni datos de contacto del denunciante.
+
+## Historial extenso y procesamiento por lotes
+
+- `batches.ts` incorpora una utilidad para dividir expedientes completos por tamaño UTF-8 serializado, preservando orden, contenido y unicidad; nunca trunca un expediente y falla expresamente si uno solo supera el máximo indicado.
+- `batches_test.ts` cubre orden, ausencia de duplicados, límite de bytes, historial vacío y rechazo de expedientes demasiado grandes.
+- **Pendiente:** esta utilidad todavía no está conectada al flujo de Gemini. La Edge Function actual sigue construyendo un único contexto completo y rechaza el análisis si supera `MAX_CASE_CONTEXT_BYTES` (900.000 bytes) o el tiempo máximo de recorrido. Por tanto, todavía no procesa historiales superiores a ese límite. La integración deberá analizar todos los lotes, reunir resultados intermedios y sintetizarlos sin omitir casos.
 
 ## Bloqueo de CAPTCHA
 
