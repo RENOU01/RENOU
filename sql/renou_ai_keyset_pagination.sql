@@ -6,12 +6,14 @@
 begin;
 
 drop function if exists public.renou_ai_get_cases_page(uuid, integer, text);
+drop function if exists public.renou_ai_get_cases_page(uuid, integer, text, text, timestamp with time zone);
 
 create or replace function public.renou_ai_get_cases_page(
   p_user_id uuid default null,
   p_limit integer default 50,
   p_after_id text default null,
-  p_until_id text default null
+  p_until_id text default null,
+  p_snapshot_created_at timestamptz default null
 )
 returns jsonb
 language plpgsql
@@ -97,6 +99,7 @@ begin
     where (a.publicado is true or v_is_active_investigator is true)
       and (p_after_id is null or a.id > p_after_id)
       and (p_until_id is null or a.id <= p_until_id)
+      and (p_snapshot_created_at is null or a.created_at <= p_snapshot_created_at)
     order by a.id asc
     limit p_limit + 1
   ),
