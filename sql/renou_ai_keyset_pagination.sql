@@ -87,7 +87,8 @@ begin
         'I3', a."I3",
         'I4', a."I4",
         'J1', a."J1",
-        'video_link', a.video_link
+        'video_link', a.video_link,
+        'media_count', coalesce(cardinality(a.media_urls), 0)
       )) as case_data
     from public.avistamientos a
     where (a.publicado is true or v_is_active_investigator is true)
