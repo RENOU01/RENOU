@@ -6,6 +6,7 @@
 - El acceso directo a `avistamientos_audip` está revocado para `anon` y `authenticated`. El respaldo integral la exporta mediante `admin_exportar_avistamientos_audip`, RPC que valida que el usuario sea administrador activo y pagina los registros.
 - La tabla `investigadores` ya no concede SELECT de tabla a `anon`: el equipo público conserva solo acceso por columnas a nombre, rol, grupo, email de contacto público, foto, orden y estado activo. Teléfono, `es_admin`, UUID y fecha de creación no están disponibles para visitantes.
 - La vista `investigadores_publicos` ofrece únicamente esos campos de perfil activo para la web pública y las listas de asignación. En la tabla privada, cada investigador autenticado ve su propio perfil; los administradores activos pueden consultar todos los perfiles.
+- Las sobrecargas antiguas de `crear_avistamiento` que no reciben token CAPTCHA quedaron sin EXECUTE. También se retiró la ejecución anónima de RPC administrativas y de `verificar_captcha`.
 - Lee casos exclusivamente mediante `renou_ai_get_cases_page`, con una lista fija de campos.
 - Público: casos publicados.
 - Investigador: publicados y no publicados, tras validar JWT y cuenta activa.
@@ -20,16 +21,21 @@
 - `latitud` y `longitud` se entregan directamente desde columnas `numeric`, sin `round()`, truncamiento ni conversión. Se conserva el valor decimal exacto almacenado en PostgreSQL; los registros actuales muestran hasta seis decimales, pero no se fuerza esa cantidad.
 - La dirección `C4dir` y `descripcion` corresponden al avistamiento y se incluyen para el análisis del fenómeno. No deben confundirse con domicilio ni datos de contacto del denunciante.
 
+## Bloqueo de CAPTCHA
+
+La sobrecarga pública actual de `crear_avistamiento` recibe `p_captcha_token`, pero la función SQL `verificar_captcha` existente no valida correctamente la respuesta remota de hCaptcha. La integración debe migrarse a una Edge Function que haga un POST `application/x-www-form-urlencoded` a `https://api.hcaptcha.com/siteverify` y solo continúe cuando `success=true`. No habilitar la recepción pública ni considerar el CAPTCHA una protección efectiva hasta completar y probar ese cambio. La clave secreta debe quedar en un secreto del servidor, no en el frontend ni en SQL.
+
 ## Requisitos previos
 
 1. Ejecutar `sql/renou_ai_keyset_pagination.sql`.
 2. Ejecutar `sql/renou_ai_admin_backup_access.sql` para restringir la vista interna y conservar el respaldo administrativo.
 3. Ejecutar `sql/renou_ai_public_data_permissions.sql` para aplicar los permisos de columnas públicas de investigadores.
 4. Ejecutar `sql/renou_ai_investigator_access.sql` para separar perfiles privados de la proyección pública.
-5. Ejecutar `sql/renou_ai_rate_limit.sql`.
-6. Confirmar que las funciones privadas solo tienen EXECUTE para los roles previstos.
-7. Mantener `enabled_public=false` y `enabled_research=false`.
-8. Configurar `GEMINI_API_KEY` como secreto de Edge Function. Las variables Supabase estándar deben estar disponibles en el entorno.
+5. Ejecutar `sql/renou_ai_harden_public_rpcs.sql` para cerrar las sobrecargas sin CAPTCHA y la ejecución anónima de RPC administrativas.
+6. Ejecutar `sql/renou_ai_rate_limit.sql`.
+7. Confirmar que las funciones privadas solo tienen EXECUTE para los roles previstos.
+8. Mantener `enabled_public=false` y `enabled_research=false`.
+9. Configurar `GEMINI_API_KEY` como secreto de Edge Function. Las variables Supabase estándar deben estar disponibles en el entorno.
 
 ## Despliegue futuro
 
