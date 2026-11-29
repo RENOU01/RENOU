@@ -158,7 +158,12 @@ Deno.serve(async (req: Request) => {
 
     const batchNumber = Number(activeJob.batches_processed || 0) + 1;
     const hasMore = page?.has_more === true;
-    const nextId = typeof page?.next_id === "string" ? page.next_id : String(cases[cases.length - 1].id);
+    const previousCursor = typeof activeJob.cursor_after_id === "string" ? activeJob.cursor_after_id : null;
+    const lastCaseId = String(cases[cases.length - 1].id);
+    const nextId = typeof page?.next_id === "string" ? page.next_id : null;
+    if (!nextId || nextId !== lastCaseId || (hasMore && nextId === previousCursor)) {
+      throw new Error("case_cursor_invalid_or_stalled");
+    }
     const prompt = buildBatchPrompt(
       String(activeJob.question),
       safeCases,
