@@ -107,3 +107,15 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 
 - La operación destructiva `admin_vaciar_bd` conserva la restricción de cuenta raíz y ahora exige además que esa cuenta siga activa y sea administradora. Cambio aplicado y verificado; el rol `anon` no puede ejecutarla.
 - Migración aplicada: `sql/renou_admin_root_active_check.sql`.
+
+
+## Restauración integral de backup — ajuste verificado
+- La restauración ahora omite solo las vistas derivadas `avistamientos_publicos` y `avistamientos_audip`.
+- Reingresa `avistamientos` mediante RPC administrativa, e `investigadores`, `agrupaciones` y `actividad_log` mediante `admin_restaurar_backup_registro`.
+- La RPC solo permite esos tres nombres de tabla, valida administrador activo y no permite escritura genérica sobre otras tablas.
+- Los registros de actividad son append-only: IDs ya existentes se omiten; al finalizar se sincronizan las secuencias de `agrupaciones` y `actividad_log`.
+- Se probaron las tres rutas con una sesión de administrador dentro de transacción: perfil y agrupación se actualizaron en la prueba; el registro de actividad existente fue reconocido como duplicado. La transacción se revirtió.
+- Una identidad no administradora fue rechazada. No se alteraron datos reales en esas pruebas.
+- Las cuentas Auth no se recrean desde el backup de tablas: un perfil de investigador solo puede restaurarse si su usuario de Supabase Auth sigue existiendo.
+- La restauración de archivos binarios de Storage sigue siendo independiente; el JSON mantiene las URLs, no los binarios.
+- Migración aplicada: `sql/renou_admin_restore_support.sql`.
