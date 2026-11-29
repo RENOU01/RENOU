@@ -119,3 +119,13 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - Las cuentas Auth no se recrean desde el backup de tablas: un perfil de investigador solo puede restaurarse si su usuario de Supabase Auth sigue existiendo.
 - La restauración de archivos binarios de Storage sigue siendo independiente; el JSON mantiene las URLs, no los binarios.
 - Migración aplicada: `sql/renou_admin_restore_support.sql`.
+
+
+## GPS: precisión decimal sin escala fija — 29/11/2026
+- PostgreSQL tenía `numeric(9,6)` en `lat`, `lon`, `C5la` y `C5lo`: eso limitaba los datos a seis decimales.
+- Apliqué `sql/renou_gps_unlimited_precision.sql`: las cuatro columnas ahora son `numeric` sin precisión/escala fija.
+- La migración recrea las vistas dependientes en la misma transacción. `avistamientos_publicos` mantiene su proyección pública y `security_invoker=true`; `avistamientos_audip` sigue sin permisos para anon/authenticated.
+- Prueba transaccional con coordenadas de 18 decimales: PostgreSQL devolvió exactamente los cuatro valores; la transacción se revirtió.
+- Verificación posterior: 22 casos permanecen en la tabla y los 22 siguen visibles en la vista pública. La consulta como rol `anon` devolvió los 22.
+- Los registros históricos existentes tenían hasta seis decimales; no se inventó precisión adicional. La precisión nueva se conservará en futuros ingresos que la aporten.
+- `geospatial.ts` ya no redondea las distancias Haversine a seis decimales. El test ahora falla si detecta ese redondeo.
