@@ -66,7 +66,7 @@ async function runRenouAIJob() {
       throw new Error("La API no devolvió las credenciales del trabajo.");
     }
     renouAIJobState = { job_id: data.job_id, access_token: data.access_token };
-    setRenouAIJobStatus("Trabajo creado. El análisis continuará en segundo plano aunque cierres esta sección.");
+    setRenouAIJobStatus("Trabajo creado. Alcance: " + (data.scope === "research" ? "investigador activo (todos los casos)" : "público (casos publicados)") + ". El análisis continuará en segundo plano aunque cierres esta sección.");
     await pollRenouAIJob();
   } catch (error) {
     setRenouAIJobStatus("No se pudo iniciar el análisis: " + (error?.message || "error desconocido"), true);
@@ -116,7 +116,7 @@ async function pollRenouAIJob() {
       if (data.status === "completed") {
         const answer = document.getElementById("ai-job-answer");
         if (answer) answer.textContent = String(data.answer || "El trabajo terminó sin una respuesta textual.");
-        setRenouAIJobStatus("Análisis completo. Se recorrió todo el snapshot del alcance autorizado.");
+        setRenouAIJobStatus("Análisis completo. Se recorrió todo el snapshot del alcance " + (data.scope === "research" ? "de investigador activo." : "público publicado."));
         renouAIJobState = null;
         break;
       }
