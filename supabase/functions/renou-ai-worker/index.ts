@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { buildBatchPrompt, isRetryableProviderStatus, validateBatchSummary } from "../renou-ai/job_protocol.ts";
 import { recordGeminiUsage, type GeminiUsageMetadata, type UsageClient } from "../renou-ai/usage.ts";
+import { sanitizeCaseForAi } from "../renou-ai/case_sanitizer.ts";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -138,6 +139,7 @@ Deno.serve(async (req: Request) => {
       throw new Error("case_page_invalid");
     }
 
+    const safeCases = cases.map((item) => sanitizeCaseForAi(item));
     const { data: geoSummary, error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
       p_job_id: jobId,
       p_points: cases.map((item) => ({
@@ -152,7 +154,7 @@ Deno.serve(async (req: Request) => {
     const batchNumber = Number(claimedJob.batches_processed || 0) + 1;
     const prompt = buildBatchPrompt(
       String(claimedJob.question),
-      cases,
+      safeCases,
       batchNumber,
       typeof claimedJob.running_summary === "string" ? claimedJob.running_summary : null,
     ) + "\\n\\nMÉTRICAS GEOESPACIALES ACUMULADAS SOBRE LOS EXPEDIENTES YA RECORRIDOS DEL SNAPSHOT:\\n" +
