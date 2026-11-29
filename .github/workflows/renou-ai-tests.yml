@@ -2,6 +2,7 @@ name: RENOU AI checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     branches: [main]
     paths:
       - "supabase/functions/renou-ai/**"
