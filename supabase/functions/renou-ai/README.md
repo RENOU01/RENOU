@@ -38,13 +38,14 @@ supabase secrets set HCAPTCHA_SECRET='<secreto nuevo>' HCAPTCHA_SITEKEY='<siteke
 2. Ejecutar `sql/renou_ai_admin_backup_access.sql` para restringir la vista interna y conservar el respaldo administrativo.
 3. Ejecutar `sql/renou_ai_public_data_permissions.sql` para aplicar los permisos de columnas públicas de investigadores.
 4. Ejecutar `sql/renou_ai_investigator_access.sql` para separar perfiles privados de la proyección pública.
-5. Ejecutar `sql/renou_ai_rate_limit.sql`.
-6. Configurar `HCAPTCHA_SECRET` y `HCAPTCHA_SITEKEY` como secretos del servidor; rotar primero la clave secreta existente.
-7. Desplegar `renou-submit-case` y probar tokens válidos, inválidos, vencidos y reutilizados.
-8. Ejecutar `sql/renou_ai_harden_public_rpcs.sql` después de desplegar la función, para que el navegador ya no pueda llamar directamente a `crear_avistamiento`.
-9. Confirmar permisos y que el respaldo administrativo siga funcionando.
-10. Mantener `enabled_public=false` y `enabled_research=false`.
-11. Configurar `GEMINI_API_KEY` y desplegar `renou-ai` solo cuando corresponda.
+5. Ejecutar `sql/renou_storage_upload_policy.sql` para restringir cargas y borrados de medios.
+6. Ejecutar `sql/renou_ai_rate_limit.sql`.
+7. Configurar `HCAPTCHA_SECRET` y `HCAPTCHA_SITEKEY` como secretos del servidor; rotar primero la clave secreta existente.
+8. Desplegar `renou-submit-case` y probar tokens válidos, inválidos, vencidos y reutilizados.
+9. Ejecutar `sql/renou_ai_harden_public_rpcs.sql` después de desplegar la función, para que el navegador ya no pueda llamar directamente a `crear_avistamiento`.
+10. Confirmar permisos y que el respaldo administrativo siga funcionando.
+11. Mantener `enabled_public=false` y `enabled_research=false`.
+12. Configurar `GEMINI_API_KEY` y desplegar `renou-ai` solo cuando corresponda.
 
 ## Despliegue futuro
 
