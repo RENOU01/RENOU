@@ -13,7 +13,7 @@ function asCoordinate(value: unknown, min: number, max: number): number | null {
   // conserve exactamente el valor PostgreSQL. Para Haversine se convierte a double.
   let coordinate: number;
   if (typeof value === "number") coordinate = value;
-  else if (typeof value === "string" && /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(value.trim())) {
+  else if (typeof value === "string" && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim())) {
     coordinate = Number(value);
   } else return null;
   if (!Number.isFinite(coordinate) || coordinate < min || coordinate > max) return null;
