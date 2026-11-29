@@ -3246,24 +3246,29 @@ async function leerYValidarBackup(file){
   const parsed=JSON.parse(await file.text());
   const esCompleto=parsed&&['RENOU_BACKUP_COMPLETO_V2','RENOU_BACKUP_COMPLETO_V3','RENOU_BACKUP_INTEGRAL_V4'].includes(parsed.formato)&&parsed.tablas&&typeof parsed.tablas==='object';
   const tablas=esCompleto?parsed.tablas:{avistamientos:Array.isArray(parsed)?parsed:null};
-  const nombres=['avistamientos','avistamientos_publicos','avistamientos_audip'];
+  const nombres=esCompleto
+    ?['avistamientos','avistamientos_publicos','avistamientos_audip','investigadores','agrupaciones','actividad_log']
+    :['avistamientos','avistamientos_publicos','avistamientos_audip'];
   const disponibles=nombres.filter(n=>Array.isArray(tablas[n]));
   if(!disponibles.length)throw new Error('El archivo no tiene un formato de backup RENOU reconocido.');
-  if(esCompleto&&disponibles.length!==3)throw new Error('El backup se identifica como completo, pero no contiene las tres tablas. No se restaurará para evitar una importación incompleta.');
+  if(esCompleto&&disponibles.length!==6)throw new Error('El backup integral debe contener las seis tablas. No se restaurará un archivo incompleto.');
   const conteos={};
   for(const nombre of disponibles){
     const registros=tablas[nombre];const ids=new Set();
     for(let i=0;i<registros.length;i++){
       const caso=registros[i];
       if(!caso||typeof caso!=='object'||Array.isArray(caso))throw new Error('Registro inválido en '+nombre+', posición '+(i+1)+'.');
-      if(typeof caso.id!=='string'||!caso.id.trim())throw new Error('Falta un ID válido en '+nombre+', posición '+(i+1)+'.');
-      if(ids.has(caso.id))throw new Error('ID duplicado dentro del backup: '+caso.id+' en '+nombre+'.');
-      ids.add(caso.id);
+      const idValido=(typeof caso.id==='string'&&caso.id.trim().length>0)||(typeof caso.id==='number'&&Number.isSafeInteger(caso.id)&&caso.id>0);
+      if(!idValido)throw new Error('Falta un ID válido en '+nombre+', posición '+(i+1)+'.');
+      const idKey=String(caso.id);
+      if(ids.has(idKey))throw new Error('ID duplicado dentro del backup: '+idKey+' en '+nombre+'.');
+      ids.add(idKey);
     }
     conteos[nombre]=registros.length;
   }
   const total=Object.values(conteos).reduce((a,b)=>a+b,0);
-  if(esCompleto&&Number.isFinite(Number(parsed.total_registros))&&Number(parsed.total_registros)!==total)throw new Error('El total declarado en el backup ('+parsed.total_registros+') no coincide con los registros leídos ('+total+').');
+  const totalDeclarado=parsed.total_registros_todas_las_tablas??parsed.total_registros;
+  if(esCompleto&&Number.isFinite(Number(totalDeclarado))&&Number(totalDeclarado)!==total)throw new Error('El total declarado en el backup ('+totalDeclarado+') no coincide con los registros leídos ('+total+').');
   if(esCompleto&&parsed.conteos){for(const n of disponibles){if(parsed.conteos[n]!==undefined&&Number(parsed.conteos[n])!==conteos[n])throw new Error('El conteo declarado para '+n+' no coincide con el contenido del archivo.');}}
   return{parsed,tablas,disponibles,conteos,total,esCompleto};
 }
@@ -3273,7 +3278,7 @@ async function inspeccionarBackup(){
   try{
     const info=await leerYValidarBackup(fileEl.files[0]);
     preview.style.color='#39FF14';
-    preview.textContent='Archivo válido ('+(info.esCompleto?'backup de tablas principales':'formato compatible')+'). '+info.total+' registros: '+info.disponibles.map(n=>n+' '+info.conteos[n]).join(' · ')+'. La validación no modificó la base de datos.';
+    preview.textContent='Archivo válido ('+(info.esCompleto?'backup integral de seis tablas':'formato compatible')+'). '+info.total+' registros: '+info.disponibles.map(n=>n+' '+info.conteos[n]).join(' · ')+'. La validación no modificó la base de datos.';
   }catch(e){preview.style.color='#FF4136';preview.textContent='No se puede validar el archivo: '+(e.message||e);}
 }
 
