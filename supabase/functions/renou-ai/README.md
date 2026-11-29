@@ -135,3 +135,12 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - La RPC `renou_ai_get_cases_page` ahora entrega latitud, longitud y coordenadas GPS declaradas como cadenas decimales exactas, evitando que JSON/JavaScript las convierta a `Number` antes del contexto de Gemini. El analizador geoespacial convierte a double solo para Haversine, sin redondeo decimal explícito.
 - Migración de paginación actualizada y aplicada. Prueba de extremo a extremo en transacción: 22/22 casos, 3 páginas, sin IDs repetidos y coordenadas de tipo texto. Transacción revertida.
 - CI del commit `f3aea43`: type check y todas las pruebas aprobadas.
+
+
+## Backup V4: validación y restauración integral
+- Corregí el validador del backup: V4 exige las seis tablas incluidas en la exportación, no solo las tres vistas/casos principales.
+- La validación acepta IDs de texto (casos/investigadores) e IDs enteros positivos (agrupaciones y actividad), detecta duplicados y contrasta `total_registros_todas_las_tablas` y los conteos por tabla.
+- Se mantiene compatibilidad de estructura con backups V2/V3.
+- La restauración omite las dos vistas derivadas y procesa las cuatro tablas base mediante RPCs administrativas.
+- Añadí política de lectura para administradores activos sobre todas las agrupaciones, incluidas las inactivas; los visitantes siguen viendo solo agrupaciones activas.
+- Migración aplicada: `sql/renou_admin_backup_groups.sql`. Prueba de exportación administrativa de casos ejecutada dentro de transacción y revertida.
