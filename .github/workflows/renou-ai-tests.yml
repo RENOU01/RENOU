@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/renou-ai/**"
+      - "supabase/functions/renou-ai-jobs/**"
+      - "supabase/functions/renou-ai-worker/**"
       - "supabase/config.toml"
       - "sql/renou_ai_*.sql"
       - ".github/workflows/renou-ai-tests.yml"
@@ -30,6 +32,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type check
-        run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts
+        run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai-jobs/index.ts supabase/functions/renou-ai-worker/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts
       - name: Run tests
         run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts
