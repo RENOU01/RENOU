@@ -157,13 +157,18 @@ Deno.serve(async (req: Request) => {
     if (geoError) throw new Error("geospatial_aggregation_failed");
 
     const batchNumber = Number(activeJob.batches_processed || 0) + 1;
+    const hasMore = page?.has_more === true;
+    const nextId = typeof page?.next_id === "string" ? page.next_id : String(cases[cases.length - 1].id);
     const prompt = buildBatchPrompt(
       String(activeJob.question),
       safeCases,
       batchNumber,
       typeof activeJob.running_summary === "string" ? activeJob.running_summary : null,
     ) + "\n\nMÉTRICAS GEOESPACIALES ACUMULADAS SOBRE LOS EXPEDIENTES YA RECORRIDOS DEL SNAPSHOT:\n" +
-      JSON.stringify(geoSummary);
+      JSON.stringify(geoSummary) + "\n\nESTADO DEL SNAPSHOT: " +
+      (hasMore
+        ? "quedan páginas por procesar; la síntesis es provisional y no debe presentarse como análisis completo."
+        : "este es el último lote; se han recorrido todos los expedientes del alcance y snapshot autorizados.");
     const systemInstruction = [
       String(config.system_prompt || ""),
       "Eres RENOU AI. Responde en español con rigor y sin inventar.",
@@ -175,6 +180,7 @@ Deno.serve(async (req: Request) => {
       "Las métricas geoespaciales acumuladas incluyen comparaciones entre lotes ya procesados; úsalas sin afirmar causalidad.",
     ].join("\n");
 
+    const contextBytes = encoder.encode(JSON.stringify({ prompt, systemInstruction })).byteLength;
     const requestId = crypto.randomUUID();
     const providerStarted = Date.now();
     const timeout = new AbortController();
@@ -207,7 +213,7 @@ Deno.serve(async (req: Request) => {
         model: String(config.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: null, outcome: timedOut ? "timeout" : "network_error",
-        cases_scanned: cases.length, pages_read: 1, context_bytes: encoder.encode(prompt).byteLength,
+        cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
         usage_metadata: null,
       });
       await releaseOrFail(admin, claimedJob, timedOut ? "gemini_timeout" : "gemini_network_error");
@@ -228,7 +234,7 @@ Deno.serve(async (req: Request) => {
         model: String(config.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: providerResponse.status, outcome: "provider_http_error",
-        cases_scanned: cases.length, pages_read: 1, context_bytes: encoder.encode(prompt).byteLength,
+        cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
         usage_metadata: providerData?.usageMetadata || null,
       });
       return json(retry ? 503 : 502, { status: retry ? "retry" : "failed", error_code: `gemini_http_${providerResponse.status}` });
@@ -243,7 +249,7 @@ Deno.serve(async (req: Request) => {
         model: String(config.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: providerResponse.status, outcome: "invalid_response",
-        cases_scanned: cases.length, pages_read: 1, context_bytes: encoder.encode(prompt).byteLength,
+        cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
         usage_metadata: providerData?.usageMetadata || null,
       });
       await releaseOrFail(admin, claimedJob, "gemini_invalid_summary");
@@ -251,14 +257,10 @@ Deno.serve(async (req: Request) => {
     }
 
     const ids = cases.map((item) => String(item.id));
-    const hasMore = page?.has_more === true;
-    const nextId = typeof page?.next_id === "string" ? page.next_id : ids[ids.length - 1];
     const usage = providerData?.usageMetadata || {};
     const promptTokens = typeof usage.promptTokenCount === "number" && Number.isSafeInteger(usage.promptTokenCount) ? usage.promptTokenCount : null;
     const outputTokens = typeof usage.candidatesTokenCount === "number" && Number.isSafeInteger(usage.candidatesTokenCount) ? usage.candidatesTokenCount : null;
     const totalTokens = typeof usage.totalTokenCount === "number" && Number.isSafeInteger(usage.totalTokenCount) ? usage.totalTokenCount : null;
-    const contextBytes = encoder.encode(prompt).byteLength;
-
     const { data: commit, error: commitError } = await admin.rpc("renou_ai_commit_batch", {
       p_job_id: jobId,
       p_lease_token: claimedJob.lease_token,
