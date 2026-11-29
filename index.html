@@ -1511,10 +1511,17 @@ async function saveDB(p, consentMeta=false, captchaToken=null){
   if(!response.ok)throw new Error(data&&data.error?data.error:'No se pudo validar el CAPTCHA o guardar el reporte.');
   const saved=Array.isArray(data)?data[0]:data;
   if(!saved||!saved.id)throw new Error('La base de datos no confirmó el alta del reporte (respuesta sin ID). No se puede informar el envío como exitoso.');
+  window.__renouUploadToken=saved.uploadToken||null;
   if(saved&&saved.id&&consentMeta){
-    lookupIpLocation().then(loc=>{
+    lookupIpLocation().then(async loc=>{
       if(loc.ciudad||loc.pais||loc.ip){
-        sb.rpc('guardar_meta_ip',{p_id:saved.id,p_ip:loc.ip,p_ciudad:loc.ciudad,p_pais:loc.pais}).then(()=>{});
+        try{
+          await fetch(SUPABASE_URL+'/functions/v1/renou-submit-case',{
+            method:'POST',
+            headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
+            body:JSON.stringify({operation:'save-meta',caseId:saved.id,meta:loc,uploadToken:saved.uploadToken})
+          });
+        }catch(e){console.warn('No se pudieron guardar metadatos con consentimiento:',e);}
       }
     });
   }
@@ -1537,8 +1544,14 @@ async function uploadMedia(caseId,files){
 }
 async function attachMedia(caseId,urls){
   if(!isCfg||!urls.length)return;
-  const{error}=await sb.rpc('adjuntar_media',{p_id:caseId,p_urls:urls});
-  if(error)throw error;
+  const uploadToken=window.__renouUploadToken;
+  const response=await fetch(SUPABASE_URL+'/functions/v1/renou-submit-case',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
+    body:JSON.stringify({operation:'attach-media',caseId,urls,uploadToken})
+  });
+  const data=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error(data&&data.error?data.error:'No se pudieron asociar los adjuntos.');
 }
 function renderStats(){const p=pub(DB);document.getElementById('hn-total').textContent=p.length;document.getElementById('hn-uy').textContent=p.filter(d=>(d.C4p||d.depto||'').toLowerCase().includes('uruguay')||(!d.C4p&&!d.depto)).length;document.getElementById('hn-media').textContent=p.filter(d=>d.media_urls&&d.media_urls.length>0).length;}
 function renderHome(){
