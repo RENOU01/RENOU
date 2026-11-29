@@ -133,6 +133,7 @@ async function pollRenouAIJob() {
       await new Promise((resolve) => setTimeout(resolve, 60000));
     }
   } catch (error) {
+    if (!renouAIJobState) return;
     setRenouAIJobStatus(
       "Se interrumpió la consulta de estado: " + (error?.message || "error desconocido") +
       ". El trabajo puede continuar; usá REANUDAR SEGUIMIENTO.",
