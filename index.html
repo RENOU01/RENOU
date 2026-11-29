@@ -2199,7 +2199,7 @@ async function cargarInvestigadoresAsignables(seleccionado=''){
   if(!sel)return;
   sel.innerHTML='<option value="">Cargando personal...</option>';
   try{
-    const{data,error}=await sb.from('investigadores').select('nombre').order('nombre',{ascending:true});
+    const{data,error}=await sb.from('investigadores_publicos').select('nombre').order('nombre',{ascending:true});
     if(error)throw error;
     const nombres=[...new Set((data||[]).map(x=>(x.nombre||'').trim()).filter(Boolean))];
     if(seleccionado&&!nombres.includes(seleccionado))nombres.unshift(seleccionado);
@@ -2800,7 +2800,7 @@ async function loadInvestigadoresPúblicos(){
     return;
   }
   try{
-    const{data,error}=await sb.from('investigadores')
+    const{data,error}=await sb.from('investigadores_publicos')
       .select('nombre,rol,grupo,email_contacto,foto_url,orden')
       .eq('activo',true)
       .order('orden',{ascending:true})
