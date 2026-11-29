@@ -1,46 +1,59 @@
-# RENOU AI — rama aislada de desarrollo
+# RENOU AI — procesamiento asíncrono aislado
 
-Esta rama separa RENOU AI del conjunto de cambios históricos de `feature/renou-ai-edge-function`. Parte de `main` y contiene únicamente la Edge Function, módulos, pruebas y migraciones propias.
+Esta implementación está en la rama `feature/renou-ai-isolated`, derivada de `main`. No modifica la recepción de denuncias ni la web pública.
 
-## Estado y seguridad
+## Componentes
 
-- No está desplegada.
-- `enabled_public` y `enabled_research` deben permanecer en `false`.
-- No se configura ni activa Gemini en esta rama.
-- No se modifica producción ni se aplican migraciones automáticamente.
-- La función valida JWT de investigadores en servidor; un JWT válido sin perfil activo conserva el alcance público.
-- La RPC de expedientes solo es ejecutable por `service_role`.
-- La proyección incluye datos públicos del fenómeno, dirección del avistamiento, descripción y coordenadas GPS sin redondear. Excluye nombre, email, teléfono, IP, metadatos del dispositivo y observaciones internas.
-- La telemetría almacena métricas operativas y contadores reales informados por Gemini; no guarda preguntas, respuestas ni expedientes.
-- El control de frecuencia guarda hashes de identidad, nunca direcciones IP sin procesar.
+- `renou-ai-jobs`: crea trabajos y permite consultar estado mediante token aleatorio. En trabajos de investigación también exige la misma sesión investigadora propietaria.
+- `renou-ai-worker`: procesa una página por invocación, con autenticación propia mediante `RENOU_AI_WORKER_SECRET`.
+- `renou_ai_jobs`: estado durable, snapshot, cursor, intentos, progreso y síntesis acumulada.
+- `renou_ai_job_batches`: identificadores de casos y síntesis de cada página.
+- `renou_ai_job_geo_points`: coordenadas del fenómeno por trabajo, conservadas en texto original y numéricas para cálculo; RLS habilitada y acceso solo de `service_role`.
+- `renou_ai_add_geo_points`: agrega puntos de forma idempotente y calcula pares Haversine entre páginas, con grilla espacial e índice.
+- `renou_ai_commit_batch`: confirma en una transacción la síntesis, el cursor y el avance del trabajo.
 
-## Migraciones de esta rama
+## Secuencia de trabajo
 
-Aplicación manual y solo tras revisión/aprobación:
+1. La API valida consulta, sesión, alcance, configuración y límite horario.
+2. Fija `snapshot_until_id` con el mayor ID de expediente existente.
+3. Genera un token aleatorio para el usuario; en la base solo queda su hash SHA-256.
+4. El worker reclama un trabajo mediante lease atómico.
+5. Lee hasta 10 expedientes, sin saltos de cursor y sin pasar el ID máximo del snapshot.
+6. Agrega sus coordenadas al acumulador geoespacial global. La operación es idempotente ante reintentos.
+7. Gemini actualiza una síntesis acumulada con los casos del lote y las métricas geoespaciales globales.
+8. Una función SQL confirma el lote, IDs, tokens, cursor y estado. El trabajo solo queda completado al guardar la última página.
+
+Los casos no se truncarán para que quepan en un contexto. Se procesan en páginas sucesivas. La dirección y descripción del avistamiento son datos del fenómeno y se conservan. Las coordenadas GPS originales se almacenan como texto y no se redondean.
+
+## Ejecución periódica
+
+`.github/workflows/renou-ai-worker.yml` está preparado para invocar el worker cada cinco minutos, tres veces por ejecución. Para activarlo después de aprobar y fusionar el PR se necesitan los secretos de GitHub Actions:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `RENOU_AI_WORKER_SECRET`
+
+Y el secreto `GEMINI_API_KEY` en Supabase Edge Functions. Ninguno se configura desde esta rama. La programación no funciona hasta que el workflow esté en la rama predeterminada y existan los secretos.
+
+## Migraciones
+
+Aplicación manual, solo después de revisar y aprobar:
 
 1. `sql/renou_ai_keyset_pagination.sql`
 2. `sql/renou_ai_rate_limit.sql`
 3. `sql/renou_ai_usage_telemetry.sql`
+4. `sql/renou_ai_jobs.sql`
 
-Verificación posterior: `sql/renou_ai_verify_setup.sql`.
+Verificación: `sql/renou_ai_verify_setup.sql`.
 
-Las migraciones crean la paginación por cursor, el control horario y la tabla privada de métricas. No deben aplicarse en producción hasta revisar dependencias, permisos y respaldo.
+No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna función.
 
-## Límites actuales
+## Límites de seguridad y operación
 
-La paginación recorre todas las páginas del alcance autorizado. La función todavía prepara un único contexto completo y rechaza el análisis si supera 900.000 bytes o el tiempo preventivo de recorrido. `batches.ts` es una utilidad probada de partición sin pérdida, pero aún no está conectada al análisis por lotes. No afirmar que los historiales grandes están resueltos.
-
-La utilidad de lotes no basta para superar el límite temporal de Edge Functions. Para historiales extensos será necesario un proceso asíncrono durable que procese todos los lotes, conserve estado y sintetice resultados sin omitir casos.
-
-## Pruebas
-
-El workflow ejecuta Deno type-check y pruebas unitarias de privacidad, geoespacial, telemetría y particionado. No llama a endpoints de producción y no crea casos RENOU.
-
-## Requisitos de despliegue futuro
-
-Solo tras autorización explícita:
-- Aplicar y verificar las tres migraciones.
-- Configurar `GEMINI_API_KEY` como secreto del servidor.
-- Revisar límites y tarifa oficial del modelo seleccionado.
-- Ejecutar pruebas de acceso público e investigador con datos de prueba.
-- Mantener ambos indicadores desactivados hasta la aprobación final.
+- Los flags `enabled_public` y `enabled_research` deben permanecer desactivados hasta la aprobación.
+- La API de trabajos no entrega datos de expedientes; devuelve solo el progreso y, al finalizar, la síntesis.
+- Los tokens de acceso a trabajos públicos se muestran una sola vez y se almacenan solo como hash.
+- Los resultados caducan a los siete días; falta programar la limpieza periódica.
+- Los fallos de proveedor se reintentan con un máximo de cinco intentos.
+- La tabla de telemetría no almacena preguntas, respuestas ni expedientes.
+- No se despliega ni fusiona automáticamente.
