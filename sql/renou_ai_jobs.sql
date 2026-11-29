@@ -21,6 +21,7 @@ create table if not exists public.renou_ai_jobs (
   pages_processed integer not null default 0 check (pages_processed >= 0),
   batches_processed integer not null default 0 check (batches_processed >= 0),
   lease_until timestamptz null,
+  lease_token uuid null,
   attempts integer not null default 0 check (attempts >= 0),
   last_error_code text null,
   running_summary text null,
@@ -153,6 +154,7 @@ as $function$
   update public.renou_ai_jobs
      set status = 'processing',
          lease_until = now() + make_interval(secs => greatest(30, least(p_lease_seconds, 300))),
+         lease_token = gen_random_uuid(),
          attempts = attempts + 1,
          started_at = coalesce(started_at, now()),
          updated_at = now()
@@ -175,8 +177,10 @@ grant execute on function public.renou_ai_claim_job(uuid, integer)
 -- Agrega las coordenadas de cada página al estado geoespacial del trabajo.
 -- La clave (job_id, case_id) hace la operación idempotente si se reintenta un lote.
 
+drop function if exists public.renou_ai_add_geo_points(uuid, jsonb);
 create or replace function public.renou_ai_add_geo_points(
   p_job_id uuid,
+  p_lease_token uuid,
   p_points jsonb
 )
 returns jsonb
@@ -224,8 +228,8 @@ begin
   select * into v_job from public.renou_ai_jobs
   where id = p_job_id for update;
 
-  if not found or v_job.status <> 'processing' or v_job.lease_until is null or v_job.lease_until <= now() then
-    raise exception 'Trabajo no reclamado o lease vencido' using errcode = '40001';
+  if not found or v_job.status <> 'processing' or v_job.lease_until is null or v_job.lease_until <= now() or v_job.lease_token is distinct from p_lease_token then
+    raise exception 'Trabajo no reclamado, lease vencido o token obsoleto' using errcode = '40001';
   end if;
 
   v_nearest := v_job.geo_nearest_pair;
@@ -357,15 +361,17 @@ begin
 end;
 $function$;
 
-revoke all on function public.renou_ai_add_geo_points(uuid, jsonb)
+revoke all on function public.renou_ai_add_geo_points(uuid, uuid, jsonb)
   from public, anon, authenticated;
-grant execute on function public.renou_ai_add_geo_points(uuid, jsonb)
+grant execute on function public.renou_ai_add_geo_points(uuid, uuid, jsonb)
   to service_role;
 
 -- Guarda una página analizada y avanza el cursor en una sola transacción.
 -- Impide perder páginas si un worker falla entre la escritura del lote y el avance.
+drop function if exists public.renou_ai_commit_batch(uuid, text, text, boolean, text[], text, integer, integer, integer, integer);
 create or replace function public.renou_ai_commit_batch(
   p_job_id uuid,
+  p_lease_token uuid,
   p_expected_cursor text,
   p_next_cursor text,
   p_has_more boolean,
@@ -405,8 +411,8 @@ begin
   where id = p_job_id
   for update;
 
-  if not found or v_job.status <> 'processing' or v_job.lease_until is null or v_job.lease_until <= now() then
-    raise exception 'Trabajo no reclamado o lease vencido' using errcode = '40001';
+  if not found or v_job.status <> 'processing' or v_job.lease_until is null or v_job.lease_until <= now() or v_job.lease_token is distinct from p_lease_token then
+    raise exception 'Trabajo no reclamado, lease vencido o token obsoleto' using errcode = '40001';
   end if;
   if v_job.cursor_after_id is distinct from p_expected_cursor then
     raise exception 'El cursor del trabajo cambió; no se confirma el lote' using errcode = '40001';
@@ -447,9 +453,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.renou_ai_commit_batch(uuid, text, text, boolean, text[], text, integer, integer, integer, integer)
+revoke all on function public.renou_ai_commit_batch(uuid, uuid, text, text, boolean, text[], text, integer, integer, integer, integer)
   from public, anon, authenticated;
-grant execute on function public.renou_ai_commit_batch(uuid, text, text, boolean, text[], text, integer, integer, integer, integer)
+grant execute on function public.renou_ai_commit_batch(uuid, uuid, text, text, boolean, text[], text, integer, integer, integer, integer)
   to service_role;
 
 commit;
