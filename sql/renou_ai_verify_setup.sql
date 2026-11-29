@@ -43,7 +43,13 @@ where id=1;
 
 -- Verifica que la proyección de casos incluya los campos no personales del formulario.
 with fn as (
-  select pg_get_functiondef('public.renou_ai_get_cases_page(uuid,integer,text)'::regprocedure) as definition
+  select coalesce((
+    select pg_get_functiondef(p.oid)
+    from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname='renou_ai_get_cases_page'
+      and pg_get_function_identity_arguments(p.oid)='p_user_id uuid, p_limit integer, p_after_id text'
+    limit 1
+  ), '') as definition
 )
 select
   position("'F2'" in definition) > 0 as incluye_f2,
@@ -61,9 +67,12 @@ select
   to_regclass('public.renou_ai_usage_events') is not null as telemetria_creada,
   coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_usage_events')), false)
     as telemetria_rls_habilitado,
-  has_table_privilege('anon','public.renou_ai_usage_events','SELECT') as telemetria_anon_select,
-  has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') as telemetria_authenticated_select,
-  has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') as telemetria_service_role_insert;
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('anon','public.renou_ai_usage_events','SELECT') end as telemetria_anon_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('authenticated','public.renou_ai_usage_events','SELECT') end as telemetria_authenticated_select,
+  case when to_regclass('public.renou_ai_usage_events') is null then false
+    else has_table_privilege('service_role','public.renou_ai_usage_events','INSERT') end as telemetria_service_role_insert;
 
 -- Valores esperados:
 -- paginacion_creada=true; paginacion_anon=false; paginacion_authenticated=false;
