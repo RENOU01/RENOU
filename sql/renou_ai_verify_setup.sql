@@ -2,16 +2,16 @@
 -- Solo consulta existencia, permisos y estado de activación. No lee casos ni datos personales.
 
 select
-  to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text,text)') is not null
+  to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text,text,timestamp with time zone)') is not null
     as paginacion_creada,
   has_function_privilege('anon',
-    'public.renou_ai_get_cases_page(uuid,integer,text,text)', 'EXECUTE')
+    'public.renou_ai_get_cases_page(uuid,integer,text,text,timestamp with time zone)', 'EXECUTE')
     as paginacion_anon,
   has_function_privilege('authenticated',
-    'public.renou_ai_get_cases_page(uuid,integer,text,text)', 'EXECUTE')
+    'public.renou_ai_get_cases_page(uuid,integer,text,text,timestamp with time zone)', 'EXECUTE')
     as paginacion_authenticated,
   has_function_privilege('service_role',
-    'public.renou_ai_get_cases_page(uuid,integer,text,text)', 'EXECUTE')
+    'public.renou_ai_get_cases_page(uuid,integer,text,text,timestamp with time zone)', 'EXECUTE')
     as paginacion_service_role;
 
 select
@@ -44,7 +44,7 @@ where id=1;
 -- Verifica que la proyección de casos incluya los campos no personales del formulario.
 with fn as (
   select coalesce(
-    pg_get_functiondef(to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text,text)')),
+    pg_get_functiondef(to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text,text,timestamp with time zone)')),
     ''
   ) as definition
 )
