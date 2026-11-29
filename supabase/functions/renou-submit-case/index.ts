@@ -107,6 +107,28 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "El servicio de recepción no está configurado. Intenta más tarde." }, 503, origin);
     }
 
+    if (operation === "save-meta") {
+      const caseId = typeof body?.caseId === "string" ? body.caseId : "";
+      const uploadToken = typeof body?.uploadToken === "string" ? body.uploadToken : "";
+      const metaData = body?.meta && typeof body.meta === "object" ? body.meta : {};
+      if (!/^[A-Za-z0-9_-]{5,128}$/.test(caseId) ||
+          !await validUploadToken(caseId, uploadToken, serviceRoleKey)) {
+        return jsonResponse({ error: "La autorización para guardar metadatos no es válida o venció." }, 403, origin);
+      }
+      const metaResponse = await serviceRpc(supabaseUrl, serviceRoleKey, "guardar_meta_ip", {
+        p_id: caseId,
+        p_ip: typeof metaData.ip === "string" ? metaData.ip : null,
+        p_ciudad: typeof metaData.ciudad === "string" ? metaData.ciudad : null,
+        p_pais: typeof metaData.pais === "string" ? metaData.pais : null,
+      });
+      if (!metaResponse.ok) {
+        const errorText = await metaResponse.text();
+        console.error("guardar_meta_ip RPC error:", metaResponse.status, errorText.slice(0, 1000));
+        return jsonResponse({ error: "No se pudieron guardar los metadatos autorizados." }, 400, origin);
+      }
+      return jsonResponse({ ok: true }, 200, origin);
+    }
+
     if (operation === "attach-media") {
       const caseId = typeof body?.caseId === "string" ? body.caseId : "";
       const uploadToken = typeof body?.uploadToken === "string" ? body.uploadToken : "";
