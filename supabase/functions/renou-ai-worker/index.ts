@@ -194,7 +194,16 @@ Deno.serve(async (req: Request) => {
       providerData = await providerResponse.json();
     } catch (error) {
       clearTimeout(timeoutId);
-      await releaseOrFail(admin, claimedJob, error instanceof DOMException && error.name === "AbortError" ? "gemini_timeout" : "gemini_network_error");
+      const timedOut = error instanceof DOMException && error.name === "AbortError";
+      await recordGeminiUsage(admin as unknown as UsageClient, {
+        request_id: requestId, scope: claimedJob.scope as "public" | "research",
+        model: String(config.model), started_at: new Date(startedAt).toISOString(),
+        latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
+        http_status: null, outcome: timedOut ? "timeout" : "network_error",
+        cases_scanned: cases.length, pages_read: 1, context_bytes: encoder.encode(prompt).byteLength,
+        usage_metadata: null,
+      });
+      await releaseOrFail(admin, claimedJob, timedOut ? "gemini_timeout" : "gemini_network_error");
       return json(503, { status: "retry", error_code: "gemini_unavailable" });
     } finally {
       clearTimeout(timeoutId);
@@ -222,6 +231,14 @@ Deno.serve(async (req: Request) => {
     let summary: string;
     try { summary = validateBatchSummary(answer, 12000); }
     catch {
+      await recordGeminiUsage(admin as unknown as UsageClient, {
+        request_id: requestId, scope: claimedJob.scope as "public" | "research",
+        model: String(config.model), started_at: new Date(startedAt).toISOString(),
+        latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
+        http_status: providerResponse.status, outcome: "invalid_response",
+        cases_scanned: cases.length, pages_read: 1, context_bytes: encoder.encode(prompt).byteLength,
+        usage_metadata: providerData?.usageMetadata || null,
+      });
       await releaseOrFail(admin, claimedJob, "gemini_invalid_summary");
       return json(503, { status: "retry", error_code: "gemini_invalid_summary" });
     }
