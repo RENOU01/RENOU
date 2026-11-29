@@ -41,7 +41,7 @@ La RPC usa paginación por cursor sobre el identificador único del caso, sin OF
 
 Si no puede completar el recorrido dentro del tiempo máximo preventivo, devuelve un error y no genera una respuesta parcial. Aunque la paginación no tiene techo por cantidad de filas, el tiempo de ejecución de Edge Functions sí impone un límite práctico. Antes de habilitarla con un historial grande, se debe medir la duración real y, si es necesario, trasladar búsqueda y agregaciones a PostgreSQL para evitar descargar todos los registros en cada consulta.
 
-La llamada al proveedor Gemini tiene un tiempo máximo de 20 segundos, incluida la lectura de su respuesta. El cuerpo de la solicitud entrante se limita a 8 KiB medidos en bytes.
+La llamada al proveedor Gemini tiene un tiempo máximo de 20 segundos, incluida la lectura de su respuesta. La configuración se valida antes de consumir la cuota: temperatura entre 0 y 1, salida entre 128 y 4096 tokens, y límites horarios dentro de rangos preventivos. El cuerpo de la solicitud entrante se limita a 8 KiB medidos en bytes.
 
 La función de control horario depura como máximo 500 registros vencidos por consulta, usando un índice por `updated_at`, para evitar un borrado masivo en cada petición.
 
@@ -58,7 +58,7 @@ Este código no despliega nada ni activa Gemini. Las dos opciones de configuraci
 
 - La RPC entrega latitud, longitud y las coordenadas reportadas `C5la`/`C5lo` como valores numéricos originales, sin redondeo ni truncamiento.
 - La Edge Function conserva esos valores y ejecuta el análisis de proximidad sobre todos los casos autorizados recorridos, además de incluir los expedientes completos en el contexto cuando el tamaño preventivo lo permite.
-- El módulo geoespacial calcula distancias Haversine y cuenta pares a menos de 1, 5, 10 y 25 km. Incluye una muestra de hasta 12 pares más cercanos dentro de 5 km, con identificadores RENOU y fechas disponibles.
+- El módulo geoespacial calcula distancias Haversine y cuenta pares a menos de 1, 5, 10 y 25 km. Las distancias derivadas se expresan con hasta seis decimales de kilómetro; las coordenadas de entrada no se redondean. Incluye una muestra de hasta 12 pares más cercanos dentro de 5 km, con identificadores RENOU y fechas disponibles.
 - Los pares son coincidencias de proximidad entre ubicaciones de incidentes; no prueban causalidad ni deben utilizarse para identificar denunciantes, testigos o investigadores.
 - Los casos sin coordenadas y las coordenadas fuera de rango se contabilizan por separado.
 - El cálculo se ejecuta en memoria durante el recorrido paginado. Antes de habilitar el servicio con un historial grande, se debe medir consumo de memoria y duración; si el volumen lo exige, trasladar los agregados geoespaciales a PostgreSQL sin cambiar el alcance de acceso.
