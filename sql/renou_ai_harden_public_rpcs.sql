@@ -168,3 +168,12 @@ begin
   end loop;
 end;
 $block$;
+
+-- Las RPC de metadatos y asociación de archivos solo se invocan desde la Edge Function
+-- con service_role. El navegador ya no las llama directamente.
+revoke all on function public.adjuntar_media(text, text[]) from public, anon, authenticated;
+grant execute on function public.adjuntar_media(text, text[]) to service_role;
+
+revoke all on function public.guardar_meta_ip(text, text, text, text) from public, anon, authenticated;
+grant execute on function public.guardar_meta_ip(text, text, text, text) to service_role;
+
