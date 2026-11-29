@@ -2,16 +2,16 @@
 -- Solo consulta existencia, permisos y estado de activación. No lee casos ni datos personales.
 
 select
-  to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text)') is not null
+  to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text,text)') is not null
     as paginacion_creada,
   has_function_privilege('anon',
-    'public.renou_ai_get_cases_page(uuid,integer,text)', 'EXECUTE')
+    'public.renou_ai_get_cases_page(uuid,integer,text,text)', 'EXECUTE')
     as paginacion_anon,
   has_function_privilege('authenticated',
-    'public.renou_ai_get_cases_page(uuid,integer,text)', 'EXECUTE')
+    'public.renou_ai_get_cases_page(uuid,integer,text,text)', 'EXECUTE')
     as paginacion_authenticated,
   has_function_privilege('service_role',
-    'public.renou_ai_get_cases_page(uuid,integer,text)', 'EXECUTE')
+    'public.renou_ai_get_cases_page(uuid,integer,text,text)', 'EXECUTE')
     as paginacion_service_role;
 
 select
@@ -44,7 +44,7 @@ where id=1;
 -- Verifica que la proyección de casos incluya los campos no personales del formulario.
 with fn as (
   select coalesce(
-    pg_get_functiondef(to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text)')),
+    pg_get_functiondef(to_regprocedure('public.renou_ai_get_cases_page(uuid,integer,text,text)')),
     ''
   ) as definition
 )
@@ -8250,3 +8250,16 @@ select
 
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
+
+-- Estado y permisos del procesamiento durable.
+select
+  to_regclass('public.renou_ai_jobs') is not null as jobs_table_created,
+  to_regclass('public.renou_ai_job_batches') is not null as batches_table_created,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_jobs')),false) as jobs_rls,
+  coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.renou_ai_job_batches')),false) as batches_rls,
+  case when to_regclass('public.renou_ai_jobs') is null then false else has_table_privilege('anon','public.renou_ai_jobs','SELECT') end as jobs_anon_select,
+  case when to_regclass('public.renou_ai_job_batches') is null then false else has_table_privilege('authenticated','public.renou_ai_job_batches','SELECT') end as batches_authenticated_select;
+
+select
+  to_regprocedure('public.renou_ai_claim_job(uuid,integer)') is not null as claim_job_created,
+  to_regprocedure('public.renou_ai_commit_batch(uuid,text,text,boolean,text[],text,integer,integer,integer,integer)') is not null as commit_batch_created;
