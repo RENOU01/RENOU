@@ -5,6 +5,8 @@
 
 begin;
 
+drop function if exists public.renou_ai_get_cases_page(uuid, integer, text);
+
 create or replace function public.renou_ai_get_cases_page(
   p_user_id uuid default null,
   p_limit integer default 50,
