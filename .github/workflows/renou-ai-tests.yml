@@ -1,0 +1,35 @@
+name: RENOU AI checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/renou-ai/**"
+      - "supabase/config.toml"
+      - "sql/renou_ai_*.sql"
+      - ".github/workflows/renou-ai-tests.yml"
+  push:
+    branches: [feature/renou-ai-isolated]
+    paths:
+      - "supabase/functions/renou-ai/**"
+      - "supabase/config.toml"
+      - "sql/renou_ai_*.sql"
+      - ".github/workflows/renou-ai-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Type check and RENOU AI unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type check
+        run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts
+      - name: Run tests
+        run: deno test supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts
