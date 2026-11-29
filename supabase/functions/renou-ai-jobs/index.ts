@@ -96,6 +96,7 @@ Deno.serve(async (req: Request) => {
       return response(200, {
         job_id: job.id,
         status: job.status,
+        scope: job.scope,
         progress: {
           cases_scanned: job.cases_scanned,
           pages_processed: job.pages_processed,
@@ -207,6 +208,7 @@ Deno.serve(async (req: Request) => {
       job_id: job.id,
       access_token: accessToken,
       status: job.status,
+      scope,
       snapshot_until_id: lastCase.id,
       expires_at: job.expires_at,
       message: "Consulta recibida. El análisis se procesará en segundo plano.",
