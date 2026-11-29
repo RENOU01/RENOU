@@ -22,6 +22,7 @@ create table if not exists public.renou_ai_jobs (
   lease_until timestamptz null,
   attempts integer not null default 0 check (attempts >= 0),
   last_error_code text null,
+  running_summary text null,
   final_answer text null,
   started_at timestamptz null,
   completed_at timestamptz null,
@@ -96,6 +97,97 @@ $function$;
 revoke all on function public.renou_ai_claim_job(uuid, integer)
   from public, anon, authenticated;
 grant execute on function public.renou_ai_claim_job(uuid, integer)
+  to service_role;
+
+
+-- Guarda una página analizada y avanza el cursor en una sola transacción.
+-- Impide perder páginas si un worker falla entre la escritura del lote y el avance.
+create or replace function public.renou_ai_commit_batch(
+  p_job_id uuid,
+  p_expected_cursor text,
+  p_next_cursor text,
+  p_has_more boolean,
+  p_case_ids text[],
+  p_summary text,
+  p_prompt_tokens integer default null,
+  p_output_tokens integer default null,
+  p_total_tokens integer default null,
+  p_provider_latency_ms integer default null
+)
+returns jsonb
+language plpgsql
+volatile
+security invoker
+set search_path = public, pg_temp
+as $function$
+declare
+  v_job public.renou_ai_jobs%rowtype;
+  v_batch_number integer;
+  v_count integer;
+begin
+  if p_case_ids is null or cardinality(p_case_ids) < 1 or cardinality(p_case_ids) > 50 then
+    raise exception 'Lote de expedientes inválido' using errcode = '22023';
+  end if;
+  if p_summary is null or length(btrim(p_summary)) < 1 or length(p_summary) > 12000 then
+    raise exception 'Síntesis fuera de rango' using errcode = '22023';
+  end if;
+  if p_has_more and (p_next_cursor is null or length(p_next_cursor) < 1) then
+    raise exception 'Falta el cursor de continuación' using errcode = '22023';
+  end if;
+  if p_prompt_tokens < 0 or p_output_tokens < 0 or p_total_tokens < 0 or p_provider_latency_ms < 0 then
+    raise exception 'Métricas inválidas' using errcode = '22023';
+  end if;
+
+  select * into v_job
+  from public.renou_ai_jobs
+  where id = p_job_id
+  for update;
+
+  if not found or v_job.status <> 'processing' or v_job.lease_until is null or v_job.lease_until <= now() then
+    raise exception 'Trabajo no reclamado o lease vencido' using errcode = '40001';
+  end if;
+  if v_job.cursor_after_id is distinct from p_expected_cursor then
+    raise exception 'El cursor del trabajo cambió; no se confirma el lote' using errcode = '40001';
+  end if;
+
+  v_batch_number := v_job.batches_processed + 1;
+
+  insert into public.renou_ai_job_batches(
+    job_id, batch_number, first_case_id, last_case_id, case_ids,
+    cases_count, partial_analysis, prompt_tokens, output_tokens,
+    total_tokens, provider_latency_ms
+  ) values (
+    p_job_id, v_batch_number, p_case_ids[1], p_case_ids[cardinality(p_case_ids)],
+    p_case_ids, cardinality(p_case_ids), btrim(p_summary),
+    p_prompt_tokens, p_output_tokens, p_total_tokens, p_provider_latency_ms
+  );
+
+  update public.renou_ai_jobs
+  set cursor_after_id = p_next_cursor,
+      cases_scanned = cases_scanned + cardinality(p_case_ids),
+      pages_processed = pages_processed + 1,
+      batches_processed = batches_processed + 1,
+      running_summary = btrim(p_summary),
+      final_answer = case when p_has_more then null else btrim(p_summary) end,
+      status = case when p_has_more then 'queued' else 'completed' end,
+      lease_until = null,
+      completed_at = case when p_has_more then null else now() end,
+      updated_at = now(),
+      last_error_code = null
+  where id = p_job_id;
+
+  return jsonb_build_object(
+    'committed', true,
+    'batch_number', v_batch_number,
+    'cases_scanned', v_job.cases_scanned + cardinality(p_case_ids),
+    'status', case when p_has_more then 'queued' else 'completed' end
+  );
+end;
+$function$;
+
+revoke all on function public.renou_ai_commit_batch(uuid, text, text, boolean, text[], text, integer, integer, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.renou_ai_commit_batch(uuid, text, text, boolean, text[], text, integer, integer, integer, integer)
   to service_role;
 
 commit;
