@@ -1511,7 +1511,6 @@ async function saveDB(p, consentMeta=false, captchaToken=null){
   if(!response.ok)throw new Error(data&&data.error?data.error:'No se pudo validar el CAPTCHA o guardar el reporte.');
   const saved=Array.isArray(data)?data[0]:data;
   if(!saved||!saved.id)throw new Error('La base de datos no confirmó el alta del reporte (respuesta sin ID). No se puede informar el envío como exitoso.');
-  window.__renouUploadToken=saved.uploadToken||null;
   if(saved&&saved.id&&consentMeta){
     lookupIpLocation().then(async loc=>{
       if(loc.ciudad||loc.pais||loc.ip){
@@ -1542,9 +1541,8 @@ async function uploadMedia(caseId,files){
   }
   return{urls,errors};
 }
-async function attachMedia(caseId,urls){
+async function attachMedia(caseId,urls,uploadToken){
   if(!isCfg||!urls.length)return;
-  const uploadToken=window.__renouUploadToken;
   const response=await fetch(SUPABASE_URL+'/functions/v1/renou-submit-case',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
@@ -1820,7 +1818,7 @@ async function submitForm(){
     if(saved&&isCfg&&F.media.length){
       const result=await uploadMedia(saved.id,F.media);
       if(result.urls.length){
-        try{await attachMedia(saved.id,result.urls);}catch(mediaErr){result.errors.push('No se pudieron asociar los archivos al caso: '+mediaErr.message);}
+        try{await attachMedia(saved.id,result.urls,saved.uploadToken);}catch(mediaErr){result.errors.push('No se pudieron asociar los archivos al caso: '+mediaErr.message);}
       }
       if(result.errors.length)mediaWarning=' El reporte fue guardado, pero algunos adjuntos no pudieron procesarse: '+result.errors.join(' | ');
       if(!result.urls.length&&!result.errors.length)mediaWarning=' El reporte fue guardado, pero no se pudo confirmar la carga de los adjuntos.';
