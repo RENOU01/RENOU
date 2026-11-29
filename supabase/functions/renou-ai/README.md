@@ -6,7 +6,8 @@
 - El acceso directo a `avistamientos_audip` está revocado para `anon` y `authenticated`. El respaldo integral la exporta mediante `admin_exportar_avistamientos_audip`, RPC que valida que el usuario sea administrador activo y pagina los registros.
 - La tabla `investigadores` ya no concede SELECT de tabla a `anon`: el equipo público conserva solo acceso por columnas a nombre, rol, grupo, email de contacto público, foto, orden y estado activo. Teléfono, `es_admin`, UUID y fecha de creación no están disponibles para visitantes.
 - La vista `investigadores_publicos` ofrece únicamente esos campos de perfil activo para la web pública y las listas de asignación. En la tabla privada, cada investigador autenticado ve su propio perfil; los administradores activos pueden consultar todos los perfiles.
-- Las sobrecargas antiguas de `crear_avistamiento` que no reciben token CAPTCHA quedaron sin EXECUTE. También se retiró la ejecución anónima de RPC administrativas y de `verificar_captcha`.
+- Las sobrecargas antiguas de `crear_avistamiento` que no reciben token CAPTCHA quedaron sin EXECUTE. También se retiró la ejecución anónima de RPC administrativas, de registro de actividad y de `verificar_captcha`.
+- Las RPC de administración de investigadores ahora exigen un administrador activo. La carga pública de medios solo acepta URLs del bucket `renou-media` asociadas al caso no publicado y creado en las últimas 24 horas; los metadatos IP también quedan limitados a casos recientes no publicados.
 - Lee casos exclusivamente mediante `renou_ai_get_cases_page`, con una lista fija de campos.
 - Público: casos publicados.
 - Investigador: publicados y no publicados, tras validar JWT y cuenta activa.
