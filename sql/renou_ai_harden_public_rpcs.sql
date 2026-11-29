@@ -177,3 +177,27 @@ grant execute on function public.adjuntar_media(text, text[]) to service_role;
 revoke all on function public.guardar_meta_ip(text, text, text, text) from public, anon, authenticated;
 grant execute on function public.guardar_meta_ip(text, text, text, text) to service_role;
 
+
+
+-- Repetir la revocación por catálogo para todas las sobrecargas antiguas:
+-- solo la función con p_captcha_token queda ejecutable por service_role.
+do $block$
+declare
+  f record;
+begin
+  for f in
+    select p.oid::regprocedure as signature,
+           pg_get_function_identity_arguments(p.oid) as arguments
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname = 'crear_avistamiento'
+  loop
+    execute format('revoke all on function %s from public, anon, authenticated', f.signature);
+    if position('p_captcha_token' in f.arguments) > 0 then
+      execute format('grant execute on function %s to service_role', f.signature);
+    end if;
+  end loop;
+end;
+$block$;
+
