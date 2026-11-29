@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: renou-ai-worker
+  cancel-in-progress: false
+
 jobs:
   process:
     runs-on: ubuntu-latest
