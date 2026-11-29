@@ -131,3 +131,4 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - `geospatial.ts` ya no redondea las distancias Haversine a seis decimales. El test ahora falla si detecta ese redondeo.
 - El filtro de consultas de RENOU AI ahora reconoce coordenadas decimales GPS largas como geografía pública, no como teléfonos. Prueba específica con latitud/longitud de 12 decimales aprobada.
 - CI del commit `3238a93`: type check y todos los tests de privacidad, geoespacial y CAPTCHA aprobados.
+- En el formulario web también eliminé el `.toFixed(6)` del GPS del navegador y cambié los campos a `step="any"`. El valor decimal original se envía como cadena al parámetro PostgreSQL `numeric`, evitando una conversión intermedia a `Number` antes del guardado.
