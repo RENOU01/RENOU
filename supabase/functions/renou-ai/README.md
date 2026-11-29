@@ -28,6 +28,10 @@ La recepción pública se migró en el código a `renou-submit-case`: valida hCa
 
 Antes de activar: rotar la clave secreta hCaptcha actual y configurar `HCAPTCHA_SECRET` y `HCAPTCHA_SITEKEY` como secretos de Edge Function. No poner la clave secreta en el frontend, Git ni SQL. La recepción pública fallará de forma cerrada hasta configurar esos secretos y desplegar la función.
 
+```bash
+supabase secrets set HCAPTCHA_SECRET='<secreto nuevo>' HCAPTCHA_SITEKEY='<sitekey público>'
+```
+
 ## Requisitos previos
 
 1. Ejecutar `sql/renou_ai_keyset_pagination.sql`.
@@ -51,6 +55,7 @@ Cuando se autorice el despliegue, desde la raíz del repositorio y con Supabase 
 ```bash
 supabase functions deploy renou-submit-case
 supabase functions deploy renou-ai
+supabase secrets set GEMINI_API_KEY='<clave Gemini>'
 ```
 
 ## Historial completo y límites de esta fase
