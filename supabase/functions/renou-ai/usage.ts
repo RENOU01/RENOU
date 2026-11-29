@@ -26,6 +26,7 @@ export type GeminiUsageEvent = {
   model: string;
   started_at: string;
   latency_ms: number;
+  provider_latency_ms: number;
   http_status: number | null;
   outcome: "success" | "provider_http_error" | "timeout" | "network_error" | "invalid_response";
   cases_scanned: number;
@@ -64,6 +65,7 @@ export async function recordGeminiUsage(client: UsageClient, event: GeminiUsageE
       outcome: event.outcome,
       http_status: event.http_status,
       latency_ms: event.latency_ms,
+      provider_latency_ms: event.provider_latency_ms,
       cases_scanned: event.cases_scanned,
       pages_read: event.pages_read,
       context_bytes: event.context_bytes,
