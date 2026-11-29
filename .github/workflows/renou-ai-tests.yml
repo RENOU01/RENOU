@@ -15,19 +15,6 @@ on:
       - "tests/sql/**"
       - ".github/workflows/renou-ai-tests.yml"
       - ".github/workflows/renou-ai-worker.yml"
-  push:
-    branches: [feature/renou-ai-isolated-v2]
-    paths:
-      - "supabase/functions/renou-ai/**"
-      - "supabase/functions/renou-ai-jobs/**"
-      - "supabase/functions/renou-ai-worker/**"
-      - "supabase/config.toml"
-      - "index.html"
-      - "renou-ai-panel.js"
-      - "sql/renou_ai_*.sql"
-      - ".github/workflows/renou-ai-tests.yml"
-      - ".github/workflows/renou-ai-worker.yml"
-
 permissions:
   contents: read
 
