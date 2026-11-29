@@ -34,3 +34,25 @@ Deno.test("Null usage metadata returns null counters", () => {
     throw new Error("Los contadores deben quedar nulos si Gemini no entrega usageMetadata");
   }
 });
+
+Deno.test("Telemetry storage failures do not interrupt the model response path", async () => {
+  const { recordGeminiUsage } = await import("./usage.ts");
+  const client = {
+    from: () => ({
+      insert: () => Promise.reject(new Error("synthetic telemetry outage")),
+    }),
+  };
+  await recordGeminiUsage(client, {
+    request_id: "00000000-0000-4000-8000-000000000001",
+    scope: "public",
+    model: "gemini-2.5-flash",
+    started_at: "2026-11-29T00:00:00.000Z",
+    latency_ms: 100,
+    http_status: 200,
+    outcome: "success",
+    cases_scanned: 22,
+    pages_read: 1,
+    context_bytes: 4096,
+    usage_metadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 },
+  });
+});
