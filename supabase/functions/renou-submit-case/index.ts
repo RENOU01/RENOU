@@ -145,10 +145,12 @@ Deno.serve(async (request: Request) => {
     }
 
     const hcaptchaSecret = Deno.env.get("HCAPTCHA_SECRET");
-    const hcaptchaSitekey = Deno.env.get("HCAPTCHA_SITEKEY");
+    // El sitekey es público y ya está publicado en el formulario; solo el secreto
+    // privado debe configurarse en los secretos de la Edge Function.
+    const hcaptchaSitekey = Deno.env.get("HCAPTCHA_SITEKEY") || "8e449adc-3700-45fa-b602-596e746c2744";
 
-    if (!supabaseUrl || !serviceRoleKey || !hcaptchaSecret || !hcaptchaSitekey) {
-      console.error("Falta configurar SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, HCAPTCHA_SECRET o HCAPTCHA_SITEKEY.");
+    if (!supabaseUrl || !serviceRoleKey || !hcaptchaSecret) {
+      console.error("Falta configurar SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY o HCAPTCHA_SECRET.");
       return jsonResponse({ error: "El servicio de recepción no está configurado. Intenta más tarde." }, 503, origin);
     }
 
