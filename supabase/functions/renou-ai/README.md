@@ -53,7 +53,7 @@ No se aplicaron migraciones, no se creó ninguna cola ni se desplegó ninguna fu
 - Los flags `enabled_public` y `enabled_research` deben permanecer desactivados hasta la aprobación.
 - La API de trabajos no entrega datos de expedientes; devuelve solo el progreso y, al finalizar, la síntesis.
 - Los tokens de acceso a trabajos públicos se muestran una sola vez y se almacenan solo como hash.
-- Los resultados caducan a los siete días; falta programar la limpieza periódica.
+- Los resultados caducan a los siete días; el worker depura hasta 100 trabajos vencidos en cada ejecución.
 - Los fallos de proveedor se reintentan con un máximo de cinco intentos.
 - La tabla de telemetría no almacena preguntas, respuestas ni expedientes.
 - No se despliega ni fusiona automáticamente.
