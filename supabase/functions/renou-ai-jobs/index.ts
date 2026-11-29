@@ -161,6 +161,13 @@ Deno.serve(async (req: Request) => {
     if (config.provider !== "gemini" || !/^[a-zA-Z0-9._-]{1,100}$/.test(config.model || "")) {
       return response(503, { error: "Proveedor o modelo de IA no válido." }, origin);
     }
+    const maxOutputTokens = Number(config.max_output_tokens);
+    const temperature = Number(config.temperature);
+    const systemPrompt = String(config.system_prompt || "");
+    if (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 64 || maxOutputTokens > 8192 ||
+      !Number.isFinite(temperature) || temperature < 0 || temperature > 1 || systemPrompt.length > 12000) {
+      return response(503, { error: "La configuración de generación no es válida." }, origin);
+    }
 
     const edgeIp = req.headers.get("cf-connecting-ip") || "shared-public-bucket";
     const identity = scope === "research" ? `research:${userId}` : `public:${edgeIp}`;
@@ -185,9 +192,9 @@ Deno.serve(async (req: Request) => {
       question,
       provider: config.provider,
       model: config.model,
-      max_output_tokens: Number(config.max_output_tokens),
-      temperature: Number(config.temperature),
-      system_prompt: String(config.system_prompt || ''),
+      max_output_tokens: maxOutputTokens,
+      temperature,
+      system_prompt: systemPrompt,
       snapshot_until_id: lastCase.id,
       snapshot_created_at: snapshotCreatedAt,
     }).select("id,status,expires_at").single();
