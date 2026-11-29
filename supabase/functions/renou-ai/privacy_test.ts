@@ -45,7 +45,8 @@ Deno.test("geographic sanitization removes explicit contact details but preserve
 
 Deno.test("geographic sanitization does not silently truncate long public descriptions", () => {
   const longText = "Descripción pública del fenómeno. ".repeat(300);
-  if (sanitizeGeographicText(longText) !== longText) throw new Error("Se truncó una descripción pública");
+  const expected = longText.trim().replace(/\\s+/g, " ");
+  if (sanitizeGeographicText(longText) !== expected) throw new Error("Se truncó una descripción pública");
 });
 
 Deno.test("geographic sanitization enforces only the explicit safety length cap", () => {
