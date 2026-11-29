@@ -1,7 +1,5 @@
--- RENOU AI: preservar precisión completa de coordenadas geográficas.
--- Actualiza exclusivamente la RPC privada de lectura para RENOU AI.
--- No modifica tablas operativas, RLS ni privilegios.
--- CREATE OR REPLACE conserva los privilegios existentes de la función.
+-- RENOU AI: precisión GPS original y expedientes completos.
+-- Actualiza la RPC privada de lectura; no altera datos de avistamientos ni RLS.
 begin;
 create or replace function public.renou_ai_get_cases_page(
   p_user_id uuid default null,
@@ -40,7 +38,13 @@ begin
         'resultado', a.resultado, 'fecha', a."C1", 'hora', a."C2",
         'referencia_temporal', a."C3", 'ubicacion_textual', a."C4p",
         'ubicacion_detalle', a."C4d", 'ubicacion_ciudad', a."C4c",
+        'direccion_avistamiento', a."C4dir",
         'latitud', a.lat, 'longitud', a.lon,
+        'gps_latitud_reportada', a."C5la",
+        'gps_longitud_reportada', a."C5lo",
+        'descripcion', a.descripcion,
+        'detalle_sonido', a."D5d",
+        'comentarios_adicionales', a.extra,
         'D1', a."D1", 'D2', a."D2", 'D3', a."D3", 'D4', a."D4",
         'D5', a."D5", 'E1', a."E1", 'E2', a."E2", 'E3', a."E3",
         'F1', a."F1", 'F3', a."F3"
@@ -62,4 +66,6 @@ begin
   return v_result;
 end;
 $function$;
+revoke all on function public.renou_ai_get_cases_page(uuid, integer, text) from public, anon, authenticated;
+grant execute on function public.renou_ai_get_cases_page(uuid, integer, text) to service_role;
 commit;
