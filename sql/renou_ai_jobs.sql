@@ -16,6 +16,7 @@ create table if not exists public.renou_ai_jobs (
     check (status in ('queued', 'processing', 'completed', 'failed')),
   cursor_after_id text null,
   snapshot_until_id text null,
+  snapshot_created_at timestamptz not null default now(),
   cases_scanned integer not null default 0 check (cases_scanned >= 0),
   pages_processed integer not null default 0 check (pages_processed >= 0),
   batches_processed integer not null default 0 check (batches_processed >= 0),
@@ -384,7 +385,7 @@ begin
     total_tokens, provider_latency_ms
   ) values (
     p_job_id, v_batch_number, p_case_ids[1], p_case_ids[cardinality(p_case_ids)],
-    p_case_ids, cardinality(p_case_ids), btrim(p_summary),
+    p_case_ids, cardinality(p_case_ids), left(btrim(p_summary), 4000),
     p_prompt_tokens, p_output_tokens, p_total_tokens, p_provider_latency_ms
   );
 
