@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
 
     if (!jobId) {
       const { data: queued, error: queueError } = await admin.from("renou_ai_jobs")
-        .select("id").eq("status", "queued").lt("expires_at", new Date(Date.now() + 7 * 86400000).toISOString())
+        .select("id").eq("status", "queued").gt("expires_at", new Date().toISOString())
         .order("created_at", { ascending: true }).limit(1).maybeSingle();
       if (queueError) throw new Error("queue_lookup_failed");
       jobId = queued?.id || null;
@@ -196,7 +196,7 @@ Deno.serve(async (req: Request) => {
         model: String(config.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: providerResponse.status, outcome: "provider_http_error",
-        cases_scanned: 0, pages_read: 0, context_bytes: encoder.encode(prompt).byteLength,
+        cases_scanned: cases.length, pages_read: 1, context_bytes: encoder.encode(prompt).byteLength,
         usage_metadata: providerData?.usageMetadata || null,
       });
       return json(retry ? 503 : 502, { status: retry ? "retry" : "failed", error_code: `gemini_http_${providerResponse.status}` });
