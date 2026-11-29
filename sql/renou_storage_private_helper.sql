@@ -16,7 +16,7 @@ declare
   v_case_id text;
 begin
   if p_object_name is null
-     or p_object_name !~ '^[A-Za-z0-9_-]{5,128}/[A-Za-z0-9_-]+[.][A-Za-z0-9]{1,10}
+     or p_object_name !~ '^[A-Za-z0-9_-]{5,128}/[A-Za-z0-9_-]+[.][A-Za-z0-9]{1,10}$'
   then
     return false;
   end if;
