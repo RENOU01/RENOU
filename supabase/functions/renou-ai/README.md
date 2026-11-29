@@ -151,3 +151,16 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - La rama de trabajo ya elimina ese redondeo, envía las cadenas GPS originales y usa `renou-submit-case`.
 - Por seguridad no se revocó todavía la RPC antigua ni se fusionó el PR: el sitio publicado dejaría de recibir reportes si se cerrara antes de publicar el nuevo formulario.
 - La migración GPS de PostgreSQL sí está aplicada; el cambio de formulario aún no está en producción.
+
+
+## Protección de altas, metadatos y adjuntos — 29/11/2026
+- La Edge Function `renou-submit-case` está desplegada en versión 2. Mantiene la validación hCaptcha en servidor y ahora ofrece operaciones firmadas para guardar metadatos con consentimiento y asociar adjuntos.
+- El navegador dejó de llamar directamente a `guardar_meta_ip` y `adjuntar_media`. Ambos RPC quedaron ejecutables únicamente por `service_role`.
+- El token HMAC queda vinculado al ID del expediente, vence a las 24 horas y se valida en servidor antes de aceptar metadatos o asociar adjuntos.
+- La IP se toma del encabezado confiable `cf-connecting-ip` de la solicitud al Edge Function, no de un valor IP enviado por el navegador.
+- Se revocó EXECUTE a anon y authenticated en todas las sobrecargas de `crear_avistamiento`; solo service_role conserva el alta que pasa por hCaptcha.
+- Migración registrada: `renou_ai_harden_public_rpcs`. Se verificó que anon/authenticated no pueden ejecutar alta, guardar metadatos ni asociar adjuntos.
+- Corregí un patrón de extensión de archivo en Storage que rechazaba nombres válidos con punto. Prueba transaccional: JPG/PDF válidos aceptados; archivo sin extensión y expediente inexistente rechazados. Migración registrada: `renou_storage_private_helper`.
+- La tabla principal y la vista pública conservan los 22 casos.
+- CI de los últimos commits: type check y suites aprobadas.
+- Pendiente de verificación operativa: envío real con hCaptcha y carga de un adjunto desde el navegador. No se pudo comprobar desde las herramientas disponibles si los secretos `HCAPTCHA_SECRET` y `HCAPTCHA_SITEKEY` están configurados correctamente.
