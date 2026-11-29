@@ -144,3 +144,10 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - La restauración omite las dos vistas derivadas y procesa las cuatro tablas base mediante RPCs administrativas.
 - Añadí política de lectura para administradores activos sobre todas las agrupaciones, incluidas las inactivas; los visitantes siguen viendo solo agrupaciones activas.
 - Migración aplicada: `sql/renou_admin_backup_groups.sql`. Prueba de exportación administrativa de casos ejecutada dentro de transacción y revertida.
+
+
+## Diferencia entre rama de trabajo y sitio publicado
+- Verifiqué `main`: el sitio publicado todavía llama directamente a `crear_avistamiento` y el GPS del navegador sigue usando `toFixed(6)`.
+- La rama de trabajo ya elimina ese redondeo, envía las cadenas GPS originales y usa `renou-submit-case`.
+- Por seguridad no se revocó todavía la RPC antigua ni se fusionó el PR: el sitio publicado dejaría de recibir reportes si se cerrara antes de publicar el nuevo formulario.
+- La migración GPS de PostgreSQL sí está aplicada; el cambio de formulario aún no está en producción.
