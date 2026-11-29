@@ -195,3 +195,7 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - La restauración V4 valida las seis tablas, reingresa `avistamientos` mediante su RPC administrativa y las tablas auxiliares `investigadores`, `agrupaciones` y `actividad_log` mediante `admin_restaurar_backup_registro`; luego sincroniza secuencias.
 - Los binarios de Storage siguen incluidos en el archivo V4 con SHA-256, pero el restaurador web aún no los re-subió automáticamente; el aviso lo informa expresamente.
 - Prueba de permisos: una sesión autenticada sin admin activo no puede usar la RPC de exportación privada.
+- Hotfix V4 en `main`: la exportación privada usa `admin_exportar_avistamientos_audip`; el restaurador ya no escribe sobre vistas y restaura las cuatro tablas base mediante RPC administrativa. Los binarios de Storage siguen dentro del backup pero no se re-suben automáticamente.
+- Prueba de paginación repetida con tamaño 10: recorrió 22/22 casos publicados en tres páginas, sin IDs duplicados ni cursor perdido.
+- La auditoría de logs de las últimas 24 horas encontró solo pruebas sintéticas del endpoint de recepción (HTTP 503 por secreto hCaptcha ausente). La IA no está desplegada y ambos flags siguen desactivados; no hay llamadas de RENOU AI a Gemini registradas.
+- Workflow `RENOU HTML syntax check`: extracción de scripts y `node --check` aprobados para `main`.
