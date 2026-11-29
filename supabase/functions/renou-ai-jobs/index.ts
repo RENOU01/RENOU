@@ -151,6 +151,16 @@ Deno.serve(async (req: Request) => {
       scope = resolveAccessScope(!!investigator);
     }
 
+    const { data: workerHeartbeat, error: heartbeatError } = await admin
+      .from("renou_ai_worker_heartbeat")
+      .select("last_seen")
+      .eq("id", true)
+      .maybeSingle();
+    const heartbeatTime = workerHeartbeat?.last_seen ? Date.parse(workerHeartbeat.last_seen) : NaN;
+    if (heartbeatError || !Number.isFinite(heartbeatTime) || Date.now() - heartbeatTime > 15 * 60 * 1000) {
+      return response(503, { error: "El trabajador asíncrono no está activo. No se creó ningún trabajo." }, origin);
+    }
+
     const { data: config, error: configError } = await admin.from("renou_ai_config")
       .select("enabled_public,enabled_research,provider,model,public_requests_per_hour,research_requests_per_hour,max_output_tokens,temperature,system_prompt")
       .eq("id", 1).single();
