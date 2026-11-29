@@ -150,7 +150,7 @@ La migración SQL que restringe la RPC a `service_role` está preparada en esta 
 - La rama `main` recibió un hotfix en `index.html` para usar `renou-submit-case` en el alta, guardar metadatos y asociar adjuntos mediante operaciones firmadas.
 - Se eliminaron las llamadas directas del navegador a `crear_avistamiento`, `guardar_meta_ip` y `adjuntar_media`.
 - El formulario publicado conserva los valores GPS originales y ya no usa `toFixed(6)`; los campos aceptan `step="any"`.
-- Commit de `main`: `795fb662`. El despliegue de GitHub Pages quedó en ejecución al momento de esta nota.
+- Commit de `main`: `795fb662`. El workflow de GitHub Pages terminó correctamente (build y deploy exitosos, 29/11/2026).
 
 ## Protección de altas, metadatos y adjuntos — 29/11/2026
 - La Edge Function `renou-submit-case` está desplegada en versión 2. Mantiene la validación hCaptcha en servidor y ahora ofrece operaciones firmadas para guardar metadatos con consentimiento y asociar adjuntos.
