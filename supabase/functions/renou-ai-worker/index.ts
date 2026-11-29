@@ -197,7 +197,7 @@ Deno.serve(async (req: Request) => {
     } | null;
     try {
       providerResponse = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${activeJob.model}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${String(activeJob.model)}:generateContent`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY },
