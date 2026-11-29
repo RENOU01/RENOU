@@ -3290,6 +3290,10 @@ async function restaurarBackup(){
     const boton=document.querySelector('#tab-backup button[onclick="restaurarBackup()"]');if(boton){boton.disabled=true;boton.textContent='Restaurando...';}
     let ok=0,err=0;const errores=[];const resumen=[];
     for(const nombre of info.disponibles){
+      if(nombre!=='avistamientos'){
+        resumen.push(nombre+': vista derivada, no se restaura; se reconstruye desde avistamientos.');
+        continue;
+      }
       const registros=info.tablas[nombre];let okTabla=0,errTabla=0;
       for(let i=0;i<registros.length;i++){
         const caso=registros[i];let error=null;
