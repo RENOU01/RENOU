@@ -15,6 +15,11 @@ Deno.test("free text blocks common personal identifiers", () => {
   }
 });
 
+Deno.test("GPS coordinates with more than six decimals are not mistaken for phone numbers", () => {
+  const question = "¿Hay avistamientos cerca de -34.905812345678, -56.191347891234?";
+  if (containsLikelyPersonalData(question)) throw new Error("Las coordenadas GPS no son datos personales");
+});
+
 Deno.test("free text preserves ordinary case questions and descriptive phrases", () => {
   const allowed = [
     "¿Qué vio el testigo de luz en Canelones?",
