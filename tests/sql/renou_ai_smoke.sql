@@ -131,6 +131,29 @@ begin
     raise exception 'Original GPS decimal text was altered: %', v_lat_text;
   end if;
 
+  -- Database-level guards reject duplicate IDs and a cursor not matching the last case.
+  begin
+    perform public.renou_ai_commit_batch(
+      v_job_id, v_old_lease, null, 'case-a', true,
+      array['case-a','case-a'], 'Lote duplicado', 1, 1, 2, 10
+    );
+    raise exception 'Duplicate case IDs were incorrectly accepted';
+  exception
+    when sqlstate '22023' then
+      null;
+  end;
+
+  begin
+    perform public.renou_ai_commit_batch(
+      v_job_id, v_old_lease, null, 'case-b', true,
+      array['case-a','case-b','case-c'], 'Cursor incorrecto', 1, 1, 2, 10
+    );
+    raise exception 'A cursor not matching the last case was incorrectly accepted';
+  exception
+    when sqlstate '22023' then
+      null;
+  end;
+
   perform public.renou_ai_commit_batch(
     v_job_id, v_old_lease, null, 'case-c', true,
     array['case-a','case-b','case-c'],
