@@ -127,3 +127,44 @@ begin
   end if;
 end;
 $function$;
+
+
+-- La verificación real de hCaptcha se realiza en renou-submit-case.
+-- Esta función SQL solo acepta la llamada interna autenticada con service_role.
+create or replace function public.verificar_captcha(p_token text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  return auth.role() = 'service_role'
+     and p_token is not null
+     and length(trim(p_token)) >= 10;
+end;
+$function$;
+
+revoke all on function public.verificar_captcha(text) from public, anon, authenticated;
+grant execute on function public.verificar_captcha(text) to service_role;
+
+-- Ningún navegador llama directamente al alta. Solo la Edge Function, tras validar hCaptcha,
+-- puede invocar la sobrecarga que recibe p_captcha_token.
+do $block$
+declare
+  f record;
+begin
+  for f in
+    select p.oid::regprocedure as signature,
+           pg_get_function_identity_arguments(p.oid) as arguments
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname = 'crear_avistamiento'
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.signature);
+    if position('p_captcha_token' in f.arguments) > 0 then
+      execute format('grant execute on function %s to service_role', f.signature);
+    end if;
+  end loop;
+end;
+$block$;
