@@ -1,0 +1,48 @@
+name: RENOU HTML syntax check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/renou-html-syntax.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/renou-html-syntax.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inline-javascript:
+    name: Validate inline JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Extract inline scripts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          scripts = []
+          for match in re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", html, re.I):
+              attrs, body = match.group(1), match.group(2)
+              if re.search(r"\\bsrc\\s*=", attrs, re.I):
+                  continue
+              if body.strip():
+                  scripts.append(body)
+          if not scripts:
+              raise SystemExit("No se encontraron scripts inline para validar.")
+          for index, body in enumerate(scripts, 1):
+              pathlib.Path(f"/tmp/renou-inline-{index}.js").write_text(body, encoding="utf-8")
+          print(f"Scripts inline encontrados: {len(scripts)}")
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          for file in /tmp/renou-inline-*.js; do
+            node --check "$file"
+          done
