@@ -54,6 +54,7 @@ function normalize(value: unknown): string {
 
 
 Deno.serve(async (req: Request) => {
+  const requestStartedAt = Date.now();
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders(origin) });
@@ -292,7 +293,7 @@ Deno.serve(async (req: Request) => {
     // Evita que una espera indefinida del proveedor agote el tiempo de la Edge Function.
     const geminiRequestId = crypto.randomUUID();
     const geminiStartedAt = Date.now();
-    const geminiStartedAtIso = new Date(geminiStartedAt).toISOString();
+    const requestStartedAtIso = new Date(requestStartedAt).toISOString();
     const contextBytes = encoder.encode(JSON.stringify({ question, context, systemInstruction })).byteLength;
     const recordUsage = async (
       outcome: "success" | "provider_http_error" | "timeout" | "network_error" | "invalid_response",
@@ -303,8 +304,9 @@ Deno.serve(async (req: Request) => {
         request_id: geminiRequestId,
         scope,
         model: config.model,
-        started_at: geminiStartedAtIso,
-        latency_ms: Math.max(0, Date.now() - geminiStartedAt),
+        started_at: requestStartedAtIso,
+        latency_ms: Math.max(0, Date.now() - requestStartedAt),
+        provider_latency_ms: Math.max(0, Date.now() - geminiStartedAt),
         http_status: httpStatus,
         outcome,
         cases_scanned: totalCases,
