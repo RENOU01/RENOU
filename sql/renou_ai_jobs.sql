@@ -107,6 +107,48 @@ grant select, insert, update, delete on table public.renou_ai_jobs to service_ro
 grant select, insert, update, delete on table public.renou_ai_job_batches to service_role;
 grant select, insert, delete on table public.renou_ai_job_geo_points to service_role;
 
+
+create table if not exists public.renou_ai_worker_heartbeat (
+  id boolean primary key default true check (id is true),
+  last_seen timestamptz not null default now(),
+  last_status text not null default 'online'
+    check (last_status in ('online', 'idle', 'processing', 'error'))
+);
+
+alter table public.renou_ai_worker_heartbeat enable row level security;
+revoke all on table public.renou_ai_worker_heartbeat from public, anon, authenticated;
+grant select, insert, update on table public.renou_ai_worker_heartbeat to service_role;
+
+create or replace function public.renou_ai_record_worker_heartbeat(p_status text default 'online')
+returns timestamptz
+language plpgsql
+volatile
+security invoker
+set search_path = public, pg_temp
+as $function$
+declare
+  v_last_seen timestamptz;
+begin
+  if p_status is null or p_status not in ('online', 'idle', 'processing', 'error') then
+    raise exception 'Estado de worker inválido' using errcode = '22023';
+  end if;
+
+  insert into public.renou_ai_worker_heartbeat(id, last_seen, last_status)
+  values (true, now(), p_status)
+  on conflict (id) do update
+    set last_seen = now(),
+        last_status = excluded.last_status
+  returning last_seen into v_last_seen;
+
+  return v_last_seen;
+end;
+$function$;
+
+revoke all on function public.renou_ai_record_worker_heartbeat(text)
+  from public, anon, authenticated;
+grant execute on function public.renou_ai_record_worker_heartbeat(text)
+  to service_role;
+
 -- Limpieza acotada; los lotes y puntos GPS se eliminan por ON DELETE CASCADE.
 create or replace function public.renou_ai_cleanup_expired_jobs(p_limit integer default 500)
 returns integer
