@@ -3287,7 +3287,8 @@ async function leerYValidarBackup(file){
   const declarado=esV4?parsed.total_registros_todas_las_tablas:parsed.total_registros;
   if(esCompleto&&Number.isFinite(Number(declarado))&&Number(declarado)!==total)throw new Error('El total declarado en el backup ('+declarado+') no coincide con los registros leídos ('+total+').');
   if(esCompleto&&parsed.conteos){for(const n of validar){if(parsed.conteos[n]!==undefined&&Number(parsed.conteos[n])!==conteos[n])throw new Error('El conteo declarado para '+n+' no coincide con el contenido del archivo.');}}
-  return{parsed,tablas,disponibles,conteos,total,esCompleto,esV4,validar};
+  const totalRestaurable=disponibles.reduce((s,n)=>s+(conteos[n]||0),0);
+  return{parsed,tablas,disponibles,conteos,total,totalRestaurable,esCompleto,esV4,validar};
 }
 
 async function inspeccionarBackup(){
@@ -3312,7 +3313,7 @@ async function restaurarBackup(){
     const resumenPrevio=info.disponibles.map(n=>n+': '+info.conteos[n]).join(' · ');
     const binarios=info.esV4?'\n\nEl V4 incluye dos snapshots de vistas (avistamientos_publicos y avistamientos_audip), seis tablas y archivos de Storage. Las vistas no se escriben: se regeneran desde avistamientos. Esta restauración reingresa las cuatro tablas base; los binarios de Storage quedan preservados en el archivo y deben recuperarse por separado.':'\n\nLos formatos anteriores restauran únicamente la tabla avistamientos.';
     const avisoParcial='\n\nLa restauración se ejecuta registro por registro. Si ocurre un error, algunos registros podrían quedar restaurados y otros no. No se eliminan registros ausentes del archivo.';
-    if(!confirm('Archivo validado. Se intentarán restaurar estos registros:\n'+resumenPrevio+'\n\nTotal: '+info.total+'. Los IDs existentes serán actualizados y los nuevos insertados.'+binarios+avisoParcial+'\n\n¿Continuar?')){msg.textContent='Restauración cancelada. No se modificó la base de datos.';return;}
+    if(!confirm('Archivo validado. Se intentarán restaurar estos registros:\n'+resumenPrevio+'\n\nTotal: '+info.totalRestaurable+'. Los IDs existentes serán actualizados y los nuevos insertados.'+binarios+avisoParcial+'\n\n¿Continuar?')){msg.textContent='Restauración cancelada. No se modificó la base de datos.';return;}
     restauracionEnCurso=true;
     const boton=document.querySelector('#tab-backup button[onclick="restaurarBackup()"]');if(boton){boton.disabled=true;boton.textContent='Restaurando...';}
     let ok=0,err=0;const errores=[];const resumen=[];
