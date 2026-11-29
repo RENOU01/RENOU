@@ -463,12 +463,21 @@ as $function$
 declare
   v_job public.renou_ai_jobs%rowtype;
   v_batch_number integer;
+  v_unique_count integer;
 begin
   if p_case_ids is null
      or cardinality(p_case_ids) < 1
      or cardinality(p_case_ids) > 50
      or array_position(p_case_ids, null) is not null then
     raise exception 'Lote de expedientes inválido' using errcode = '22023';
+  end if;
+  select count(distinct case_id) into v_unique_count
+  from unnest(p_case_ids) as ids(case_id);
+  if v_unique_count <> cardinality(p_case_ids) then
+    raise exception 'El lote contiene identificadores duplicados' using errcode = '22023';
+  end if;
+  if p_next_cursor is distinct from p_case_ids[cardinality(p_case_ids)] then
+    raise exception 'El cursor debe coincidir con el último expediente del lote' using errcode = '22023';
   end if;
   if p_summary is null or length(btrim(p_summary)) < 1 or length(p_summary) > 12000 then
     raise exception 'Síntesis fuera de rango' using errcode = '22023';
