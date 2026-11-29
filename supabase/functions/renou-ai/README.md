@@ -74,6 +74,23 @@ El límite público usa únicamente `cf-connecting-ip`, encabezado que la plataf
 
 La consulta envía a Gemini todos los expedientes del alcance autorizado, dentro de un límite preventivo de 900 KB de contexto. Si el conjunto supera ese tamaño, la función rechaza la solicitud y no envía una muestra parcial. Para historiales mayores se requiere procesamiento por lotes con síntesis acumulativa o agregaciones en PostgreSQL; no se debe afirmar que el modelo analizó el historial completo cuando el límite impide hacerlo.
 
+## Telemetría de consumo y latencia
+
+La rama incorpora `usage.ts` y `usage_test.ts` para registrar las métricas que Gemini devuelve en `usageMetadata`:
+- Tokens de entrada (`prompt_tokens`).
+- Tokens de salida (`candidate_tokens`).
+- Tokens de razonamiento (`thoughts_tokens`), cuando el proveedor los informa.
+- Tokens de caché (`cached_tokens`), cuando el proveedor los informa.
+- Tokens totales (`total_tokens`).
+- Duración total de la solicitud y latencia exclusiva del proveedor.
+- Modelo, alcance, estado HTTP, resultado, cantidad de casos, páginas recorridas y bytes del contexto.
+
+La migración `sql/renou_ai_usage_telemetry.sql` crea `renou_ai_usage_events`. La tabla no almacena preguntas, respuestas, expedientes, coordenadas, direcciones, IP, nombres, emails ni identificadores de usuario. RLS está habilitado y los permisos de tabla se restringen a `service_role` para inserción.
+
+Los contadores ausentes o inválidos se registran como NULL; nunca se estiman. La telemetría es best-effort: si falla la escritura, no debe interrumpir la respuesta del modelo. La latencia total incluye recorrido del historial y llamada al proveedor; la latencia del proveedor se mide por separado.
+
+**La migración no está aplicada en producción.** Hasta aplicarla, la tabla no existe y los registros no quedarán persistidos. RENOU AI sigue sin desplegarse y ambos indicadores de activación permanecen desactivados. No hay consumo Gemini que informar. El costo monetario deberá calcularse posteriormente usando la tarifa vigente del modelo y los tokens reales; no se inventan precios ni se estiman tokens.
+
 ## Estado
 
 - `renou-submit-case` está desplegada en Supabase, versión 1, estado ACTIVE. `verify_jwt=false` porque el endpoint valida hCaptcha por sí mismo.
