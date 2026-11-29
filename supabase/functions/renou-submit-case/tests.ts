@@ -40,16 +40,16 @@ Deno.test("create RPC payload preserves original GPS coordinates and public inci
   const p = {
     tipo: "LP", A1: "anónimo", A2: "si", C1: "2026-11-29", C2: "21:00",
     C3: "aprox", C4p: "Uruguay", C4d: "Montevideo", C4c: "Montevideo",
-    C4dir: "Av. 18 de Julio 1234", C5la: -34.905812, C5lo: -56.191347,
-    lat: -34.905812, lon: -56.191347, D1: ["LP"], D2: ["Verde"],
+    C4dir: "Av. 18 de Julio 1234", C5la: -34.90581234, C5lo: -56.19134789,
+    lat: -34.90581234, lon: -56.19134789, D1: ["LP"], D2: ["Verde"],
     D3: "1", D4: ["Lineal"], D5: "No", D5d: null, E1: "Despejado",
     E2: "Buena", E3: "1-5m", F1: "2", F3: "No",
     descripción: "Luz sobre la avenida", extra: "Sin datos adicionales",
     I1: true, I2: false, I3: false, I4: false, J1: "anónimo", anónimo: true,
   };
   const args = buildCreateCaseArgs(p, { navegador: "Firefox" }, "captcha-token");
-  if (args.p_lat !== -34.905812 || args.p_lon !== -56.191347) throw new Error("Se alteró la precisión GPS");
-  if (args.p_c5la !== -34.905812 || args.p_c5lo !== -56.191347) throw new Error("Se alteró el GPS reportado");
+  if (args.p_lat !== -34.90581234 || args.p_lon !== -56.19134789) throw new Error("Se alteró la precisión GPS");
+  if (args.p_c5la !== -34.90581234 || args.p_c5lo !== -56.19134789) throw new Error("Se alteró el GPS reportado");
   if (args.p_c4dir !== "Av. 18 de Julio 1234" || args.p_descripcion !== "Luz sobre la avenida") {
     throw new Error("Se perdió la ubicación o descripción pública del fenómeno");
   }
