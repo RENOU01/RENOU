@@ -72,17 +72,17 @@ create index if not exists renou_ai_job_batches_job_idx
 create table if not exists public.renou_ai_job_geo_points (
   job_id uuid not null references public.renou_ai_jobs(id) on delete cascade,
   case_id text not null,
-  lat_text text not null,
-  lon_text text not null,
+  lat_text text null,
+  lon_text text null,
   event_date text null,
-  lat double precision not null,
-  lon double precision not null,
-  x double precision not null,
-  y double precision not null,
-  z double precision not null,
-  cell_x integer not null,
-  cell_y integer not null,
-  cell_z integer not null,
+  lat double precision null,
+  lon double precision null,
+  x double precision null,
+  y double precision null,
+  z double precision null,
+  cell_x integer null,
+  cell_y integer null,
+  cell_z integer null,
   created_at timestamptz not null default now(),
   primary key (job_id, case_id)
 );
@@ -208,6 +208,9 @@ begin
     if v_lat_text is null or v_lon_text is null then
       v_without_coords := v_without_coords + 1;
       if v_lat_text is not null or v_lon_text is not null then v_invalid := v_invalid + 1; end if;
+      insert into public.renou_ai_job_geo_points(job_id,case_id,lat_text,lon_text,event_date)
+      values (p_job_id,v_case_id,v_lat_text,v_lon_text,v_date)
+      on conflict (job_id,case_id) do nothing;
       continue;
     end if;
 
@@ -415,6 +418,9 @@ commit;
  then
       v_without_coords := v_without_coords + 1;
       v_invalid := v_invalid + 1;
+      insert into public.renou_ai_job_geo_points(job_id,case_id,lat_text,lon_text,event_date)
+      values (p_job_id,v_case_id,v_lat_text,v_lon_text,v_date)
+      on conflict (job_id,case_id) do nothing;
       continue;
     end if;
 
@@ -423,6 +429,9 @@ commit;
     if v_lat < -90 or v_lat > 90 or v_lon < -180 or v_lon > 180 then
       v_without_coords := v_without_coords + 1;
       v_invalid := v_invalid + 1;
+      insert into public.renou_ai_job_geo_points(job_id,case_id,lat_text,lon_text,event_date)
+      values (p_job_id,v_case_id,v_lat_text,v_lon_text,v_date)
+      on conflict (job_id,case_id) do nothing;
       continue;
     end if;
 
