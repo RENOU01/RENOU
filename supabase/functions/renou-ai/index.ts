@@ -166,9 +166,8 @@ Deno.serve(async (req: Request) => {
       return json(503, { error: "El modelo configurado no es válido." }, origin);
     }
 
-    // Recorre el historial autorizado por cursor. Procesa cada página en memoria
-    // y conserva solo agregaciones y los 35 casos con mayor coincidencia.
-    // Así se revisa todo el historial sin cargar todos los expedientes en RAM.
+    // Recorre el historial autorizado por cursor y prepara todos los expedientes.
+    // No se eligen muestras: el límite de contexto rechaza el conjunto completo si excede el máximo seguro.
     const scanStartedAt = Date.now();
     let afterId: string | null = null;
     let hasMore = true;
