@@ -1773,10 +1773,14 @@ async function submitForm(){
   const anon=F.A1==='anónimo';
   const deptoSel=document.getElementById('C4d').value;
   const depto=deptoSel==='otro'?(document.getElementById('C4d-otro').value||null):(deptoSel||null);
-  const gpsLat=parseFloat(document.getElementById('C5la').value);
-  const gpsLon=parseFloat(document.getElementById('C5lo').value);
-  let finalLat=gpsLat, finalLon=gpsLon;
-  if(isNaN(finalLat)||isNaN(finalLon)){
+  // Validar numéricamente, pero conservar el texto GPS original para no pasar por Number/parseFloat.
+  const gpsLatRaw=document.getElementById('C5la').value.trim();
+  const gpsLonRaw=document.getElementById('C5lo').value.trim();
+  const gpsLat=Number(gpsLatRaw);
+  const gpsLon=Number(gpsLonRaw);
+  let finalLat=Number.isFinite(gpsLat)?gpsLatRaw:null;
+  let finalLon=Number.isFinite(gpsLon)?gpsLonRaw:null;
+  if(!Number.isFinite(gpsLat)||!Number.isFinite(gpsLon)){
     const[dLat,dLon]=coordsForDepto(depto, document.getElementById('C4p').value);
     finalLat=dLat; finalLon=dLon;
   }
@@ -1788,7 +1792,7 @@ async function submitForm(){
     teléfono:anon?null:document.getElementById('B3').value||null,B4:anon?null:document.getElementById('B4').value||null,
     C1:document.getElementById('C1').value,C2:document.getElementById('C2').value||null,C3:F.C3,
     C4p:document.getElementById('C4p').value,C4d:depto,C4c:document.getElementById('C4c').value,C4dir:document.getElementById('C4dir').value||null,
-    C5la:isNaN(gpsLat)?null:gpsLat,C5lo:isNaN(gpsLon)?null:gpsLon,
+    C5la:Number.isFinite(gpsLat)?gpsLatRaw:null,C5lo:Number.isFinite(gpsLon)?gpsLonRaw:null,
     lat:finalLat,lon:finalLon,
     D1:F.D1,D2:F.D2,D3:F.D3,D4:F.D4,D5:F.D5,D5d:F.D5==='Si'?document.getElementById('D5d').value:null,
     E1:F.E1,E2:F.E2,E3:F.E3,F1:F.F1,F3:F.F3||null,
