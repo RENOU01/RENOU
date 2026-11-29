@@ -1497,24 +1497,18 @@ async function lookupIpLocation(){
 async function saveDB(p, consentMeta=false, captchaToken=null){
   if(!isCfg){const n={...p,id:'RENOU-'+new Date().getFullYear()+'-'+String(DB.length+1).padStart(6,'0'),created_at:new Date().toISOString(),media_urls:[],estado:'EI-1 Recibido',ce:'CE-E',ie:'IE-1',publicado:false};DB.unshift(n);localStorage.setItem('renou_db',JSON.stringify(DB));return n;}
   const meta=consentMeta?collectDeviceMeta():{navegador:null,so:null,dispositivo:null,userAgent:null,idioma:null,pantalla:null,zonaHoraria:null};
-  const{data,error}=await sb.rpc('crear_avistamiento',{
-    p_tipo:p.tipo, p_a1:p.A1, p_a2:p.A2,
-    p_nombre:p.nombre, p_email:p.email, p_telefono:p.teléfono, p_b4:p.B4,
-    p_c1:p.C1, p_c2:p.C2, p_c3:p.C3, p_c4p:p.C4p, p_c4d:p.C4d, p_c4c:p.C4c, p_c4dir:p.C4dir,
-    p_c5la:p.C5la, p_c5lo:p.C5lo, p_lat:p.lat, p_lon:p.lon,
-    p_d1:p.D1, p_d2:p.D2, p_d3:p.D3, p_d4:p.D4, p_d5:p.D5, p_d5d:p.D5d,
-    p_e1:p.E1, p_e2:p.E2, p_e3:p.E3,
-    p_f1:p.F1, p_f3:p.F3,
-    p_descripcion:p.descripción, p_extra:p.extra,
-    p_i1:p.I1, p_i2:p.I2, p_i3:p.I3, p_i4:p.I4,
-    p_j1:p.J1, p_anonimo:p.anónimo,
-    p_meta_navegador:meta.navegador, p_meta_so:meta.so,
-    p_meta_dispositivo:meta.dispositivo, p_meta_user_agent:meta.userAgent,
-    p_meta_idioma:meta.idioma, p_meta_pantalla:meta.pantalla,
-    p_meta_zona_horaria:meta.zonaHoraria,
-    p_captcha_token:captchaToken
+  const response=await fetch(SUPABASE_URL+'/functions/v1/renou-submit-case',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'apikey':SUPABASE_KEY,
+      'Authorization':'Bearer '+SUPABASE_KEY
+    },
+    body:JSON.stringify({payload:p,meta,captchaToken})
   });
-  if(error)throw error;
+  let data=null;
+  try{data=await response.json();}catch(e){}
+  if(!response.ok)throw new Error(data&&data.error?data.error:'No se pudo validar el CAPTCHA o guardar el reporte.');
   const saved=Array.isArray(data)?data[0]:data;
   if(!saved||!saved.id)throw new Error('La base de datos no confirmó el alta del reporte (respuesta sin ID). No se puede informar el envío como exitoso.');
   if(saved&&saved.id&&consentMeta){
