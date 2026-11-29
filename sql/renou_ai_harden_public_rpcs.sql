@@ -19,6 +19,7 @@ end;
 $block$;
 
 revoke execute on function public.verificar_captcha(text) from public, anon, authenticated;
+revoke execute on function public.registrar_actividad(text,text,text) from public, anon;
 revoke execute on function public.admin_crear_investigador(text,text,text,text,text,text,boolean) from public, anon;
 revoke execute on function public.admin_desactivar_investigador(uuid) from anon;
 
