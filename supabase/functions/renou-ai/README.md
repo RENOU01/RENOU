@@ -76,7 +76,12 @@ La consulta envía a Gemini todos los expedientes del alcance autorizado, dentro
 
 ## Estado
 
-Este código no despliega nada ni activa Gemini. Las dos opciones de configuración deben permanecer apagadas hasta completar pruebas con casos ficticios, revisión de privacidad, límites y costos.
+- `renou-submit-case` está desplegada en Supabase, versión 1, estado ACTIVE. `verify_jwt=false` porque el endpoint valida hCaptcha por sí mismo.
+- La función necesita `HCAPTCHA_SECRET`, `HCAPTCHA_SITEKEY` y las variables Supabase del servidor. No se pudo verificar desde la integración si los secretos hCaptcha están configurados. Si faltan, la función devuelve 503 y no guarda reportes.
+- `renou-ai` todavía no está desplegada ni se activó Gemini.
+- `enabled_public=false` y `enabled_research=false`.
+- La migración `renou_ai_harden_public_rpcs.sql` fue probada dentro de una transacción y revertida. Por tanto, la RPC directa `crear_avistamiento` sigue ejecutable por `anon` hasta aplicar esa migración después de confirmar el envío real mediante la Edge Function.
+- PR abierto en borrador; no fusionado.
 
 
 ## Análisis geoespacial y precisión de coordenadas
@@ -88,4 +93,4 @@ Este código no despliega nada ni activa Gemini. Las dos opciones de configuraci
 - Los casos sin coordenadas y las coordenadas fuera de rango se contabilizan por separado.
 - El cálculo se ejecuta en memoria durante el recorrido paginado. Antes de habilitar el servicio con un historial grande, se debe medir consumo de memoria y duración; si el volumen lo exige, trasladar los agregados geoespaciales a PostgreSQL sin cambiar el alcance de acceso.
 
-La RPC se actualizó en el proyecto conectado y su permiso EXECUTE quedó restringido a `service_role`; `anon` y `authenticated` no pueden ejecutarla directamente.
+La migración SQL que restringe la RPC a `service_role` está preparada en esta rama, pero todavía no se aplicó en producción. La comprobación directa confirmó que `anon` aún puede ejecutarla hasta completar la transición del formulario.
