@@ -67,7 +67,7 @@ export class GeospatialAnalyzer {
             const pair: ClosePair = {
               caso_a: previous.id, caso_b: point.id,
               fecha_a: previous.date, fecha_b: point.date,
-              distancia_km: Number(distance.toFixed(2)),
+              distancia_km: Number(distance.toFixed(6)),
             };
             this.pairs25km++;
             if (distance <= 10) this.pairs10km++;
