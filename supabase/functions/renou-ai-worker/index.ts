@@ -34,7 +34,7 @@ async function releaseOrFail(admin: ReturnType<typeof createClient>, job: Record
     last_error_code: code.slice(0, 80),
     updated_at: new Date().toISOString(),
     ...(failed ? { completed_at: new Date().toISOString() } : {}),
-  }).eq("id", String(job.id)).eq("status", "processing");
+  }).eq("id", String(job.id)).eq("status", "processing").eq("lease_token", String(job.lease_token));
 }
 
 Deno.serve(async (req: Request) => {
@@ -145,6 +145,7 @@ Deno.serve(async (req: Request) => {
     const safeCases = cases.map((item) => sanitizeCaseForAi(item));
     const { data: geoSummary, error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
       p_job_id: jobId,
+      p_lease_token: claimedJob.lease_token,
       p_points: cases.map((item) => ({
         id: item.id,
         latitud: item.latitud,
@@ -259,6 +260,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: commit, error: commitError } = await admin.rpc("renou_ai_commit_batch", {
       p_job_id: jobId,
+      p_lease_token: claimedJob.lease_token,
       p_expected_cursor: claimedJob.cursor_after_id || null,
       p_next_cursor: nextId,
       p_has_more: hasMore,
