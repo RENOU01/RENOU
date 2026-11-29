@@ -489,8 +489,8 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
     <button type="button" class="btn-back" id="gps-btn" onclick="useGPS()" style="width:100%;margin-bottom:.75rem;text-align:center">&#128205; Usar mi ubicación actual</button>
     <p class="field-hint" style="margin-bottom:1rem">Si no usas el GPS, el caso se ubicara en el centro del departamento selecciónado (aproximado). Un investigador de RENOU podra precisarlo luego.</p>
     <div class="field-row">
-      <div class="field"><label>Latitud</label><input type="number" id="C5la" placeholder="-34.9" step="0.0001"><div class="field-hint">Uruguay: entre -30 y -35</div></div>
-      <div class="field"><label>Longitud</label><input type="number" id="C5lo" placeholder="-56.2" step="0.0001"><div class="field-hint">Uruguay: entre -53 y -58</div></div>
+      <div class="field"><label>Latitud</label><input type="number" id="C5la" placeholder="-34.9" step="any"><div class="field-hint">Uruguay: entre -30 y -35</div></div>
+      <div class="field"><label>Longitud</label><input type="number" id="C5lo" placeholder="-56.2" step="any"><div class="field-hint">Uruguay: entre -53 y -58</div></div>
     </div>
     <div class="form-nav">
       <button class="btn-back" onclick="goStep(2)">Atras</button>
@@ -1686,8 +1686,8 @@ function useGPS(){
   if(!navigator.geolocation){toast('Tu navegador no soporta GPS',true);return;}
   btn.innerHTML='<span class="spin"></span> Obteniendo ubicación...';
   navigator.geolocation.getCurrentPosition(function(pos){
-    document.getElementById('C5la').value=pos.coords.latitude.toFixed(6);
-    document.getElementById('C5lo').value=pos.coords.longitude.toFixed(6);
+    document.getElementById('C5la').value=String(pos.coords.latitude);
+    document.getElementById('C5lo').value=String(pos.coords.longitude);
     btn.innerHTML='&#128205; Ubicación cargada &#10003;';
     toast('Ubicación GPS cargada');
     setTimeout(()=>{btn.innerHTML='&#128205; Usar mi ubicación actual';},2500);
