@@ -16,6 +16,10 @@ on:
       - feature/renou-ai-edge-function
     paths:
       - "supabase/functions/renou-ai/**"
+      - "supabase/functions/renou-submit-case/**"
+      - "index.html"
+      - "supabase/config.toml"
+      - "sql/*.sql"
       - ".github/workflows/renou-ai-tests.yml"
 
 permissions:
