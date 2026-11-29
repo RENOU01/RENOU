@@ -29,9 +29,9 @@ jobs:
           import pathlib, re
           html = pathlib.Path("index.html").read_text(encoding="utf-8")
           scripts = []
-          for match in re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", html, re.I):
+          for match in re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", html, re.I):
               attrs, body = match.group(1), match.group(2)
-              if re.search(r"\\bsrc\\s*=", attrs, re.I):
+              if re.search(r"\bsrc\s*=", attrs, re.I):
                   continue
               if body.strip():
                   scripts.append(body)
