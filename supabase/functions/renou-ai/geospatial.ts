@@ -9,8 +9,15 @@ type GeoPoint = { id: string; lat: number; lon: number; date: string; x: number;
 type ClosePair = { caso_a: string; caso_b: string; fecha_a: string; fecha_b: string; distancia_km: number };
 
 function asCoordinate(value: unknown, min: number, max: number): number | null {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) return null;
-  return value;
+  // La RPC entrega los decimales GPS como texto para que el contexto de Gemini
+  // conserve exactamente el valor PostgreSQL. Para Haversine se convierte a double.
+  let coordinate: number;
+  if (typeof value === "number") coordinate = value;
+  else if (typeof value === "string" && /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(value.trim())) {
+    coordinate = Number(value);
+  } else return null;
+  if (!Number.isFinite(coordinate) || coordinate < min || coordinate > max) return null;
+  return coordinate;
 }
 function haversineKm(a: GeoPoint, b: GeoPoint): number {
   const lat1 = a.lat * RAD, lat2 = b.lat * RAD;
