@@ -10,6 +10,7 @@ on:
       - "supabase/config.toml"
       - "sql/renou_ai_*.sql"
       - ".github/workflows/renou-ai-tests.yml"
+      - ".github/workflows/renou-ai-worker.yml"
   push:
     branches: [feature/renou-ai-isolated]
     paths:
