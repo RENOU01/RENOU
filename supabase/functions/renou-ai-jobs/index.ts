@@ -169,6 +169,7 @@ Deno.serve(async (req: Request) => {
     if (limitError) return response(503, { error: "No se pudo verificar el límite horario." }, origin);
     if (!limit?.allowed) return response(429, { error: "Se alcanzó el límite horario de consultas." }, origin);
 
+    const snapshotCreatedAt = new Date().toISOString();
     const { data: lastCase, error: caseError } = await admin.from("avistamientos")
       .select("id").order("id", { ascending: false }).limit(1).maybeSingle();
     if (caseError) return response(503, { error: "No se pudo fijar el historial RENOU." }, origin);
@@ -181,7 +182,7 @@ Deno.serve(async (req: Request) => {
       access_token_hash: await sha256(accessToken),
       question,
       snapshot_until_id: lastCase.id,
-      snapshot_created_at: new Date().toISOString(),
+      snapshot_created_at: snapshotCreatedAt,
     }).select("id,status,expires_at").single();
     if (insertError || !job) {
       console.error("RENOU AI job creation failed.");
