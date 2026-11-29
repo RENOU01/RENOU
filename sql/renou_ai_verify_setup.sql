@@ -86,13 +86,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -119,12 +119,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -151,13 +151,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -184,11 +184,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -215,13 +215,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -248,12 +248,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -280,13 +280,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -313,10 +313,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -343,13 +343,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -376,12 +376,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -408,13 +408,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -441,11 +441,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -472,13 +472,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -505,12 +505,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -537,13 +537,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -570,9 +570,9 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I4'$q$ in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -599,13 +599,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -632,12 +632,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -664,13 +664,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -697,11 +697,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -728,13 +728,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -761,12 +761,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -793,13 +793,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -826,10 +826,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -856,13 +856,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -889,12 +889,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -921,13 +921,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -954,11 +954,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -985,13 +985,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1018,12 +1018,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1050,13 +1050,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1083,8 +1083,8 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 J1'$q$ in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1111,13 +1111,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1144,12 +1144,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1176,13 +1176,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1209,11 +1209,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1240,13 +1240,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1273,12 +1273,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1305,13 +1305,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1338,10 +1338,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1368,13 +1368,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1401,12 +1401,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1433,13 +1433,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1466,11 +1466,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1497,13 +1497,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1530,12 +1530,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1562,13 +1562,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1595,9 +1595,9 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I4'$q$ in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1624,13 +1624,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1657,12 +1657,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1689,13 +1689,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1722,11 +1722,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1753,13 +1753,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1786,12 +1786,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1818,13 +1818,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1851,10 +1851,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1881,13 +1881,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1914,12 +1914,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1946,13 +1946,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -1979,11 +1979,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2010,13 +2010,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2043,12 +2043,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2075,13 +2075,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2108,7 +2108,7 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 video_link'$q$ in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2135,13 +2135,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2168,12 +2168,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2200,13 +2200,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2233,11 +2233,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2264,13 +2264,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2297,12 +2297,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2329,13 +2329,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2362,10 +2362,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2392,13 +2392,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2425,12 +2425,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2457,13 +2457,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2490,11 +2490,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2521,13 +2521,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2554,12 +2554,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2586,13 +2586,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2619,9 +2619,9 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I4'$q$ in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2648,13 +2648,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2681,12 +2681,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2713,13 +2713,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2746,11 +2746,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2777,13 +2777,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2810,12 +2810,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2842,13 +2842,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2875,10 +2875,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2905,13 +2905,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2938,12 +2938,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -2970,13 +2970,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3003,11 +3003,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3034,13 +3034,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3067,12 +3067,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3099,13 +3099,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3132,8 +3132,8 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 J1'$q$ in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3160,13 +3160,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3193,12 +3193,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3225,13 +3225,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3258,11 +3258,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3289,13 +3289,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3322,12 +3322,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3354,13 +3354,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3387,10 +3387,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3417,13 +3417,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3450,12 +3450,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3482,13 +3482,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3515,11 +3515,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3546,13 +3546,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3579,12 +3579,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3611,13 +3611,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3644,9 +3644,9 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I4'$q$ in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3673,13 +3673,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3706,12 +3706,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3738,13 +3738,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3771,11 +3771,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3802,13 +3802,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3835,12 +3835,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3867,13 +3867,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3900,10 +3900,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3930,13 +3930,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3963,12 +3963,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -3995,13 +3995,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4028,11 +4028,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4059,13 +4059,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4092,12 +4092,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4124,13 +4124,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4183,13 +4183,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4216,12 +4216,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4248,13 +4248,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4281,11 +4281,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4312,13 +4312,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4345,12 +4345,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4377,13 +4377,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4410,10 +4410,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4440,13 +4440,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4473,12 +4473,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4505,13 +4505,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4538,11 +4538,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4569,13 +4569,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4602,12 +4602,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4634,13 +4634,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4667,9 +4667,9 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I4'$q$ in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4696,13 +4696,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4729,12 +4729,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4761,13 +4761,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4794,11 +4794,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4825,13 +4825,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4858,12 +4858,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4890,13 +4890,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4923,10 +4923,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4953,13 +4953,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -4986,12 +4986,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5018,13 +5018,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5051,11 +5051,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5082,13 +5082,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5115,12 +5115,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5147,13 +5147,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5180,8 +5180,8 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 J1'$q$ in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5208,13 +5208,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5241,12 +5241,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5273,13 +5273,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5306,11 +5306,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5337,13 +5337,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5370,12 +5370,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5402,13 +5402,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5435,10 +5435,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5465,13 +5465,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5498,12 +5498,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5530,13 +5530,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5563,11 +5563,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5594,13 +5594,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5627,12 +5627,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5659,13 +5659,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5692,9 +5692,9 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I4'$q$ in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5721,13 +5721,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5754,12 +5754,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5786,13 +5786,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5819,11 +5819,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5850,13 +5850,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5883,12 +5883,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5915,13 +5915,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5948,10 +5948,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -5978,13 +5978,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6011,12 +6011,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6043,13 +6043,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6076,11 +6076,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6107,13 +6107,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6140,12 +6140,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6172,13 +6172,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6205,7 +6205,7 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 video_link'$q$ in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6232,13 +6232,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6265,12 +6265,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6297,13 +6297,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6330,11 +6330,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6361,13 +6361,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6394,12 +6394,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6426,13 +6426,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6459,10 +6459,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6489,13 +6489,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6522,12 +6522,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6554,13 +6554,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6587,11 +6587,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6618,13 +6618,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6651,12 +6651,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6683,13 +6683,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6716,9 +6716,9 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I4'$q$ in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6745,13 +6745,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6778,12 +6778,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6810,13 +6810,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6843,11 +6843,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6874,13 +6874,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6907,12 +6907,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6939,13 +6939,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -6972,10 +6972,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7002,13 +7002,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7035,12 +7035,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7067,13 +7067,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7100,11 +7100,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7131,13 +7131,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7164,12 +7164,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7196,13 +7196,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7229,8 +7229,8 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 J1'$q$ in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7257,13 +7257,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7290,12 +7290,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7322,13 +7322,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7355,11 +7355,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7386,13 +7386,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7419,12 +7419,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7451,13 +7451,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7484,10 +7484,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7514,13 +7514,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7547,12 +7547,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7579,13 +7579,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7612,11 +7612,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7643,13 +7643,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7676,12 +7676,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7708,13 +7708,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7741,9 +7741,9 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I4'$q$ in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7770,13 +7770,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7803,12 +7803,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7835,13 +7835,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7868,11 +7868,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7899,13 +7899,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7932,12 +7932,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7964,13 +7964,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -7997,10 +7997,10 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I3'$q$ in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -8027,13 +8027,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -8060,12 +8060,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -8092,13 +8092,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -8125,11 +8125,11 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I2'$q$ in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -8156,13 +8156,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -8189,12 +8189,12 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 I1'$q$ in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
@@ -8221,13 +8221,13 @@ select
 -- Proyección: todos los campos de control deben ser true.
 -- Telemetría: telemetria_creada=true; RLS=true; anon/authenticated SELECT=false; service_role INSERT=true.
 F2'$q$ in definition) > 0 as incluye_f2,
-  position("'I1'" in definition) > 0 as incluye_i1,
-  position("'I2'" in definition) > 0 as incluye_i2,
-  position("'I3'" in definition) > 0 as incluye_i3,
-  position("'I4'" in definition) > 0 as incluye_i4,
-  position("'J1'" in definition) > 0 as incluye_j1,
-  position("'video_link'" in definition) > 0 as incluye_video_link,
-  position("'media_count'" in definition) > 0 as incluye_conteo_adjuntos
+  position($q$'I1'$q$ in definition) > 0 as incluye_i1,
+  position($q$'I2'$q$ in definition) > 0 as incluye_i2,
+  position($q$'I3'$q$ in definition) > 0 as incluye_i3,
+  position($q$'I4'$q$ in definition) > 0 as incluye_i4,
+  position($q$'J1'$q$ in definition) > 0 as incluye_j1,
+  position($q$'video_link'$q$ in definition) > 0 as incluye_video_link,
+  position($q$'media_count'$q$ in definition) > 0 as incluye_conteo_adjuntos
 from fn;
 
 -- Telemetría: tabla privada, RLS activa y solo service_role con permiso de inserción.
