@@ -46,3 +46,21 @@ jobs:
           for file in /tmp/renou-inline-*.js; do
             node --check "$file"
           done
+      - name: Check form privacy and GPS regression guards
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          checks = {
+              "metadata consent remains optional": "if(!document.getElementById('consent-meta').checked)" not in html,
+              "CAPTCHA success callback enables submission": 'data-callback="renouCaptchaVerified"' in html,
+              "CAPTCHA expiry callback disables submission": 'data-expired-callback="renouCaptchaExpired"' in html,
+              "blank GPS coordinates are not coerced to zero": "const hasLat=gpsLatRaw!=='';" in html and "const hasLon=gpsLonRaw!=='';" in html,
+              "GPS coordinate ranges are validated": "gpsLat < -90" in html and "gpsLon > 180" in html,
+              "raw GPS precision is preserved": "C5la:hasGps?gpsLatRaw:null,C5lo:hasGps?gpsLonRaw:null" in html,
+          }
+          for label, ok in checks.items():
+              print(("OK" if ok else "FAIL") + ": " + label)
+          if not all(checks.values()):
+              raise SystemExit("Falló una o más verificaciones del formulario.")
+          PY
