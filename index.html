@@ -695,10 +695,10 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
       <div class="field-hint">Si tenes un video del avistamiento en YouTube, pegá el link aquí.</div>
     </div>
     <label class="legal-accept" style="margin-bottom:.75rem">
-      <input type="checkbox" id="consent-meta" onchange="chkConsent()">
+      <input type="checkbox" id="consent-meta" >
       <span>Autorizo a RENOU a recopilar, con fines de verificación y prevencion de abusos, los siguientes datos técnicos de mi conexión: direccion IP (almacenada de forma parcial), ciudad y pais aproximados (obtenidos mediante el servicio externo ipapi.co), tipo de dispositivo, sistema operativo, navegador, idioma, resolucion de pantalla y zona horaria. Estos datos se conservan junto al reporte y solo son accesibles para investigadores autorizados de RENOU. Mas información en la <a href="#" onclick="goto('sobre');return false" style="color:#39FF14">Politica de Privacidad</a>.</span>
     </label>
-    <div class="h-captcha" data-sitekey="8e449adc-3700-45fa-b602-596e746c2744" data-theme="dark" style="margin-bottom:.75rem" id="hcaptcha-widget"></div>
+    <div class="h-captcha" data-sitekey="8e449adc-3700-45fa-b602-596e746c2744" data-theme="dark" data-callback="renouCaptchaVerified" data-expired-callback="renouCaptchaExpired" data-error-callback="renouCaptchaExpired" style="margin-bottom:.75rem" id="hcaptcha-widget"></div>
     <div class="form-nav">
       <button class="btn-back" onclick="goStep(8)">Atras</button>
       <button class="btn-next" id="sub-btn" onclick="submitForm()" disabled>ENVIAR REPORTE</button>
@@ -1722,11 +1722,13 @@ function useGPS(){
     toast('No se pudo obtener la ubicación. Revisa los permisos.',true);
   }, {enableHighAccuracy:true, timeout:10000});
 }
-function chkConsent(){
-  const consent=document.getElementById('consent-meta').checked;
+function renouCaptchaVerified(){
   const btn=document.getElementById('sub-btn');
-  // El boton se habilita solo si hay consentimiento (el captcha se valida al enviar)
-  btn.disabled=!consent;
+  if(btn)btn.disabled=false;
+}
+function renouCaptchaExpired(){
+  const btn=document.getElementById('sub-btn');
+  if(btn)btn.disabled=true;
 }
 function getCaptchaToken(){
   try{
@@ -1784,12 +1786,8 @@ function buildReview(){
 }
 async function submitForm(){
   const btn=document.getElementById('sub-btn');
-  // Verificar consentimiento
-  if(!document.getElementById('consent-meta').checked){
-    toast('Debes aceptar el consentimiento de datos técnicos para continuar.',true);
-    return;
-  }
-  // Verificar captcha (siempre obligatorio, incluso en modo demo - corrige brecha I3)
+  // El consentimiento de metadatos técnicos es opcional.
+  // La verificación CAPTCHA sí es obligatoria para enviar el reporte.
   const captchaToken=getCaptchaToken();
   if(!captchaToken){
     toast('Por favor completa la verificación de seguridad (captcha).',true);
@@ -1801,11 +1799,22 @@ async function submitForm(){
   const depto=deptoSel==='otro'?(document.getElementById('C4d-otro').value||null):(deptoSel||null);
   const gpsLatRaw=document.getElementById('C5la').value.trim();
   const gpsLonRaw=document.getElementById('C5lo').value.trim();
+  const hasLat=gpsLatRaw!=='';
+  const hasLon=gpsLonRaw!=='';
+  if(hasLat!==hasLon){
+    toast('Ingresá latitud y longitud juntas, o dejá ambas vacías para usar la ubicación aproximada del departamento.',true);
+    return;
+  }
   const gpsLat=Number(gpsLatRaw);
   const gpsLon=Number(gpsLonRaw);
-  let finalLat=Number.isFinite(gpsLat)?gpsLatRaw:null;
-  let finalLon=Number.isFinite(gpsLon)?gpsLonRaw:null;
-  if(!Number.isFinite(gpsLat)||!Number.isFinite(gpsLon)){
+  if(hasLat&&(!Number.isFinite(gpsLat)||!Number.isFinite(gpsLon)||gpsLat < -90||gpsLat > 90||gpsLon < -180||gpsLon > 180)){
+    toast('Las coordenadas GPS están fuera de rango. Verificá latitud (-90 a 90) y longitud (-180 a 180).',true);
+    return;
+  }
+  const hasGps=hasLat&&hasLon;
+  let finalLat=hasGps?gpsLatRaw:null;
+  let finalLon=hasGps?gpsLonRaw:null;
+  if(!hasGps){
     const[dLat,dLon]=coordsForDepto(depto, document.getElementById('C4p').value);
     finalLat=dLat; finalLon=dLon;
   }
@@ -1817,7 +1826,7 @@ async function submitForm(){
     teléfono:anon?null:document.getElementById('B3').value||null,B4:anon?null:document.getElementById('B4').value||null,
     C1:document.getElementById('C1').value,C2:document.getElementById('C2').value||null,C3:F.C3,
     C4p:document.getElementById('C4p').value,C4d:depto,C4c:document.getElementById('C4c').value,C4dir:document.getElementById('C4dir').value||null,
-    C5la:Number.isFinite(gpsLat)?gpsLatRaw:null,C5lo:Number.isFinite(gpsLon)?gpsLonRaw:null,
+    C5la:hasGps?gpsLatRaw:null,C5lo:hasGps?gpsLonRaw:null,
     lat:finalLat,lon:finalLon,
     D1:F.D1,D2:F.D2,D3:F.D3,D4:F.D4,D5:F.D5,D5d:F.D5==='Si'?document.getElementById('D5d').value:null,
     E1:F.E1,E2:F.E2,E3:F.E3,F1:F.F1,F3:F.F3||null,
@@ -1841,7 +1850,7 @@ async function submitForm(){
     document.getElementById('suc-cls').textContent='CE: Pendiente - IE: Pendiente - EI-1: Recibido - R: Pendiente'+mediaWarning;
     document.querySelectorAll('.sp').forEach(p=>p.classList.remove('active'));document.getElementById('pfill').style.width='100%';document.getElementById('suc').style.display='block';
     renderStats();renderHome();refreshMap();renderCasos(DB,'todos');
-  }catch(e){toast('Error: '+(e.message||'revisa la conexión'),true);console.error(e);btn.disabled=false;btn.innerHTML='ENVIAR REPORTE';try{hcaptcha.reset();}catch(e2){}}
+  }catch(e){toast('Error: '+(e.message||'revisa la conexión'),true);console.error(e);btn.disabled=true;btn.innerHTML='ENVIAR REPORTE';try{hcaptcha.reset();}catch(e2){}}
 }
 function newForm(){
   Object.assign(F,{A1:'',A2:'',D1:[],D2:[],D3:'',D4:[],D5:'',C3:'',E1:'',E2:'',E3:'',F1:'',F3:'',J1:'anónimo',media:[]});
