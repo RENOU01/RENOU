@@ -18,7 +18,7 @@ function response(status: number, body: Record<string, unknown>, origin: string 
     status,
     headers: {
       "Access-Control-Allow-Origin": origin && origins.has(origin) ? origin : "https://renou01.github.io",
-      "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Content-Type": "application/json; charset=utf-8",
       "Vary": "Origin",
@@ -41,7 +41,7 @@ Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
     "Access-Control-Allow-Origin": origin && origins.has(origin) ? origin : "https://renou01.github.io",
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
   }});
   if (req.method !== "POST") return response(405, { error: "Método no permitido." }, origin);
