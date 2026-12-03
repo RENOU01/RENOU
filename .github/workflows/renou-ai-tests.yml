@@ -11,6 +11,7 @@ on:
       - "supabase/config.toml"
       - "index.html"
       - "renou-ai-panel.js"
+      - "renou-ai-chat.js"
       - "sql/renou_ai_*.sql"
       - "tests/sql/**"
       - ".github/workflows/renou-ai-tests.yml"
@@ -48,7 +49,9 @@ jobs:
       - name: Type check
         run: deno check supabase/functions/renou-ai/index.ts supabase/functions/renou-ai-jobs/index.ts supabase/functions/renou-ai-worker/index.ts supabase/functions/renou-ai/privacy_test.ts supabase/functions/renou-ai/geospatial_test.ts supabase/functions/renou-ai/usage_test.ts supabase/functions/renou-ai/batches_test.ts supabase/functions/renou-ai/job_protocol_test.ts supabase/functions/renou-ai/case_sanitizer_test.ts
       - name: Check browser client syntax
-        run: node --check renou-ai-panel.js
+        run: |
+          node --check renou-ai-panel.js
+          node --check renou-ai-chat.js
       - name: Check inline scripts in index.html
         run: |
           node <<'NODE'
