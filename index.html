@@ -988,34 +988,13 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
   </div>
 </div>
 
-<!-- RENOU AI: consulta pública e investigadora -->
+<!-- RENOU AI: consulta pública; investigadores ingresan desde el panel -->
 <section id="sec-ai" class="section">
   <div class="page" style="max-width:900px">
-    <div class="page-title">RENOU AI · Asistente de análisis</div>
+    <div class="page-title">RENOU AI · Consulta pública</div>
     <p style="font-size:13px;color:#8BA3BC;margin-bottom:1rem">
-      Consultá el Registro Nacional de OVNIs y UAPs. El asistente analiza expedientes registrados y diferencia información documentada, testimonios e hipótesis.
+      Consultá los expedientes publicados del Registro Nacional de OVNIs y UAPs. El análisis completo para investigadores está disponible únicamente dentro del Panel de Investigadores, después de iniciar sesión.
     </p>
-    <div style="background:#16314A;border:1px solid rgba(57,255,20,.18);border-radius:8px;padding:1rem;margin-bottom:1rem">
-      <div id="renou-ai-role" style="font-size:12px;color:#39FF14;margin-bottom:.5rem">Consulta pública · solo expedientes publicados</div>
-      <p style="font-size:12px;color:#8BA3BC;line-height:1.6">
-        La ubicación, dirección y descripción se refieren al fenómeno observado y se utilizan para el análisis. Las coordenadas GPS se conservan con su precisión original. No se solicitan datos personales del denunciante en esta consulta.
-      </p>
-    </div>
-    <div style="background:#16314A;border:1px solid rgba(57,255,20,.18);border-radius:8px;padding:1rem;margin-bottom:1rem">
-      <h3 style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;color:#39FF14;margin-bottom:.8rem">ACCESO DE INVESTIGADOR</h3>
-      <div id="renou-ai-login-fields">
-        <p style="font-size:12px;color:#8BA3BC;margin-bottom:.8rem">Opcional. Ingresá con tu cuenta activa de investigador RENOU para consultar todos los expedientes, incluidos los no publicados.</p>
-        <div class="field-row">
-          <div class="field"><label for="renou-ai-email">Correo electrónico</label><input id="renou-ai-email" type="email" autocomplete="username"></div>
-          <div class="field"><label for="renou-ai-password">Contraseña</label><input id="renou-ai-password" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginRenouAIResearcher()"></div>
-        </div>
-        <button class="act-btn act-publish" id="renou-ai-login-btn" onclick="loginRenouAIResearcher()" style="max-width:300px">INGRESAR COMO INVESTIGADOR</button>
-      </div>
-      <div id="renou-ai-signed-in" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <span id="renou-ai-investigator-name" style="font-size:12px;color:#E8F4FD"></span>
-        <button class="act-btn act-archive" onclick="logoutRenouAIResearcher()" style="max-width:180px">CERRAR SESIÓN</button>
-      </div>
-    </div>
     <div style="background:#16314A;border:1px solid rgba(57,255,20,.18);border-radius:8px;padding:1rem">
       <h3 style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;color:#39FF14;margin-bottom:.8rem">CONSULTA AL REGISTRO</h3>
       <div class="field">
@@ -1056,6 +1035,7 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
         <div class="panel-user">Sesion: <b id="panel-email">-</b> &middot; <span id="panel-count">0 casos</span> &middot; <span id="panel-rol-badge" style="font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(57,255,20,.12);color:#39FF14;font-family:'Orbitron',monospace;letter-spacing:1px"></span></div>
         <div style="display:flex;gap:8px;align-items:center">
           <button class="btn-back" id="tab-casos-btn" onclick="switchPanelTab('casos')" style="border-color:rgba(57,255,20,.4);color:#39FF14">CASOS</button>
+          <button class="btn-back" id="tab-ai-research-btn" onclick="switchPanelTab('ai-research')" style="border-color:rgba(57,255,20,.4);color:#39FF14">RENOU AI</button>
           <button class="btn-back" id="tab-invest-btn" onclick="switchPanelTab('invest')" style="display:none">INVESTIGADORES</button>
           <button class="btn-back" id="tab-agrup-btn" onclick="switchPanelTab('agrup')" style="display:none;border-color:rgba(57,255,20,.3);color:#39FF14">AGRUPACIONES</button>
           <button class="btn-back" id="tab-log-btn" onclick="switchPanelTab('log')" style="display:none;border-color:rgba(122,184,245,.4);color:#7AB8F5">ACTIVIDAD</button>
@@ -1075,6 +1055,29 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
         </div>
       </div>
 
+
+      <!-- SUB-PESTAÑA: RENOU AI PARA INVESTIGADORES -->
+      <div id="tab-ai-research" style="display:none">
+        <div class="panel-bar" style="margin-top:.5rem">
+          <span style="font-size:12px;color:#8BA3BC">Análisis del historial completo · acceso de investigador autenticado</span>
+        </div>
+        <div style="background:#16314A;border:1px solid rgba(57,255,20,.18);border-radius:8px;padding:1rem;margin-top:.5rem">
+          <h3 style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1.5px;color:#39FF14;margin-bottom:.8rem">CONSULTA RENOU AI · INVESTIGADORES</h3>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.6;margin-bottom:1rem">Tu sesión ya fue validada para ingresar al panel. La IA consultará todos los expedientes RENOU, publicados y no publicados, según los permisos de tu cuenta activa. No modifica ni publica registros.</p>
+          <div class="field">
+            <label for="ai-job-question">¿Qué querés investigar?</label>
+            <textarea id="ai-job-question" rows="5" maxlength="2000" placeholder="Ej.: Analizá todos los reportes y buscá patrones temporales, geográficos y similitudes entre los fenómenos."></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="act-btn act-save" id="ai-job-run-btn" onclick="runRenouAIJob()" style="max-width:260px">CONSULTAR RENOU AI</button>
+            <button class="act-btn act-publish" id="ai-job-resume-btn" onclick="resumeRenouAIJob()" style="max-width:220px;display:none">REANUDAR SEGUIMIENTO</button>
+          </div>
+          <div id="ai-job-status" role="status" aria-live="polite" style="font-size:12px;color:#8BA3BC;padding:10px 12px;background:#10283E;border:1px solid rgba(57,255,20,.15);border-radius:6px;margin-top:12px">Verificando acceso al servicio de análisis…</div>
+          <div id="ai-job-progress" aria-live="polite" style="font-size:12px;color:#8BA3BC;padding:8px 2px"></div>
+          <pre id="ai-job-answer" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:600px;overflow:auto;background:#10283E;color:#E8F4FD;border:1px solid rgba(57,255,20,.15);border-radius:6px;padding:14px;font:13px/1.6 system-ui;margin-top:8px"></pre>
+        </div>
+        <p style="font-size:11px;color:#8BA3BC;margin-top:1rem;line-height:1.6">Las respuestas son asistidas por IA y no constituyen por sí solas una clasificación oficial ni una conclusión científica.</p>
+      </div>
       <!-- SUB-PESTAÑA: GESTIÓN DE INVESTIGADORES (solo admin) -->
       <div id="tab-invest" style="display:none">
         <div class="panel-bar" style="margin-top:.5rem">
@@ -1183,21 +1186,6 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="act-btn act-save" id="ai-save-btn" onclick="saveRenouAIConfig()" style="max-width:240px">GUARDAR CONFIGURACIÓN</button>
           <button class="act-btn act-publish" onclick="loadRenouAIConfig()" style="max-width:160px">DESCARTAR CAMBIOS</button>
-        </div>
-        <div style="background:#16314A;border:1px solid rgba(57,255,20,.2);border-radius:8px;padding:1rem;margin-top:1.5rem">
-          <h3 style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1.5px;color:#39FF14;margin-bottom:1rem">5. ANÁLISIS DEL HISTORIAL RENOU</h3>
-          <p class="field-hint" style="margin-bottom:12px">Consulta de prueba para administradores. El servidor determina el alcance según tu cuenta y procesa todos los expedientes del snapshot autorizado, por páginas. No se activa la IA desde este panel.</p>
-          <div class="field">
-            <label for="ai-job-question">Pregunta de análisis</label>
-            <textarea id="ai-job-question" rows="4" maxlength="2000" placeholder="Ej.: ¿Qué patrones temporales y geográficos aparecen en los avistamientos registrados?"></textarea>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="act-btn act-save" id="ai-job-run-btn" onclick="runRenouAIJob()" style="max-width:260px">ANALIZAR HISTORIAL COMPLETO</button>
-            <button class="act-btn act-publish" id="ai-job-resume-btn" onclick="resumeRenouAIJob()" style="max-width:220px;display:none">REANUDAR SEGUIMIENTO</button>
-          </div>
-          <div id="ai-job-status" role="status" aria-live="polite" style="font-size:12px;color:#8BA3BC;padding:10px 12px;background:#10283E;border:1px solid rgba(57,255,20,.15);border-radius:6px;margin-top:12px">El servicio asíncrono se habilitará cuando se despliegue y configure con autorización.</div>
-          <div id="ai-job-progress" aria-live="polite" style="font-size:12px;color:#8BA3BC;padding:8px 2px"></div>
-          <pre id="ai-job-answer" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#10283E;color:#E8F4FD;border:1px solid rgba(57,255,20,.15);border-radius:6px;padding:14px;font:13px/1.6 system-ui;margin-top:8px"></pre>
         </div>
       </div>
 
@@ -2128,7 +2116,7 @@ function puedeGestiónar(){return panelIsAdmin;}
 function switchPanelTab(tab){
   if(tab==='backup'&&!panelIsAdmin){alert('Acceso restringido: el backup integral solo está disponible para cuentas con permiso de Administrador. Solicitá que se habilite es_admin en tu registro de investigadores.');return;}
   if(['invest','agrup','log','ai','backup'].includes(tab)&&!panelIsAdmin){alert('Esta sección está disponible únicamente para administradores.');return;}
-  ['casos','invest','agrup','log','backup','ai'].forEach(t=>{
+  ['casos','ai-research','invest','agrup','log','backup','ai'].forEach(t=>{
     const el=document.getElementById('tab-'+t);
     if(el)el.style.display=tab===t?'block':'none';
     const btn=document.getElementById('tab-'+t+'-btn');
