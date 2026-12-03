@@ -3,7 +3,7 @@ name: RENOU AI background worker
 on:
   schedule:
     # Desfasado del minuto 00 para reducir demoras por carga de GitHub Actions.
-    - cron: "3-59/5 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -31,8 +31,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" || -z "$RENOU_AI_WORKER_SECRET" ]]; then
-            echo "Worker omitido: faltan secretos requeridos. No se realizó ninguna llamada."
-            exit 0
+            echo "::error::Faltan secretos requeridos para ejecutar RENOU AI worker."
+            exit 1
           fi
           for attempt in 1 2 3; do
             response="$(curl --silent --show-error --fail-with-body \
