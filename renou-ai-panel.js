@@ -32,8 +32,8 @@ function clearRenouAIJobState() {
 }
 
 async function runRenouAIJob() {
-  if (!panelIsAdmin || !panelSession || !sb) {
-    setRenouAIJobStatus("Iniciá sesión como administrador para utilizar esta herramienta.", true);
+  if (!panelSession || !panelSession.user?.id || !sb) {
+    setRenouAIJobStatus("Iniciá sesión en el Panel de Investigadores para utilizar RENOU AI.", true);
     return;
   }
   if (renouAIJobPolling) return;
@@ -60,13 +60,15 @@ async function runRenouAIJob() {
   try {
     const { data, error } = await sb.functions.invoke("renou-ai-jobs", {
       body: { action: "create", question },
+      headers: { Authorization: "Bearer " + panelSession.access_token },
     });
     if (error) throw error;
     if (!data?.job_id || !data?.access_token) {
       throw new Error("La API no devolvió las credenciales del trabajo.");
     }
     renouAIJobState = { job_id: data.job_id, access_token: data.access_token };
-    setRenouAIJobStatus("Trabajo creado. Alcance: " + (data.scope === "research" ? "investigador activo (todos los casos)" : "público (casos publicados)") + ". El análisis continuará en segundo plano aunque cierres esta sección.");
+    if (data.scope !== "research") throw new Error("El servidor no reconoció el alcance de investigador. No se inició un análisis público.");
+    setRenouAIJobStatus("Consulta creada para investigador activo. Se analizarán todos los expedientes del snapshot autorizado.");
     await pollRenouAIJob();
   } catch (error) {
     setRenouAIJobStatus("No se pudo iniciar el análisis: " + (error?.message || "error desconocido"), true);
@@ -77,7 +79,7 @@ async function runRenouAIJob() {
 }
 
 async function resumeRenouAIJob() {
-  if (!renouAIJobState || !panelSession || !sb || renouAIJobPolling) return;
+  if (!renouAIJobState || !panelSession || !panelSession.user?.id || !sb || renouAIJobPolling) return;
   await pollRenouAIJob();
 }
 
@@ -94,6 +96,7 @@ async function pollRenouAIJob() {
           job_id: currentJob.job_id,
           access_token: currentJob.access_token,
         },
+        headers: { Authorization: "Bearer " + panelSession.access_token },
       });
       if (!renouAIJobState || renouAIJobState.job_id !== currentJob.job_id) break;
       if (error) throw error;
@@ -116,7 +119,8 @@ async function pollRenouAIJob() {
       if (data.status === "completed") {
         const answer = document.getElementById("ai-job-answer");
         if (answer) answer.textContent = String(data.answer || "El trabajo terminó sin una respuesta textual.");
-        setRenouAIJobStatus("Análisis completo. Se recorrió todo el snapshot del alcance " + (data.scope === "research" ? "de investigador activo." : "público publicado."));
+        if (data.scope !== "research") throw new Error("El trabajo no corresponde al alcance de investigador.");
+        setRenouAIJobStatus("Análisis completado para el alcance de investigador activo.");
         renouAIJobState = null;
         break;
       }
