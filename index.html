@@ -2169,7 +2169,7 @@ function onLoginSuccess(){
   const aiResearchBtn=document.getElementById('tab-ai-research-btn');if(aiResearchBtn)aiResearchBtn.style.display='none';
   sb.from('investigadores').select('nombre,rol,es_admin,activo').eq('id',panelSession.user.id).single()
     .then(({data})=>{
-      if(data&&data.nombre){
+      if(data&&data.nombre&&data.activo===true){
         panelNombre=data.nombre;
         panelIsAdmin=data.es_admin||false;
         panelIsActiveInvestigator=data.activo===true;
