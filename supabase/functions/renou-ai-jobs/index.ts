@@ -131,16 +131,21 @@ Deno.serve(async (req: Request) => {
 
     let userId: string | null = null;
     const authHeader = req.headers.get("authorization") || "";
+    const apiKeyHeader = req.headers.get("apikey") || "";
     if (authHeader) {
-      const match = authHeader.match(/^Bearer\s+(.+)$/i);
+      const match = authHeader.match(/^Bearer\\s+(.+)$/i);
       if (!match) return response(401, { error: "Token de acceso inválido." }, origin);
-      const authClient = createClient(URL, ANON_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false },
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data, error } = await authClient.auth.getUser(match[1]);
-      if (error || !data.user) return response(401, { error: "La sesión no es válida." }, origin);
-      userId = data.user.id;
+      // Supabase JS puede enviar la clave pública como Authorization por defecto.
+      // Si coincide con apikey, es una llamada anónima, no una sesión de usuario.
+      if (match[1] !== apiKeyHeader) {
+        const authClient = createClient(URL, ANON_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: { headers: { Authorization: authHeader } },
+        });
+        const { data, error } = await authClient.auth.getUser(match[1]);
+        if (error || !data.user) return response(401, { error: "La sesión no es válida." }, origin);
+        userId = data.user.id;
+      }
     }
 
     let scope: "public" | "research" = "public";
