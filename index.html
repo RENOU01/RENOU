@@ -301,6 +301,7 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
     <button class="nav-btn" onclick="goto('casos')">Casos</button>
     <button class="nav-btn" onclick="goto('sobre')">Sobre RENOU</button>
     <button class="nav-btn" onclick="goto('agrupaciones')">Agrupaciones</button>
+    <button class="nav-btn" onclick="goto('ai')">RENOU AI</button>
     <button class="nav-btn" onclick="goto('panel')">Panel</button>
   </div>
   <button class="nav-burger" id="nav-burger" onclick="toggleNavMenu()" aria-label="Menu">
@@ -986,6 +987,51 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
     <div id="agrup-msg" style="font-size:12px;text-align:center;margin-top:.75rem;min-height:16px"></div>
   </div>
 </div>
+
+<!-- RENOU AI: consulta pública e investigadora -->
+<section id="sec-ai" class="section">
+  <div class="page" style="max-width:900px">
+    <div class="page-title">RENOU AI · Asistente de análisis</div>
+    <p style="font-size:13px;color:#8BA3BC;margin-bottom:1rem">
+      Consultá el Registro Nacional de OVNIs y UAPs. El asistente analiza expedientes registrados y diferencia información documentada, testimonios e hipótesis.
+    </p>
+    <div style="background:#16314A;border:1px solid rgba(57,255,20,.18);border-radius:8px;padding:1rem;margin-bottom:1rem">
+      <div id="renou-ai-role" style="font-size:12px;color:#39FF14;margin-bottom:.5rem">Consulta pública · solo expedientes publicados</div>
+      <p style="font-size:12px;color:#8BA3BC;line-height:1.6">
+        La ubicación, dirección y descripción se refieren al fenómeno observado y se utilizan para el análisis. Las coordenadas GPS se conservan con su precisión original. No se solicitan datos personales del denunciante en esta consulta.
+      </p>
+    </div>
+    <div style="background:#16314A;border:1px solid rgba(57,255,20,.18);border-radius:8px;padding:1rem;margin-bottom:1rem">
+      <h3 style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;color:#39FF14;margin-bottom:.8rem">ACCESO DE INVESTIGADOR</h3>
+      <div id="renou-ai-login-fields">
+        <p style="font-size:12px;color:#8BA3BC;margin-bottom:.8rem">Opcional. Ingresá con tu cuenta activa de investigador RENOU para consultar todos los expedientes, incluidos los no publicados.</p>
+        <div class="field-row">
+          <div class="field"><label for="renou-ai-email">Correo electrónico</label><input id="renou-ai-email" type="email" autocomplete="username"></div>
+          <div class="field"><label for="renou-ai-password">Contraseña</label><input id="renou-ai-password" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginRenouAIResearcher()"></div>
+        </div>
+        <button class="act-btn act-publish" id="renou-ai-login-btn" onclick="loginRenouAIResearcher()" style="max-width:300px">INGRESAR COMO INVESTIGADOR</button>
+      </div>
+      <div id="renou-ai-signed-in" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span id="renou-ai-investigator-name" style="font-size:12px;color:#E8F4FD"></span>
+        <button class="act-btn act-archive" onclick="logoutRenouAIResearcher()" style="max-width:180px">CERRAR SESIÓN</button>
+      </div>
+    </div>
+    <div style="background:#16314A;border:1px solid rgba(57,255,20,.18);border-radius:8px;padding:1rem">
+      <h3 style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;color:#39FF14;margin-bottom:.8rem">CONSULTA AL REGISTRO</h3>
+      <div class="field">
+        <label for="renou-ai-question">¿Qué querés investigar?</label>
+        <textarea id="renou-ai-question" rows="5" maxlength="2000" placeholder="Ej.: ¿Qué patrones temporales y geográficos aparecen en los avistamientos publicados? ¿Hay recurrencias por tipo de fenómeno?"></textarea>
+      </div>
+      <button class="act-btn act-save" id="renou-ai-submit" onclick="submitRenouAIChat()" style="max-width:280px">CONSULTAR RENOU AI</button>
+      <div id="renou-ai-status" role="status" aria-live="polite" style="font-size:12px;color:#8BA3BC;padding:10px 12px;background:#10283E;border:1px solid rgba(57,255,20,.15);border-radius:6px;margin-top:12px">Verificando disponibilidad del asistente…</div>
+      <div id="renou-ai-progress" aria-live="polite" style="font-size:12px;color:#8BA3BC;padding:8px 2px"></div>
+      <pre id="renou-ai-answer" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:600px;overflow:auto;background:#10283E;color:#E8F4FD;border:1px solid rgba(57,255,20,.15);border-radius:6px;padding:14px;font:13px/1.6 system-ui;margin-top:8px"></pre>
+    </div>
+    <p style="font-size:11px;color:#8BA3BC;margin-top:1rem;line-height:1.6">
+      Las respuestas son asistidas por IA y no constituyen una clasificación oficial ni una conclusión científica por sí mismas. La IA no modifica ni publica expedientes.
+    </p>
+  </div>
+</section>
 
 <section id="sec-panel" class="section">
   <div class="page-wide">
@@ -2021,7 +2067,8 @@ function closeMod(e){
 document.getElementById('modal-box').addEventListener('click',e=>e.stopPropagation());
 function goto(name){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('sec-'+name).classList.add('active');const idx=['home','mapa','form','casos','sobre','agrupaciones','panel'].indexOf(name);if(idx>=0)document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  document.getElementById('sec-'+name).classList.add('active');const idx=['home','mapa','form','casos','sobre','agrupaciones','ai','panel'].indexOf(name);if(idx>=0)document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if(name==='ai')initRenouAIChat();
   if(name==='mapa')setTimeout(()=>{if(lmap)lmap.invalidateSize();refreshMap();},100);
   if(name==='casos')renderCasos(DB,cfilt);
   if(name==='agrupaciones'){loadInvestigadoresPúblicos();loadAgrupacionesPublicas();}
@@ -3398,5 +3445,6 @@ async function vaciarBaseDatos(){
 window.addEventListener('load',initApp);
 </script>
 <script src="renou-ai-panel.js"></script>
+<script src="renou-ai-chat.js"></script>
 </body>
 </html>
