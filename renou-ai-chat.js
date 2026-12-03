@@ -30,7 +30,7 @@ async function renouChatCheckSession() {
   if (!sb || !isCfg) return;
   const { data, error } = await sb.auth.getSession();
   if (error) throw error;
-  renouChatSession = data?.session || null;
+  renouChatSession = data?.session || panelSession || null;
   renouChatResearcher = false;
   if (renouChatSession?.user?.id) {
     const { data: profile, error: profileError } = await sb
@@ -112,12 +112,9 @@ async function loginRenouAIResearcher() {
 async function logoutRenouAIResearcher() {
   if (renouChatPolling) return renouChatStatus("Esperá a que termine la consulta antes de cerrar la sesión.", true);
   try {
-    if (typeof doLogout === "function" && panelSession) {
+    if (panelSession && renouChatSession === panelSession && typeof doLogout === "function") {
       await doLogout();
-    } else if (sb) {
-      await sb.auth.signOut();
     }
-    panelSession = null;
     renouChatSession = null;
     renouChatResearcher = false;
     renouChatAuthView();
@@ -143,6 +140,9 @@ async function submitRenouAIChat() {
   try {
     const { data, error } = await sb.functions.invoke("renou-ai-jobs", {
       body: { action: "create", question },
+      headers: renouChatSession?.access_token
+        ? { Authorization: "Bearer " + renouChatSession.access_token }
+        : {},
     });
     if (error) throw error;
     if (!data?.job_id || !data?.access_token) throw new Error(data?.error || "El servidor no devolvió las credenciales de la consulta.");
@@ -168,6 +168,9 @@ async function pollRenouAIChat() {
       const current = renouChatJob;
       const { data, error } = await sb.functions.invoke("renou-ai-jobs", {
         body: { action: "status", job_id: current.job_id, access_token: current.access_token },
+        headers: renouChatSession?.access_token
+          ? { Authorization: "Bearer " + renouChatSession.access_token }
+          : {},
       });
       if (!renouChatJob || renouChatJob.job_id !== current.job_id) break;
       if (error) throw error;
