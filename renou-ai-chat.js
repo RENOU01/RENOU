@@ -28,27 +28,9 @@ function renouChatAuthView() {
 
 async function renouChatCheckSession() {
   if (!sb || !isCfg) return;
-  const { data, error } = await sb.auth.getSession();
-  if (error) throw error;
-  renouChatSession = data?.session || panelSession || null;
+  // Esta pantalla es exclusivamente pública. El acceso investigador se ofrece dentro del panel.
+  renouChatSession = null;
   renouChatResearcher = false;
-  if (renouChatSession?.user?.id) {
-    const { data: profile, error: profileError } = await sb
-      .from("investigadores")
-      .select("id,nombre,rol,activo")
-      .eq("id", renouChatSession.user.id)
-      .eq("activo", true)
-      .maybeSingle();
-    if (profileError) throw new Error("No se pudo verificar el permiso de investigador.");
-    if (profile) {
-      renouChatResearcher = true;
-      const label = renouChatEl("renou-ai-investigator-name");
-      if (label) label.textContent = (profile.nombre || "Investigador") + (profile.rol ? " · " + profile.rol : "");
-    } else {
-      await sb.auth.signOut();
-      renouChatSession = null;
-    }
-  }
   renouChatAuthView();
 }
 
