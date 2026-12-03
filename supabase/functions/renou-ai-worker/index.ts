@@ -149,7 +149,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const safeCases = cases.map((item) => sanitizeCaseForAi(item));
-    const { data: geoSummary, error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
+    const { error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
       p_job_id: jobId,
       p_lease_token: activeJob.lease_token,
       p_points: cases.map((item) => ({
