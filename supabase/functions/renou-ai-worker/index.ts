@@ -149,7 +149,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const safeCases = cases.map((item) => sanitizeCaseForAi(item));
-    const { data: geoSummary, error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
+    const { error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
       p_job_id: jobId,
       p_lease_token: activeJob.lease_token,
       p_points: cases.map((item) => ({
@@ -174,8 +174,7 @@ Deno.serve(async (req: Request) => {
       safeCases,
       batchNumber,
       typeof activeJob.running_summary === "string" ? activeJob.running_summary : null,
-    ) + "\n\nMÉTRICAS GEOESPACIALES ACUMULADAS SOBRE LOS EXPEDIENTES YA RECORRIDOS DEL SNAPSHOT:\n" +
-      JSON.stringify(geoSummary) + "\n\nESTADO DEL SNAPSHOT: " +
+    ) + "\n\nESTADO DEL SNAPSHOT: " +
       (hasMore
         ? "quedan páginas por procesar; la síntesis es provisional y no debe presentarse como análisis completo."
         : "este es el último lote; se han recorrido todos los expedientes del alcance y snapshot autorizados.");
@@ -186,8 +185,10 @@ Deno.serve(async (req: Request) => {
       "Las direcciones y descripciones corresponden al fenómeno, no al denunciante. Consérvalas para el análisis.",
       "No redondees coordenadas GPS; si las reproduces, conserva el texto exacto.",
       "No identifiques personas ni infieras datos personales. No afirmes causalidad.",
-      "Actualiza una síntesis acumulativa compacta y conserva identificadores RENOU relevantes.",
-      "Las métricas geoespaciales acumuladas incluyen comparaciones entre lotes ya procesados; úsalas sin afirmar causalidad.",
+      "Responde exclusivamente lo preguntado. No agregues información lateral, explicaciones no solicitadas, inventarios completos ni recomendaciones.",
+      "No deduzcas ciudad, departamento o dirección desde coordenadas. No corrijas discrepancias: expón solo los valores registrados que sean pertinentes.",
+      "No reformatees coordenadas ni ubicaciones; conserva literalmente los valores originales.",
+      "Sé breve: elimina introducciones, repeticiones y conclusiones genéricas. Si el dato no está en los expedientes, indícalo sin especular.",
     ].join("\n");
 
     const contextBytes = encoder.encode(JSON.stringify({ prompt, systemInstruction })).byteLength;

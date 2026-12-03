@@ -160,13 +160,11 @@ async function pollRenouAIChat() {
       if (error) throw error;
       if (!data) throw new Error("El servidor no devolvió el estado de la consulta.");
       const progress = data.progress || {};
-      const geo = data.geospatial || {};
       const progressEl = renouChatEl("renou-ai-progress");
       if (progressEl) {
         progressEl.textContent = "Expedientes revisados: " + Number(progress.cases_scanned || 0) +
           " · Páginas: " + Number(progress.pages_processed || 0) +
-          " · Lotes: " + Number(progress.batches_processed || 0) +
-          " · Con GPS: " + Number(geo.cases_with_coordinates || 0);
+          " · Lotes: " + Number(progress.batches_processed || 0);
       }
       if (data.status === "completed") {
         const answer = renouChatEl("renou-ai-answer");

@@ -105,15 +105,12 @@ async function pollRenouAIJob() {
       const scanned = Number(data.progress?.cases_scanned || 0);
       const pages = Number(data.progress?.pages_processed || 0);
       const batches = Number(data.progress?.batches_processed || 0);
-      const geo = data.geospatial || {};
       const progress = document.getElementById("ai-job-progress");
       if (progress) {
         progress.textContent =
           "Expedientes procesados: " + scanned +
           " · Páginas: " + pages +
-          " · Lotes: " + batches +
-          " · GPS válidos: " + Number(geo.cases_with_coordinates || 0) +
-          " · Pares a menos de 5 km: " + Number(geo.pairs_within_5km || 0);
+          " · Lotes: " + batches;
       }
 
       if (data.status === "completed") {
