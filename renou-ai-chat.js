@@ -112,8 +112,10 @@ async function loginRenouAIResearcher() {
 async function logoutRenouAIResearcher() {
   if (renouChatPolling) return renouChatStatus("Esperá a que termine la consulta antes de cerrar la sesión.", true);
   try {
-    if (panelSession && renouChatSession === panelSession && typeof doLogout === "function") {
+    if (panelSession && typeof doLogout === "function") {
       await doLogout();
+    } else if (sb) {
+      await sb.auth.signOut();
     }
     renouChatSession = null;
     renouChatResearcher = false;
