@@ -1035,7 +1035,7 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
         <div class="panel-user">Sesion: <b id="panel-email">-</b> &middot; <span id="panel-count">0 casos</span> &middot; <span id="panel-rol-badge" style="font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(57,255,20,.12);color:#39FF14;font-family:'Orbitron',monospace;letter-spacing:1px"></span></div>
         <div style="display:flex;gap:8px;align-items:center">
           <button class="btn-back" id="tab-casos-btn" onclick="switchPanelTab('casos')" style="border-color:rgba(57,255,20,.4);color:#39FF14">CASOS</button>
-          <button class="btn-back" id="tab-ai-research-btn" onclick="switchPanelTab('ai-research')" style="border-color:rgba(57,255,20,.4);color:#39FF14">RENOU AI</button>
+          <button class="btn-back" id="tab-ai-research-btn" onclick="switchPanelTab('ai-research')" style="display:none;border-color:rgba(57,255,20,.4);color:#39FF14">RENOU AI</button>
           <button class="btn-back" id="tab-invest-btn" onclick="switchPanelTab('invest')" style="display:none">INVESTIGADORES</button>
           <button class="btn-back" id="tab-agrup-btn" onclick="switchPanelTab('agrup')" style="display:none;border-color:rgba(57,255,20,.3);color:#39FF14">AGRUPACIONES</button>
           <button class="btn-back" id="tab-log-btn" onclick="switchPanelTab('log')" style="display:none;border-color:rgba(122,184,245,.4);color:#7AB8F5">ACTIVIDAD</button>
@@ -2104,7 +2104,7 @@ function toast(msg,err){const t=document.getElementById('toast');t.textContent=m
 // PANEL DE INVESTIGADORES — login, tabla, edicion CRUD
 // ============================================================
 let panelSession=null, panelData=[], panelSort={col:'created_at',dir:'desc'}, editingId=null, panelNombre=null;
-let panelIsAdmin=false, panelRol='Investigador', investData=[], editingInvId=null;
+let panelIsAdmin=false, panelIsActiveInvestigator=false, panelRol='Investigador', investData=[], editingInvId=null;
 
 // Verifica si el rol actual puede realizar una accion
 function puedeEditar(){return ['Analista','Coordinador','Administrador'].includes(panelRol);}
@@ -2114,6 +2114,7 @@ function puedeEliminar(){return ['Coordinador','Administrador'].includes(panelRo
 function puedeGestiónar(){return panelIsAdmin;}
 
 function switchPanelTab(tab){
+  if(tab==='ai-research'&&(!panelSession||!panelIsActiveInvestigator)){alert('RENOU AI está disponible únicamente para investigadores activos con sesión iniciada.');return;}
   if(tab==='backup'&&!panelIsAdmin){alert('Acceso restringido: el backup integral solo está disponible para cuentas con permiso de Administrador. Solicitá que se habilite es_admin en tu registro de investigadores.');return;}
   if(['invest','agrup','log','ai','backup'].includes(tab)&&!panelIsAdmin){alert('Esta sección está disponible únicamente para administradores.');return;}
   ['casos','ai-research','invest','agrup','log','backup','ai'].forEach(t=>{
@@ -2153,6 +2154,8 @@ async function doLogout(){
   if(typeof clearRenouAIJobState==='function')clearRenouAIJobState();
   if(isCfg)await sb.auth.signOut();
   panelSession=null;
+  panelIsActiveInvestigator=false;
+  const aiResearchBtn=document.getElementById('tab-ai-research-btn');if(aiResearchBtn)aiResearchBtn.style.display='none';
   document.getElementById('panel-login').style.display='block';
   document.getElementById('panel-content').style.display='none';
   document.getElementById('login-email').value='';
@@ -2162,12 +2165,15 @@ async function doLogout(){
 function onLoginSuccess(){
   document.getElementById('panel-login').style.display='none';
   document.getElementById('panel-content').style.display='block';
-  panelNombre=null; panelIsAdmin=false; panelRol='Investigador';
-  sb.from('investigadores').select('nombre,rol,es_admin').eq('id',panelSession.user.id).single()
+  panelNombre=null; panelIsAdmin=false; panelIsActiveInvestigator=false; panelRol='Investigador';
+  const aiResearchBtn=document.getElementById('tab-ai-research-btn');if(aiResearchBtn)aiResearchBtn.style.display='none';
+  sb.from('investigadores').select('nombre,rol,es_admin,activo').eq('id',panelSession.user.id).single()
     .then(({data})=>{
       if(data&&data.nombre){
         panelNombre=data.nombre;
         panelIsAdmin=data.es_admin||false;
+        panelIsActiveInvestigator=data.activo===true;
+        if(aiResearchBtn)aiResearchBtn.style.display=panelIsActiveInvestigator?'inline-block':'none';
         panelRol=data.rol||'Investigador';
         document.getElementById('panel-email').textContent=data.nombre+' ('+data.rol+')';
         const badge=document.getElementById('panel-rol-badge');
