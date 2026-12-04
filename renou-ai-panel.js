@@ -31,6 +31,18 @@ function clearRenouAIJobState() {
   updateRenouAIJobButtons();
 }
 
+async function renouPanelAIErrorMessage(error, fallback) {
+  try {
+    const context = error?.context;
+    if (context && typeof context.clone === "function") {
+      const payload = await context.clone().json();
+      if (payload && typeof payload.error === "string") return payload.error;
+      if (payload && typeof payload.message === "string") return payload.message;
+    }
+  } catch (_) {}
+  return error?.message || fallback;
+}
+
 async function runRenouAIJob() {
   if (!panelSession || !panelSession.user?.id || !sb) {
     setRenouAIJobStatus("Iniciá sesión en el Panel de Investigadores para utilizar RENOU AI.", true);
@@ -71,7 +83,7 @@ async function runRenouAIJob() {
     setRenouAIJobStatus("Consulta creada para investigador activo. Se analizarán todos los expedientes del snapshot autorizado.");
     await pollRenouAIJob();
   } catch (error) {
-    setRenouAIJobStatus("No se pudo iniciar el análisis: " + (error?.message || "error desconocido"), true);
+    setRenouAIJobStatus("No se pudo iniciar el análisis: " + (await renouPanelAIErrorMessage(error, "error desconocido")), true);
   } finally {
     if (run) run.disabled = false;
     updateRenouAIJobButtons();
@@ -136,7 +148,7 @@ async function pollRenouAIJob() {
   } catch (error) {
     if (!renouAIJobState) return;
     setRenouAIJobStatus(
-      "Se interrumpió la consulta de estado: " + (error?.message || "error desconocido") +
+      "Se interrumpió la consulta de estado: " + (await renouPanelAIErrorMessage(error, "error desconocido")) +
       ". El trabajo puede continuar; usá REANUDAR SEGUIMIENTO.",
       true,
     );
