@@ -50,10 +50,8 @@ Deno.serve(async (req: Request) => {
 
   try {
     const { error: heartbeatError } = await admin.rpc("renou_ai_record_worker_heartbeat", { p_status: "online" });
-    if (heartbeatError) {
-      console.error("RENOU AI worker heartbeat failed.");
-      return json(503, { status: "not_ready", error_code: "worker_heartbeat_failed" });
-    }
+    // Heartbeat is telemetry only. A telemetry-table/RPC outage must never block case analysis.
+    if (heartbeatError) console.error("RENOU AI worker heartbeat update failed; continuing job processing.");
     const { error: cleanupError } = await admin.rpc("renou_ai_cleanup_expired_jobs", { p_limit: 100 });
     if (cleanupError) console.error("RENOU AI expired-job cleanup failed.");
     const raw = await req.text();
