@@ -1,4 +1,4 @@
-import { containsLikelyPersonalData, resolveAccessScope, resolveCasesUserId, sanitizeGeographicText } from "./privacy.ts";
+import { containsLikelyPersonalData, extractBearerToken, resolveAccessScope, resolveCasesUserId, sanitizeGeographicText } from "./privacy.ts";
 
 Deno.test("free text blocks common personal identifiers", () => {
   const blocked = [
@@ -82,4 +82,13 @@ Deno.test("public scope never passes a non-investigator ID to the privileged cas
   if (resolveCasesUserId("public", "user-123") !== null) throw new Error("El alcance público debe enviar p_user_id null");
   if (resolveCasesUserId("research", "investigator-123") !== "investigator-123") throw new Error("El investigador activo debe conservar su ID");
   if (resolveCasesUserId("research", null) !== null) throw new Error("No debe inventarse un ID de investigador");
+});
+
+Deno.test("Bearer parser accepts valid authorization headers and rejects malformed ones", () => {
+  const token = "eyJhbGciOiJIUzI1NiJ9.test.signature";
+  if (extractBearerToken("Bearer " + token) !== token) throw new Error("Debe aceptar Bearer con un espacio");
+  if (extractBearerToken("bearer   " + token) !== token) throw new Error("Debe aceptar esquema case-insensitive y espacios múltiples");
+  for (const header of ["", "Bearer", "Bearer\\\\s+" + token, "Basic " + token, "Bearer "]) {
+    if (extractBearerToken(header) !== null) throw new Error("Debe rechazar encabezado inválido");
+  }
 });
