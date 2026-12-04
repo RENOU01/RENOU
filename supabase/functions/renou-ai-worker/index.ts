@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { buildBatchPrompt, isRetryableProviderStatus, validateBatchSummary } from "../renou-ai/job_protocol.ts";
+import { isRetryableProviderStatus, selectAdaptiveBatch, validateBatchSummary } from "../renou-ai/job_protocol.ts";
 import { recordGeminiUsage, type GeminiUsageMetadata, type UsageClient } from "../renou-ai/usage.ts";
 import { sanitizeCaseForAi } from "../renou-ai/case_sanitizer.ts";
 
@@ -7,7 +7,8 @@ const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY")!;
 const WORKER_SECRET = Deno.env.get("RENOU_AI_WORKER_SECRET")!;
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 50;
+const MAX_CONTEXT_BYTES = 64 * 1024;
 const MAX_ATTEMPTS = 5;
 const encoder = new TextEncoder();
 
@@ -147,35 +148,13 @@ Deno.serve(async (req: Request) => {
     }
 
     const safeCases = cases.map((item) => sanitizeCaseForAi(item));
-    const { error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
-      p_job_id: jobId,
-      p_lease_token: activeJob.lease_token,
-      p_points: cases.map((item) => ({
-        id: item.id,
-        latitud: item.latitud,
-        longitud: item.longitud,
-        fecha: item.fecha,
-      })),
-    });
-    if (geoError) throw new Error("geospatial_aggregation_failed");
-
     const batchNumber = Number(activeJob.batches_processed || 0) + 1;
-    const hasMore = page?.has_more === true;
     const previousCursor = typeof activeJob.cursor_after_id === "string" ? activeJob.cursor_after_id : null;
-    const lastCaseId = String(cases[cases.length - 1].id);
-    const nextId = typeof page?.next_id === "string" ? page.next_id : null;
-    if (!nextId || nextId !== lastCaseId || (hasMore && nextId === previousCursor)) {
-      throw new Error("case_cursor_invalid_or_stalled");
+    const pageLastCaseId = String(cases[cases.length - 1].id);
+    if (typeof page?.next_id !== "string" || page.next_id !== pageLastCaseId) {
+      throw new Error("case_page_cursor_invalid");
     }
-    const prompt = buildBatchPrompt(
-      String(activeJob.question),
-      safeCases,
-      batchNumber,
-      typeof activeJob.running_summary === "string" ? activeJob.running_summary : null,
-    ) + "\n\nESTADO DEL SNAPSHOT: " +
-      (hasMore
-        ? "quedan páginas por procesar; la síntesis es provisional y no debe presentarse como análisis completo."
-        : "este es el último lote; se han recorrido todos los expedientes del alcance y snapshot autorizados.");
+
     const systemInstruction = [
       String(activeJob.system_prompt || ""),
       "Eres RENOU AI. Responde en español con rigor y sin inventar.",
@@ -189,7 +168,35 @@ Deno.serve(async (req: Request) => {
       "Sé breve: elimina introducciones, repeticiones y conclusiones genéricas. Si el dato no está en los expedientes, indícalo sin especular.",
     ].join("\n");
 
-    const contextBytes = encoder.encode(JSON.stringify({ prompt, systemInstruction })).byteLength;
+    const adaptiveBatch = selectAdaptiveBatch(
+      String(activeJob.question),
+      safeCases,
+      batchNumber,
+      typeof activeJob.running_summary === "string" ? activeJob.running_summary : null,
+      systemInstruction,
+      page?.has_more === true,
+      MAX_CONTEXT_BYTES,
+    );
+    const batchCases = adaptiveBatch.cases;
+    const prompt = adaptiveBatch.prompt;
+    const contextBytes = adaptiveBatch.contextBytes;
+    const hasMore = adaptiveBatch.hasMore;
+    const nextId = String(batchCases[batchCases.length - 1].id);
+    if (!nextId || (hasMore && nextId === previousCursor)) {
+      throw new Error("case_cursor_invalid_or_stalled");
+    }
+
+    const { error: geoError } = await admin.rpc("renou_ai_add_geo_points", {
+      p_job_id: jobId,
+      p_lease_token: activeJob.lease_token,
+      p_points: cases.slice(0, batchCases.length).map((item) => ({
+        id: item.id,
+        latitud: item.latitud,
+        longitud: item.longitud,
+        fecha: item.fecha,
+      })),
+    });
+    if (geoError) throw new Error("geospatial_aggregation_failed");
     const requestId = crypto.randomUUID();
     const providerStarted = Date.now();
     const timeout = new AbortController();
@@ -222,7 +229,7 @@ Deno.serve(async (req: Request) => {
         model: String(activeJob.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: null, outcome: timedOut ? "timeout" : "network_error",
-        cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
+        cases_scanned: batchCases.length, pages_read: 1, context_bytes: contextBytes,
         usage_metadata: null,
       });
       await releaseOrFail(admin, claimedJob, timedOut ? "gemini_timeout" : "gemini_network_error");
@@ -243,7 +250,7 @@ Deno.serve(async (req: Request) => {
         model: String(activeJob.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: providerResponse.status, outcome: "provider_http_error",
-        cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
+        cases_scanned: batchCases.length, pages_read: 1, context_bytes: contextBytes,
         usage_metadata: providerData?.usageMetadata || null,
       });
       return json(retry ? 503 : 502, { status: retry ? "retry" : "failed", error_code: `gemini_http_${providerResponse.status}` });
@@ -258,14 +265,14 @@ Deno.serve(async (req: Request) => {
         model: String(activeJob.model), started_at: new Date(startedAt).toISOString(),
         latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
         http_status: providerResponse.status, outcome: "invalid_response",
-        cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
+        cases_scanned: batchCases.length, pages_read: 1, context_bytes: contextBytes,
         usage_metadata: providerData?.usageMetadata || null,
       });
       await releaseOrFail(admin, claimedJob, "gemini_invalid_summary");
       return json(503, { status: "retry", error_code: "gemini_invalid_summary" });
     }
 
-    const ids = cases.map((item) => String(item.id));
+    const ids = batchCases.map((item) => String(item.id));
     const usage = providerData?.usageMetadata || {};
     const promptTokens = typeof usage.promptTokenCount === "number" && Number.isSafeInteger(usage.promptTokenCount) ? usage.promptTokenCount : null;
     const outputTokens = typeof usage.candidatesTokenCount === "number" && Number.isSafeInteger(usage.candidatesTokenCount) ? usage.candidatesTokenCount : null;
@@ -275,7 +282,7 @@ Deno.serve(async (req: Request) => {
       model: String(activeJob.model), started_at: new Date(startedAt).toISOString(),
       latency_ms: Date.now() - startedAt, provider_latency_ms: Date.now() - providerStarted,
       http_status: providerResponse.status, outcome: "success",
-      cases_scanned: cases.length, pages_read: 1, context_bytes: contextBytes,
+      cases_scanned: batchCases.length, pages_read: 1, context_bytes: contextBytes,
       usage_metadata: usage,
     });
 
@@ -298,8 +305,8 @@ Deno.serve(async (req: Request) => {
       status: commit?.status || (hasMore ? "queued" : "completed"),
       job_id: jobId,
       batch_number: commit?.batch_number || batchNumber,
-      cases_in_batch: cases.length,
-      cases_scanned: commit?.cases_scanned || Number(claimedJob.cases_scanned || 0) + cases.length,
+      cases_in_batch: batchCases.length,
+      cases_scanned: commit?.cases_scanned || Number(claimedJob.cases_scanned || 0) + batchCases.length,
       more_batches: hasMore,
     });
   } catch (error) {
