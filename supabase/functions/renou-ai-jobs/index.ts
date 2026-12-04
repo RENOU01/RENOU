@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { containsLikelyPersonalData, extractBearerToken, resolveAccessScope } from "../renou-ai/privacy.ts";
+import { shouldDispatchWorker } from "../renou-ai/job_protocol.ts";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -101,7 +102,7 @@ Deno.serve(async (req: Request) => {
         return response(400, { error: "Identificador o credencial de trabajo inválidos." }, origin);
       }
       const { data: job, error } = await admin.from("renou_ai_jobs")
-        .select("id,scope,owner_user_id,status,cases_scanned,pages_processed,batches_processed,geo_cases_with_coordinates,geo_cases_without_coordinates,geo_invalid_coordinates,geo_pairs_1km,geo_pairs_5km,geo_pairs_10km,geo_pairs_25km,geo_nearest_pair,final_answer,last_error_code,created_at,updated_at,expires_at")
+        .select("id,scope,owner_user_id,status,lease_until,cases_scanned,pages_processed,batches_processed,geo_cases_with_coordinates,geo_cases_without_coordinates,geo_invalid_coordinates,geo_pairs_1km,geo_pairs_5km,geo_pairs_10km,geo_pairs_25km,geo_nearest_pair,final_answer,last_error_code,created_at,updated_at,expires_at")
         .eq("id", jobId)
         .eq("access_token_hash", await sha256(token))
         .maybeSingle();
@@ -122,7 +123,7 @@ Deno.serve(async (req: Request) => {
           return response(403, { error: "No autorizado para consultar este trabajo." }, origin);
         }
       }
-      if (job.status === "queued") EdgeRuntime.waitUntil(kickWorker(job.id));
+      if (shouldDispatchWorker(job.status, job.lease_until)) EdgeRuntime.waitUntil(kickWorker(job.id));
       return response(200, {
         job_id: job.id,
         status: job.status,
