@@ -90,3 +90,59 @@ export function buildBatchPrompt(
     JSON.stringify(cases),
   ].join("\n\n");
 }
+
+
+export type AdaptiveBatch = {
+  cases: Record<string, unknown>[];
+  prompt: string;
+  contextBytes: number;
+  hasMore: boolean;
+};
+
+/**
+ * Selects the largest contiguous prefix that fits a UTF-8 context budget.
+ * A single oversized case is still returned alone so it is never silently skipped.
+ */
+export function selectAdaptiveBatch(
+  question: string,
+  cases: Record<string, unknown>[],
+  batchNumber: number,
+  priorSummary: string | null,
+  systemInstruction: string,
+  pageHasMore: boolean,
+  maxContextBytes = 64 * 1024,
+): AdaptiveBatch {
+  if (cases.length === 0) throw new Error("No se puede seleccionar un lote vacío.");
+  if (!Number.isSafeInteger(maxContextBytes) || maxContextBytes < 1024) {
+    throw new Error("Presupuesto de contexto inválido.");
+  }
+
+  const encoder = new TextEncoder();
+  let selected: Record<string, unknown>[] = [];
+  let selectedPrompt = "";
+  let selectedBytes = 0;
+
+  for (let index = 0; index < cases.length; index++) {
+    const candidate = [...selected, cases[index]];
+    const hasMore = pageHasMore || index < cases.length - 1;
+    const state = hasMore
+      ? "quedan expedientes por procesar; la síntesis es provisional y no debe presentarse como análisis completo."
+      : "este es el último lote; se han recorrido todos los expedientes del alcance y snapshot autorizados.";
+    const prompt = buildBatchPrompt(question, candidate, batchNumber, priorSummary) +
+      "\n\nESTADO DEL SNAPSHOT: " + state;
+    const contextBytes = encoder.encode(JSON.stringify({ prompt, systemInstruction })).byteLength;
+
+    if (contextBytes > maxContextBytes && selected.length > 0) break;
+    selected = candidate;
+    selectedPrompt = prompt;
+    selectedBytes = contextBytes;
+    if (contextBytes > maxContextBytes) break;
+  }
+
+  return {
+    cases: selected,
+    prompt: selectedPrompt,
+    contextBytes: selectedBytes,
+    hasMore: pageHasMore || selected.length < cases.length,
+  };
+}

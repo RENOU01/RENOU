@@ -4,6 +4,7 @@ import {
   isRetryableProviderStatus,
   nextCursor,
   shouldDispatchWorker,
+  selectAdaptiveBatch,
   validateBatchSummary,
 } from "./job_protocol.ts";
 
@@ -85,4 +86,48 @@ Deno.test("Worker dispatch recovers queued jobs and expired processing leases on
   if (shouldDispatchWorker("completed", null, now) || shouldDispatchWorker("failed", null, now)) {
     throw new Error("No debe despachar trabajos terminados");
   }
+});
+
+
+Deno.test("Adaptive batching respects context budget and preserves a contiguous prefix", () => {
+  const records = Array.from({ length: 50 }, (_, index) => ({
+    id: `RENOU-${String(index + 1).padStart(6, "0")}`,
+    descripcion: "dato ".repeat(180),
+  }));
+  const selected = selectAdaptiveBatch(
+    "buscar patrones",
+    records,
+    1,
+    null,
+    "instrucción",
+    true,
+    12_000,
+  );
+  if (selected.cases.length < 1 || selected.cases.length >= records.length) {
+    throw new Error("Debe seleccionar un prefijo parcial que entre en el presupuesto");
+  }
+  if (selected.contextBytes > 12_000) {
+    throw new Error("El lote debe respetar el presupuesto de bytes");
+  }
+  if (selected.cases[0].id !== records[0].id ||
+      selected.cases[selected.cases.length - 1].id !== records[selected.cases.length - 1].id) {
+    throw new Error("El lote debe conservar el orden y la continuidad");
+  }
+  if (!selected.hasMore) throw new Error("Debe indicar que quedan expedientes");
+});
+
+Deno.test("Adaptive batching accepts one oversized case instead of silently skipping it", () => {
+  const selected = selectAdaptiveBatch(
+    "buscar",
+    [{ id: "RENOU-1", descripcion: "x".repeat(20_000) }, { id: "RENOU-2" }],
+    1,
+    null,
+    "instrucción",
+    false,
+    4_000,
+  );
+  if (selected.cases.length !== 1 || selected.cases[0].id !== "RENOU-1") {
+    throw new Error("Un expediente grande debe procesarse solo, no omitirse");
+  }
+  if (!selected.hasMore) throw new Error("Debe dejar el segundo expediente pendiente");
 });
