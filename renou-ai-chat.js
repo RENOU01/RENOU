@@ -7,6 +7,18 @@ let renouChatSession = null;
 
 function renouChatEl(id) { return document.getElementById(id); }
 
+async function renouChatErrorMessage(error, fallback) {
+  try {
+    const context = error?.context;
+    if (context && typeof context.clone === "function") {
+      const payload = await context.clone().json();
+      if (payload && typeof payload.error === "string") return payload.error;
+      if (payload && typeof payload.message === "string") return payload.message;
+    }
+  } catch (_) {}
+  return error?.message || fallback;
+}
+
 function renouChatStatus(message, isError = false) {
   const el = renouChatEl("renou-ai-status");
   if (!el) return;
@@ -136,7 +148,7 @@ async function submitRenouAIChat() {
     if (questionEl) questionEl.value = "";
     await pollRenouAIChat();
   } catch (error) {
-    renouChatStatus(error?.message || "No se pudo iniciar la consulta.", true);
+    renouChatStatus(await renouChatErrorMessage(error, "No se pudo iniciar la consulta."), true);
   } finally {
     if (button) { button.disabled = false; button.textContent = "CONSULTAR RENOU AI"; }
   }
@@ -182,7 +194,7 @@ async function pollRenouAIChat() {
       await new Promise(resolve => setTimeout(resolve, 15000));
     }
   } catch (error) {
-    renouChatStatus((error?.message || "Error consultando el estado.") + " La tarea puede seguir en segundo plano; no inicies otra consulta hasta verificar su estado.", true);
+    renouChatStatus((await renouChatErrorMessage(error, "Error consultando el estado.")) + " La tarea puede seguir en segundo plano; podés reanudar el seguimiento.", true);
   } finally {
     renouChatPolling = false;
     if (button) { button.disabled = false; button.textContent = "CONSULTAR RENOU AI"; }
