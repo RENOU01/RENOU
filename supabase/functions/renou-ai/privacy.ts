@@ -45,3 +45,8 @@ export function resolveAccessScope(isActiveInvestigator: boolean): "public" | "r
 export function resolveCasesUserId(scope: "public" | "research", userId: string | null): string | null {
   return scope === "research" ? userId : null;
 }
+
+export function extractBearerToken(header: string): string | null {
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match?.[1]?.trim() || null;
+}
