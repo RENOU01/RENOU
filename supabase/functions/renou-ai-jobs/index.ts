@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { containsLikelyPersonalData, resolveAccessScope } from "../renou-ai/privacy.ts";
+import { containsLikelyPersonalData, extractBearerToken, resolveAccessScope } from "../renou-ai/privacy.ts";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -82,13 +82,13 @@ Deno.serve(async (req: Request) => {
       }
       if (job.scope === "research") {
         const auth = req.headers.get("authorization") || "";
-        const match = auth.match(/^Bearer\s+(.+)$/i);
-        if (!match) return response(401, { error: "Se requiere sesión investigadora." }, origin);
+        const bearerToken = extractBearerToken(auth);
+        if (!bearerToken) return response(401, { error: "Se requiere sesión investigadora." }, origin);
         const authClient = createClient(URL, ANON_KEY, {
           auth: { persistSession: false, autoRefreshToken: false },
           global: { headers: { Authorization: auth } },
         });
-        const { data: userData, error: userError } = await authClient.auth.getUser(match[1]);
+        const { data: userData, error: userError } = await authClient.auth.getUser(bearerToken);
         if (userError || !userData.user || userData.user.id !== job.owner_user_id) {
           return response(403, { error: "No autorizado para consultar este trabajo." }, origin);
         }
@@ -133,16 +133,16 @@ Deno.serve(async (req: Request) => {
     const authHeader = req.headers.get("authorization") || "";
     const apiKeyHeader = req.headers.get("apikey") || "";
     if (authHeader) {
-      const match = authHeader.match(/^Bearer\\s+(.+)$/i);
-      if (!match) return response(401, { error: "Token de acceso inválido." }, origin);
+      const bearerToken = extractBearerToken(authHeader);
+      if (!bearerToken) return response(401, { error: "Token de acceso inválido." }, origin);
       // Supabase JS puede enviar la clave pública como Authorization por defecto.
       // Si coincide con apikey, es una llamada anónima, no una sesión de usuario.
-      if (match[1] !== apiKeyHeader) {
+      if (bearerToken !== apiKeyHeader) {
         const authClient = createClient(URL, ANON_KEY, {
           auth: { persistSession: false, autoRefreshToken: false },
           global: { headers: { Authorization: authHeader } },
         });
-        const { data, error } = await authClient.auth.getUser(match[1]);
+        const { data, error } = await authClient.auth.getUser(bearerToken);
         if (error || !data.user) return response(401, { error: "La sesión no es válida." }, origin);
         userId = data.user.id;
       }
