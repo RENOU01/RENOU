@@ -37,6 +37,33 @@ function randomToken(): string {
   ).join("");
 }
 
+async function kickWorker(jobId: string): Promise<void> {
+  if (!URL || !ANON_KEY || !WORKER_SECRET) return;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const workerResponse = await fetch(`${URL}/functions/v1/renou-ai-worker`, {
+        method: "POST",
+        headers: {
+          "apikey": ANON_KEY,
+          "x-renou-worker-secret": WORKER_SECRET,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ job_id: jobId }),
+        signal: AbortSignal.timeout(40000),
+      });
+      const result = await workerResponse.json().catch(() => ({}));
+      if (!workerResponse.ok) {
+        console.error("RENOU AI immediate worker dispatch failed:", workerResponse.status);
+        return;
+      }
+      if (result?.more_batches !== true) return;
+    } catch (error) {
+      console.error("RENOU AI immediate worker dispatch failed:", error);
+      return;
+    }
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
@@ -93,6 +120,7 @@ Deno.serve(async (req: Request) => {
           return response(403, { error: "No autorizado para consultar este trabajo." }, origin);
         }
       }
+      if (job.status === "queued") EdgeRuntime.waitUntil(kickWorker(job.id));
       return response(200, {
         job_id: job.id,
         status: job.status,
@@ -175,15 +203,7 @@ Deno.serve(async (req: Request) => {
       return response(503, { error: "La configuración de generación no es válida." }, origin);
     }
 
-    const { data: workerHeartbeat, error: heartbeatError } = await admin
-      .from("renou_ai_worker_heartbeat")
-      .select("last_seen")
-      .eq("id", true)
-      .maybeSingle();
-    const heartbeatTime = workerHeartbeat?.last_seen ? Date.parse(workerHeartbeat.last_seen) : NaN;
-    if (heartbeatError || !Number.isFinite(heartbeatTime) || Date.now() - heartbeatTime > 15 * 60 * 1000) {
-      return response(503, { error: "El trabajador asíncrono no está activo. No se creó ningún trabajo." }, origin);
-    }
+    // La señal de vida es observabilidad, no una barrera: el trabajo se despacha directamente al crearlo.
 
     const edgeIp = req.headers.get("cf-connecting-ip") || "shared-public-bucket";
     const identity = scope === "research" ? `research:${userId}` : `public:${edgeIp}`;
@@ -218,6 +238,8 @@ Deno.serve(async (req: Request) => {
       console.error("RENOU AI job creation failed.");
       return response(503, { error: "No se pudo crear el trabajo de análisis." }, origin);
     }
+
+    EdgeRuntime.waitUntil(kickWorker(job.id));
 
     return response(202, {
       job_id: job.id,
