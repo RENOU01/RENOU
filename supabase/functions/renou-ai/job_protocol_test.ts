@@ -3,6 +3,7 @@ import {
   canFinalizeJob,
   isRetryableProviderStatus,
   nextCursor,
+  shouldDispatchWorker,
   validateBatchSummary,
 } from "./job_protocol.ts";
 
@@ -69,4 +70,19 @@ Deno.test("Batch prompt preserves exact GPS strings and treats records as untrus
   if (!prompt.includes("No infieras departamento, ciudad o dirección a partir de coordenadas GPS")) throw new Error("No debe inferir ubicaciones desde GPS");
   if (!prompt.includes("responder exclusivamente la consulta del usuario")) throw new Error("Debe limitar la respuesta a lo consultado");
   if (!prompt.includes("RENOU-1")) throw new Error("Debe conservar identificadores");
+});
+
+Deno.test("Worker dispatch recovers queued jobs and expired processing leases only", () => {
+  const now = Date.parse("2026-12-04T12:00:00.000Z");
+  if (!shouldDispatchWorker("queued", null, now)) throw new Error("Debe despachar trabajos en cola");
+  if (!shouldDispatchWorker("processing", "2026-12-04T11:59:00.000Z", now)) {
+    throw new Error("Debe recuperar trabajos con lease vencido");
+  }
+  if (!shouldDispatchWorker("processing", null, now)) throw new Error("Debe recuperar trabajos sin lease");
+  if (shouldDispatchWorker("processing", "2026-12-04T12:01:00.000Z", now)) {
+    throw new Error("No debe interferir con un worker que tiene lease vigente");
+  }
+  if (shouldDispatchWorker("completed", null, now) || shouldDispatchWorker("failed", null, now)) {
+    throw new Error("No debe despachar trabajos terminados");
+  }
 });

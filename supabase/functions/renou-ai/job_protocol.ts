@@ -1,5 +1,18 @@
 export type JobStatus = "queued" | "processing" | "completed" | "failed";
 
+/** Dispatch queued work and recover processing work whose lease has expired. */
+export function shouldDispatchWorker(
+  status: string,
+  leaseUntil: string | null,
+  nowMs = Date.now(),
+): boolean {
+  if (status === "queued") return true;
+  if (status !== "processing") return false;
+  if (!leaseUntil) return true;
+  const leaseMs = Date.parse(leaseUntil);
+  return !Number.isFinite(leaseMs) || leaseMs <= nowMs;
+}
+
 export type JobProgress = {
   status: JobStatus;
   cases_scanned: number;
