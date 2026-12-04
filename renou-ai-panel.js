@@ -66,8 +66,8 @@ async function runRenouAIJob() {
     if (!data?.job_id || !data?.access_token) {
       throw new Error("La API no devolvió las credenciales del trabajo.");
     }
-    renouAIJobState = { job_id: data.job_id, access_token: data.access_token };
     if (data.scope !== "research") throw new Error("El servidor no reconoció el alcance de investigador. No se inició un análisis público.");
+    renouAIJobState = { job_id: data.job_id, access_token: data.access_token };
     setRenouAIJobStatus("Consulta creada para investigador activo. Se analizarán todos los expedientes del snapshot autorizado.");
     await pollRenouAIJob();
   } catch (error) {
