@@ -7,6 +7,8 @@ const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY")!;
 const WORKER_SECRET = Deno.env.get("RENOU_AI_WORKER_SECRET")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const encoder = new TextEncoder();
+// Supabase Edge Runtime provides this global; declare it for Deno type checking.
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 const origins = new Set([
   "https://renou01.github.io",
   "http://localhost:5500",
@@ -39,7 +41,7 @@ function randomToken(): string {
 
 async function kickWorker(jobId: string): Promise<void> {
   if (!URL || !ANON_KEY || !WORKER_SECRET) return;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const workerResponse = await fetch(`${URL}/functions/v1/renou-ai-worker`, {
         method: "POST",
