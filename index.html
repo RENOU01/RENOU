@@ -1967,10 +1967,13 @@ function refreshHomeMap(){
   homeMapMarkers.clearLayers();
   pub(DB).forEach(d=>{
     const rawLat=d.lat??d.C5la,rawLon=d.lon??d.C5lo;
-    const hasGps=rawLat!==null&&rawLat!==undefined&&rawLon!==null&&rawLon!==undefined&&String(rawLat).trim()!==''&&String(rawLon).trim()!=='';
+    const hasLat=rawLat!==null&&rawLat!==undefined&&String(rawLat).trim()!=='';
+    const hasLon=rawLon!==null&&rawLon!==undefined&&String(rawLon).trim()!=='';
+    const hasAnyGps=hasLat||hasLon,hasGps=hasLat&&hasLon;
     let lat=hasGps?Number(rawLat):NaN,lon=hasGps?Number(rawLon):NaN;
+    if(hasAnyGps&&!hasGps)return;
     if(hasGps&&(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180))return;
-    if(!hasGps){
+    if(!hasAnyGps){
       const fallback=coordsForDepto(d.C4d||d.depto||'',d.C4p||'Uruguay');
       lat=fallback[0];lon=fallback[1];
     }
@@ -2044,10 +2047,13 @@ function applyMapFilters(){
   let mapped=0,withoutCoords=0,approximate=0;
   data.forEach(d=>{
     const rawLat=d.lat??d.C5la,rawLon=d.lon??d.C5lo;
-    const hasGps=rawLat!==null&&rawLat!==undefined&&rawLon!==null&&rawLon!==undefined&&String(rawLat).trim()!==''&&String(rawLon).trim()!=='';
+    const hasLat=rawLat!==null&&rawLat!==undefined&&String(rawLat).trim()!=='';
+    const hasLon=rawLon!==null&&rawLon!==undefined&&String(rawLon).trim()!=='';
+    const hasAnyGps=hasLat||hasLon,hasGps=hasLat&&hasLon;
     let lat=hasGps?Number(rawLat):NaN,lon=hasGps?Number(rawLon):NaN;
+    if(hasAnyGps&&!hasGps){withoutCoords++;return;}
     if(hasGps&&(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)){withoutCoords++;return;}
-    if(!hasGps){
+    if(!hasAnyGps){
       const deptoName=d.C4d||d.depto||'';const fallback=coordsForDepto(deptoName,d.C4p||'Uruguay');
       lat=fallback[0];lon=fallback[1];
     }
