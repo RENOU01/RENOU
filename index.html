@@ -1969,7 +1969,8 @@ function refreshHomeMap(){
     const rawLat=d.lat??d.C5la,rawLon=d.lon??d.C5lo;
     const hasGps=rawLat!==null&&rawLat!==undefined&&rawLon!==null&&rawLon!==undefined&&String(rawLat).trim()!==''&&String(rawLon).trim()!=='';
     let lat=hasGps?Number(rawLat):NaN,lon=hasGps?Number(rawLon):NaN;
-    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
+    if(hasGps&&(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180))return;
+    if(!hasGps){
       const fallback=coordsForDepto(d.C4d||d.depto||'',d.C4p||'Uruguay');
       lat=fallback[0];lon=fallback[1];
     }
@@ -2045,11 +2046,12 @@ function applyMapFilters(){
     const rawLat=d.lat??d.C5la,rawLon=d.lon??d.C5lo;
     const hasGps=rawLat!==null&&rawLat!==undefined&&rawLon!==null&&rawLon!==undefined&&String(rawLat).trim()!==''&&String(rawLon).trim()!=='';
     let lat=hasGps?Number(rawLat):NaN,lon=hasGps?Number(rawLon):NaN;
-    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
+    if(hasGps&&(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)){withoutCoords++;return;}
+    if(!hasGps){
       const deptoName=d.C4d||d.depto||'';const fallback=coordsForDepto(deptoName,d.C4p||'Uruguay');
       lat=fallback[0];lon=fallback[1];
     }
-    if(!Number.isFinite(lat)||!Number.isFinite(lon)){withoutCoords++;return;}
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){withoutCoords++;return;}
     if(!hasGps)approximate++;
     const col=tCol(d.tipo),svg='<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="'+col+'" fill-opacity=".85" stroke="'+col+'" stroke-width="1.5"/><circle cx="9" cy="9" r="12" fill="none" stroke="'+col+'" stroke-width="1" stroke-opacity=".3"/></svg>';
     const icon=L.divIcon({html:svg,className:'',iconSize:[18,18],iconAnchor:[9,9]});
