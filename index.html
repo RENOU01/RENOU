@@ -419,15 +419,18 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
 .observatory-panel-heading button{border:0;background:none;color:#39FF14;font-size:14px;font-weight:600}
 .observatory-panel-heading button b{font-size:19px}
 .observatory-recent-list{padding:0 16px}
-.observatory-case{min-height:76px;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:center;border-bottom:1px solid rgba(141,197,220,.17);cursor:pointer;padding:9px 0}
+.observatory-case{min-height:82px;display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;align-items:center;border-bottom:1px solid rgba(141,197,220,.17);cursor:pointer;padding:10px 0;transition:background .18s ease}
+.observatory-case:hover{background:rgba(77,164,198,.07)}
 .observatory-case:last-child{border-bottom:0}
-.observatory-case-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
-.observatory-case-copy time{font-size:13px;color:#e4edf4}
-.observatory-case-copy strong{font-size:14px;line-height:1.35;color:#f4f7fb;font-weight:500}
-.observatory-case-copy span{font-size:12px;color:#b7c9d7}
-.observatory-case-thumb{height:62px;border-radius:8px;overflow:hidden;background:#071c2d;border:1px solid rgba(105,190,224,.32);display:flex;align-items:center;justify-content:center}
-.observatory-case-thumb img{width:100%;height:100%;object-fit:cover}
+.observatory-case-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.observatory-case-copy time{font-size:11px;color:#9eb8c9;font-variant-numeric:tabular-nums}
+.observatory-case-copy strong{font-size:13px;line-height:1.38;color:#f4f7fb;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.observatory-case-copy span{font-size:11px;color:#b7c9d7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.observatory-case-thumb{height:68px;aspect-ratio:5/3;border-radius:7px;overflow:hidden;background:linear-gradient(145deg,#102d43,#071c2d);border:1px solid rgba(105,190,224,.32);display:flex;align-items:center;justify-content:center}
+.observatory-case-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .25s ease}
+.observatory-case:hover .observatory-case-thumb img{transform:scale(1.045)}
 .recent-thumb-placeholder{font:700 9px 'Orbitron',monospace;letter-spacing:1px;color:#39FF14}
+@media(max-width:420px){.observatory-case{grid-template-columns:minmax(0,1fr) 88px;gap:10px}.observatory-case-thumb{height:60px}.observatory-case-copy strong{font-size:12px}}
 .home-recent-empty{padding:34px 12px;color:#a9bdcc;text-align:center;font-size:13px}
 .observatory-map-wrap{height:calc(100% - 58px);min-height:242px;position:relative;background:#102e3b}
 #home-map{height:100%;min-height:242px;width:100%;z-index:1}
@@ -472,7 +475,9 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
  .map-panel{min-height:320px}
  .observatory-map-wrap,#home-map{min-height:262px}
  .chart-panel{grid-column:auto}
- .observatory-month-chart{height:190px;gap:4px;padding-left:8px;padding-right:8px}\n .observatory-month-label{font-size:9px}\n .observatory-month-count{font-size:9px}
+ .observatory-month-chart{height:190px;gap:4px;padding-left:8px;padding-right:8px}
+ .observatory-month-label{font-size:9px}
+ .observatory-month-count{font-size:9px}{font-size:9px}\n .observatory-month-count{font-size:9px}
  .observatory-footer{padding:14px;gap:11px;align-items:flex-start}
  .observatory-footer-icon{width:42px;height:42px;flex-basis:42px;font-size:28px;border-width:3px}
  .observatory-footer-copy strong{font-size:17px}
