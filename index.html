@@ -1670,7 +1670,7 @@ async function attachMedia(caseId,urls,uploadToken){
   const data=await response.json().catch(()=>null);
   if(!response.ok)throw new Error(data&&data.error?data.error:'No se pudieron asociar los adjuntos.');
 }
-function renderStats(){const p=pub(DB);document.getElementById('hn-total').textContent=p.length;document.getElementById('hn-uy').textContent=p.filter(d=>(d.C4p||d.depto||'').toLowerCase().includes('uruguay')||(!d.C4p&&!d.depto)).length;document.getElementById('hn-media').textContent=p.filter(d=>d.media_urls&&d.media_urls.length>0).length;}
+function renderStats(){const p=pub(DB);document.getElementById('hn-total').textContent=p.length;document.getElementById('hn-uy').textContent=p.filter(d=>(d.C4p||d.depto||'').toLowerCase().includes('uruguay')||(!d.C4p&&!d.depto)).length;document.getElementById('hn-media').textContent=p.reduce((total,d)=>total+(Array.isArray(d.media_urls)?d.media_urls.length:0),0);}
 function renderHome(){
   const el=document.getElementById('home-recent'),rows=pub(DB).slice().sort((a,b)=>new Date(b.created_at||b.C1||0)-new Date(a.created_at||a.C1||0)).slice(0,5);
   if(!rows.length){el.innerHTML='<div style="padding:2rem;text-align:center;color:#8BA3BC;font-size:13px">Sin casos aun. Se el primero en reportar!</div>';return;}
