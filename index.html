@@ -1967,20 +1967,24 @@ function refreshHomeMap(){
   homeMapMarkers.clearLayers();
   pub(DB).forEach(d=>{
     const rawLat=d.lat??d.C5la,rawLon=d.lon??d.C5lo;
-    if(rawLat===null||rawLat===undefined||rawLon===null||rawLon===undefined||String(rawLat).trim()===''||String(rawLon).trim()==='')return;
-    const lat=Number(rawLat),lon=Number(rawLon);
+    const hasGps=rawLat!==null&&rawLat!==undefined&&rawLon!==null&&rawLon!==undefined&&String(rawLat).trim()!==''&&String(rawLon).trim()!=='';
+    let lat=hasGps?Number(rawLat):NaN,lon=hasGps?Number(rawLon):NaN;
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
+      const fallback=coordsForDepto(d.C4d||d.depto||'',d.C4p||'Uruguay');
+      lat=fallback[0];lon=fallback[1];
+    }
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
-    const marker=L.circleMarker([lat,lon],{radius:5,color:'#d8ffd0',weight:1.2,fillColor:'#39FF14',fillOpacity:.95});
+    const marker=L.circleMarker([lat,lon],{radius:5,color:hasGps?'#d8ffd0':'#FFC832',weight:1.4,fillColor:hasGps?'#39FF14':'#FFC832',fillOpacity:.95});
     marker.on('click',()=>openMod(d.id));
-    marker.bindTooltip(esc(d.C4c||d.ciudad||d.C4d||d.depto||'Avistamiento'));
+    marker.bindTooltip(esc(d.C4c||d.ciudad||d.C4d||d.depto||'Avistamiento')+(hasGps?'':' · ubicación aproximada por departamento'));
     marker.addTo(homeMapMarkers);
   });
   setTimeout(()=>homeMap&&homeMap.invalidateSize(),80);
 }
 let lmap=null,markers=[],markerClusters=null;
 function initMap(){
-  if(lmap)return;lmap=L.map('map',{center:[-32.5,-56],zoom:6,attributionControl:false});
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,opacity:0.7}).addTo(lmap);
+  if(lmap)return;lmap=L.map('map',{center:[-32.5,-56],zoom:6,attributionControl:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,opacity:0.88,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}).addTo(lmap);
   const ts=document.createElement('style');ts.textContent='.rtip{background:#16314A!important;border:1px solid rgba(57,255,20,.3)!important;color:#E8F4FD!important;padding:6px 10px!important;font-size:12px!important;border-radius:4px!important;box-shadow:none!important}.rtip::before{display:none!important}.cluster-tip{max-height:240px;overflow:auto;min-width:190px;line-height:1.45}.cluster-tip div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.12)}';document.head.appendChild(ts);
   refreshMap();
 }
