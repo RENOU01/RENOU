@@ -1975,7 +1975,7 @@ function refreshHomeMap(){
       lat=fallback[0];lon=fallback[1];
     }
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
-    const marker=L.circleMarker([lat,lon],{radius:5,color:hasGps?'#d8ffd0':'#FFC832',weight:1.4,fillColor:hasGps?'#39FF14':'#FFC832',fillOpacity:.95});
+    const marker=L.circleMarker([lat,lon],{radius:5,color:'#d8ffd0',weight:1.2,fillColor:'#39FF14',fillOpacity:.95});
     marker.on('click',()=>openMod(d.id));
     marker.bindTooltip(esc(d.C4c||d.ciudad||d.C4d||d.depto||'Avistamiento')+(hasGps?'':' · ubicación aproximada por departamento'));
     marker.addTo(homeMapMarkers);
