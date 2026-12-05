@@ -336,6 +336,44 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
  .observatory-link{width:100%}
  .site-footer{align-items:flex-start;flex-direction:column}
 }
+
+/* Diseño 2 — Observatorio: mapa territorial y casos recientes */
+.home-map-feature{max-width:1120px;margin:1.6rem auto 0;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(20px,4vw,52px);background:linear-gradient(115deg,#10283d 0%,#16314A 58%,#10283d 100%);border:1px solid rgba(57,255,20,.18);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.18);overflow:hidden}
+.home-map-art{min-height:285px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 48%,rgba(57,255,20,.09),transparent 66%);border:1px solid rgba(122,184,245,.12);border-radius:12px}
+.home-map-art svg{width:min(100%,280px);height:280px;overflow:visible}
+.uy-map-shape{fill:url(#uy-map-fill);stroke:#8BC6E8;stroke-width:2.1;stroke-linejoin:round}
+.uy-map-river{fill:none;stroke:rgba(122,184,245,.62);stroke-width:2;stroke-linecap:round}
+.uy-map-grid{fill:none;stroke:rgba(122,184,245,.14);stroke-width:1;stroke-dasharray:3 5}
+.uy-map-orbit{fill:none;stroke:rgba(57,255,20,.23);stroke-width:1;stroke-dasharray:3 6}
+.uy-map-core{fill:#39FF14;filter:drop-shadow(0 0 8px rgba(57,255,20,.8))}
+.home-map-caption{position:absolute;bottom:14px;left:12px;right:12px;text-align:center;color:#8BA3BC;font:9px 'Orbitron',monospace;letter-spacing:1.6px}
+.home-map-copy{text-align:left}
+.home-map-kicker{font:700 10px 'Orbitron',monospace;letter-spacing:2.4px;color:#39FF14;margin-bottom:12px}
+.home-map-copy h2{font:700 clamp(20px,2.5vw,29px) 'Inter',sans-serif;color:#E8F4FD;line-height:1.2;margin:0 0 12px}
+.home-map-copy p{max-width:510px;color:#A8BBCB;font-size:13px;line-height:1.8;margin:0 0 22px}
+.home-map-button{min-height:44px;padding:12px 17px;background:#39FF14;color:#0D1F30;border:0;border-radius:5px;font:700 10px 'Orbitron',monospace;letter-spacing:1.1px;transition:transform .18s,filter .18s}
+.home-map-button:hover{transform:translateY(-2px);filter:brightness(.94)}
+.home-recent-row{grid-template-columns:54px 92px minmax(0,1fr) 90px;gap:14px;padding:13px 16px}
+.home-case-thumb{width:54px;height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px;background:#0D1F30;border:1px solid rgba(122,184,245,.18)}
+.home-case-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.home-case-no-thumb{background:linear-gradient(145deg,#16314A,#0D1F30);color:#39FF14;font:700 8px 'Orbitron',monospace;letter-spacing:1px}
+.home-case-date{font:10px 'Orbitron',monospace;color:#39FF14}
+.home-case-description{font-size:12px;color:#E8F4FD;line-height:1.5}
+.home-case-type{text-align:right}
+.home-recent-empty{padding:2rem;text-align:center;color:#8BA3BC;font-size:13px}
+@media(max-width:760px){
+ .home-map-feature{margin:1rem .8rem 0;grid-template-columns:1fr;gap:16px;padding:16px}
+ .home-map-art{min-height:220px}
+ .home-map-art svg{height:220px}
+ .home-map-copy{text-align:center}
+ .home-map-copy p{margin-left:auto;margin-right:auto}
+ .home-recent-row{grid-template-columns:44px 1fr auto;gap:9px;padding:11px 9px}
+ .home-case-thumb{width:44px;height:42px;grid-row:span 2}
+ .home-case-date{align-self:end}
+ .home-case-description{grid-column:2 / 4;grid-row:2;font-size:11px}
+ .home-case-type{grid-column:3;grid-row:1}
+}
+
 </style>
 </head>
 <body>
@@ -381,15 +419,24 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
       <button class="hero-panel" onclick="goto('panel')"><span aria-hidden="true">&#128272;</span> INGRESO AL PANEL</button>
     </div>
   </div>
-  <div class="observatory-entry">
-    <div class="observatory-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="observatory-copy">
-      <div class="observatory-kicker">OBSERVATORIO RENOU</div>
-      <h2>Explorá los fenómenos registrados</h2>
-      <p>Consultá su distribución geográfica, filtrá por fecha y tipo de fenómeno y accedé a los casos publicados.</p>
+  <section class="home-map-feature" aria-label="Mapa nacional de avistamientos">
+    <div class="home-map-art" aria-hidden="true">
+      <svg viewBox="0 0 280 300" role="presentation">
+        <defs><linearGradient id="uy-map-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#39FF14" stop-opacity=".22"/><stop offset="1" stop-color="#7AB8F5" stop-opacity=".08"/></linearGradient></defs>
+        <path class="uy-map-shape" d="M78 24 L108 30 L132 23 L158 36 L177 32 L194 51 L216 60 L224 84 L213 105 L224 126 L209 148 L215 171 L199 190 L193 215 L174 228 L165 253 L144 265 L128 251 L106 255 L91 238 L72 231 L63 211 L47 197 L53 177 L40 158 L48 137 L39 117 L52 96 L47 75 L61 57 Z"/>
+        <path class="uy-map-river" d="M48 76 C30 103 36 135 49 158 C57 177 49 190 47 197"/>
+        <path class="uy-map-grid" d="M60 95 L208 95 M53 145 L218 145 M64 195 L202 195 M100 42 L100 245 M150 34 L150 257 M190 55 L190 220"/>
+        <circle class="uy-map-orbit" cx="139" cy="145" r="82"/><circle class="uy-map-orbit" cx="139" cy="145" r="58"/><circle class="uy-map-core" cx="139" cy="145" r="5"/>
+      </svg>
+      <span class="home-map-caption">URUGUAY · REGISTRO NACIONAL</span>
     </div>
-    <button class="observatory-link" onclick="goto('mapa')">ABRIR MAPA INTERACTIVO <span aria-hidden="true">&#8594;</span></button>
-  </div>
+    <div class="home-map-copy">
+      <div class="home-map-kicker">OBSERVATORIO RENOU</div>
+      <h2>Los fenómenos, en el territorio</h2>
+      <p>Explorá la distribución geográfica de los avistamientos publicados y consultá cada registro desde el mapa interactivo.</p>
+      <button class="home-map-button" onclick="goto('mapa')">EXPLORAR MAPA DE AVISTAMIENTOS <span aria-hidden="true">&#8594;</span></button>
+    </div>
+  </section>
   <div style="padding:1.5rem">
     <div class="page-title">Últimos avistamientos registrados</div>
     <div style="background:rgba(57,255,20,.04);border:1px solid rgba(57,255,20,.1);border-radius:8px;overflow:hidden">
@@ -1673,8 +1720,12 @@ async function attachMedia(caseId,urls,uploadToken){
 function renderStats(){const p=pub(DB);document.getElementById('hn-total').textContent=p.length;document.getElementById('hn-uy').textContent=p.filter(d=>(d.C4p||d.depto||'').toLowerCase().includes('uruguay')||(!d.C4p&&!d.depto)).length;document.getElementById('hn-media').textContent=p.reduce((total,d)=>total+(Array.isArray(d.media_urls)?d.media_urls.length:0),0);}
 function renderHome(){
   const el=document.getElementById('home-recent'),rows=pub(DB).slice().sort((a,b)=>new Date(b.created_at||b.C1||0)-new Date(a.created_at||a.C1||0)).slice(0,5);
-  if(!rows.length){el.innerHTML='<div style="padding:2rem;text-align:center;color:#8BA3BC;font-size:13px">Sin casos aun. Se el primero en reportar!</div>';return;}
-  el.innerHTML=rows.map(d=>'<div class="home-recent-row" onclick="openMod(\''+esc(d.id)+'\')">'+'<span class="case-date">'+esc((d.C1||d.fecha||d.created_at||'').substring(0,10))+'</span>'+'<span style="font-size:12px;color:#E8F4FD">'+(d.anónimo||d.A1==='anónimo'?'&#128274; ':'')+'<span>'+esc((d.descripción||'').substring(0,65))+((d.descripción||'').length>65?'...':'')+'</span></span>'+'<span><span class="badge b-'+tBadge(d.tipo)+'">'+esc(tLabel(d.tipo))+'</span></span></div>').join('');
+  if(!rows.length){el.innerHTML='<div class="home-recent-empty">Sin casos aún. Sé el primero en reportar.</div>';return;}
+  el.innerHTML=rows.map(d=>{
+    const imagen=Array.isArray(d.media_urls)?d.media_urls.find(u=>typeof u==='string'&&/\\.(jpg|jpeg|png|webp|gif)(?:[?#].*)?$/i.test(u)):null;
+    const thumb=imagen?'<span class="home-case-thumb"><img src="'+escUrl(imagen)+'" alt="" loading="lazy"></span>':'<span class="home-case-thumb home-case-no-thumb" aria-hidden="true"><span>RENOU</span></span>';
+    return '<article class="home-recent-row" onclick="openMod(\\''+esc(d.id)+'\\')">'+thumb+'<span class="home-case-date">'+esc((d.C1||d.fecha||d.created_at||'').substring(0,10))+'</span>'+'<span class="home-case-description">'+(d.anónimo||d.A1==='anónimo'?'&#128274; ':'')+esc((d.descripción||'Sin descripción').substring(0,95))+((d.descripción||'').length>95?'...':'')+'</span>'+'<span class="home-case-type"><span class="badge b-'+tBadge(d.tipo)+'">'+esc(tLabel(d.tipo))+'</span></span></article>';
+  }).join('');
 }
 let lmap=null,markers=[],markerClusters=null;
 function initMap(){
