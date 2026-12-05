@@ -436,7 +436,8 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
 .observatory-map-zoom button{width:38px;height:38px;border:1px solid rgba(57,255,20,.65);border-radius:8px;background:rgba(3,22,36,.9);color:#fff;font-size:25px;line-height:1}
 .observatory-chart-title{font-size:12px;color:#91a9ba;padding:14px 18px 0}
 .observatory-month-chart{height:220px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;padding:12px 12px 14px}
-.observatory-month{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}\n.observatory-month-count{font-size:10px;line-height:1;color:#d9e8ef;font-variant-numeric:tabular-nums;min-height:11px}
+.observatory-month{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+.observatory-month-count{font-size:10px;line-height:1;color:#d9e8ef;font-variant-numeric:tabular-nums;min-height:11px}
 .observatory-bar-track{height:100%;width:100%;display:flex;align-items:flex-end;border-bottom:1px solid rgba(218,239,246,.5);background:repeating-linear-gradient(to bottom,transparent 0,transparent 24%,rgba(133,187,210,.08) 24.5%,transparent 25%)}
 .observatory-bar{width:76%;margin:0 auto;background:linear-gradient(180deg,#8cff17,#39d62c);border-radius:2px 2px 0 0;box-shadow:0 0 14px rgba(57,255,20,.15);min-height:0}
 .observatory-month-label{font-size:10px;color:#f0f5fa;text-transform:capitalize;white-space:nowrap}
@@ -1912,24 +1913,24 @@ function renderHomeChart(){
   const el=document.getElementById('home-month-chart');if(!el)return;
   const year=new Date().getFullYear();
   const monthNames=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  const months=monthNames.map((label,month)=>({year,month,label}));
-  const cases=pub(DB);
-  const counts=months.map(m=>cases.filter(c=>{
-    const raw=String(c.C1||c.fecha||c.created_at||'').trim();
+  const counts=monthNames.map((label,month)=>pub(DB).filter(c=>{
+    // created_at es la fecha de ingreso; C1 corresponde a la fecha del fenómeno.
+    const raw=String(c.created_at||'').trim();
     if(!raw)return false;
-    // Las fechas YYYY-MM-DD se interpretan como fecha civil, sin desplazamiento horario.
-    const iso=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
-    let y,mo;
-    if(iso){y=Number(iso[1]);mo=Number(iso[2])-1;}
-    else{const d=new Date(raw);if(Number.isNaN(d.getTime()))return false;y=d.getFullYear();mo=d.getMonth();}
-    return y===m.year&&mo===m.month;
+    const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(iso)return Number(iso[1])===year&&Number(iso[2])-1===month;
+    const d=new Date(raw);
+    if(Number.isNaN(d.getTime()))return false;
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Montevideo',year:'numeric',month:'numeric'}).formatToParts(d);
+    const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+    return Number(values.year)===year&&Number(values.month)-1===month;
   }).length);
   const max=Math.max(1,...counts);
   const title=document.querySelector('.observatory-chart-title');
   if(title)title.textContent='Casos ingresados por mes · '+year;
   el.setAttribute('role','img');
   el.setAttribute('aria-label','Cantidad de casos públicos ingresados en cada uno de los doce meses de '+year+': '+counts.map((n,i)=>monthNames[i]+' '+n).join(', '));
-  el.innerHTML=months.map((m,i)=>'<div class="observatory-month" title="'+m.label+' '+year+': '+counts[i]+' casos"><span class="observatory-month-count">'+counts[i]+'</span><div class="observatory-bar-track"><span class="observatory-bar" style="height:'+(counts[i]?Math.max(3,counts[i]/max*100):0)+'%"></span></div><span class="observatory-month-label">'+m.label+'</span></div>').join('');
+  el.innerHTML=monthNames.map((label,i)=>'<div class="observatory-month" title="'+label+' '+year+': '+counts[i]+' casos"><span class="observatory-month-count">'+counts[i]+'</span><div class="observatory-bar-track"><span class="observatory-bar" style="height:'+(counts[i]?Math.max(3,counts[i]/max*100):0)+'%"></span></div><span class="observatory-month-label">'+label+'</span></div>').join('');
 }
 let homeMap=null,homeMapMarkers=null;
 function initHomeMap(){
