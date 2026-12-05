@@ -1864,7 +1864,7 @@ function renderHome(){
       const fecha=(d.C1||d.fecha||d.created_at||'').substring(0,10);
       const lugar=[d.C4c||d.ciudad,d.C4d||d.depto].filter(Boolean).join(', ');
       const descripcion=(d.descripción||d.descripcion||'Sin descripción').substring(0,58);
-      return '<article class="observatory-case" onclick="openMod(\\''+esc(d.id)+'\\')"><div class="observatory-case-copy"><time>'+esc(fecha)+'</time><strong>'+esc(descripcion)+'</strong><span>'+esc(lugar||'Ubicación no indicada')+'</span></div><div class="observatory-case-thumb">'+thumb+'</div></article>';
+      return '<article class="observatory-case" onclick="openMod(\''+esc(d.id)+'\\')"><div class="observatory-case-copy"><time>'+esc(fecha)+'</time><strong>'+esc(descripcion)+'</strong><span>'+esc(lugar||'Ubicación no indicada')+'</span></div><div class="observatory-case-thumb">'+thumb+'</div></article>';
     }).join('');
   }
   renderHomeChart();
