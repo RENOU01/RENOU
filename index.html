@@ -479,6 +479,19 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
  .observatory-footer button{font-size:11px;align-self:center}
 }
 
+
+/* Orden visual de navegación según el mockup; conserva todos los destinos */
+.nav-links{display:flex;align-items:center}
+.nav-links .nav-btn:nth-child(1){order:0}
+.nav-links .nav-btn:nth-child(2){order:1}
+.nav-links .nav-btn:nth-child(4){order:2}
+.nav-links .nav-btn:nth-child(3){order:3}
+.nav-links .nav-btn:nth-child(7){order:4}
+.nav-links .nav-btn:nth-child(5){order:5}
+.nav-links .nav-btn:nth-child(8){order:6}
+.nav-links .nav-btn:nth-child(6){display:none}
+.nav-links .nav-btn:nth-child(7){border-left:1px solid rgba(180,210,225,.35);border-radius:0;margin-left:8px;padding-left:20px}
+
 </style>
 </head>
 <body>
@@ -489,9 +502,9 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
   <div class="nav-links" id="nav-links">
     <button class="nav-btn active" onclick="goto('home')">Inicio</button>
     <button class="nav-btn" onclick="goto('mapa')">Mapa</button>
-    <button class="nav-btn" onclick="goto('form')">Reportar F-01</button>
+    <button class="nav-btn" onclick="goto('form')">Reportar</button>
     <button class="nav-btn" onclick="goto('casos')">Casos</button>
-    <button class="nav-btn" onclick="goto('sobre')">Sobre RENOU</button>
+    <button class="nav-btn" onclick="goto('sobre')">Información</button>
     <button class="nav-btn" onclick="goto('agrupaciones')">Agrupaciones</button>
     <button class="nav-btn" onclick="goto('ai')">RENOU AI</button>
     <button class="nav-btn" onclick="goto('panel')">Panel</button>
