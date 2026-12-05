@@ -2060,13 +2060,14 @@ function renderHome(){
       const descripcionCompleta=String(d.descripción||d.descripcion||'Sin descripción').trim();
       const corte=descripcionCompleta.lastIndexOf(' ',62);
       const descripcion=descripcionCompleta.length>62?descripcionCompleta.slice(0,corte>35?corte:62)+'…':descripcionCompleta;
-      return '<article class="observatory-case" role="button" tabindex="0" onclick="openMod(\\''+esc(d.id)+'\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();openMod(\\''+esc(d.id)+'\\')}"><div class="observatory-case-copy"><time datetime="'+esc(fechaRaw)+'">'+esc(fecha)+'</time><strong title="'+esc(descripcionCompleta)+'">'+esc(descripcion)+'</strong><span>'+esc(lugar||'Ubicación no indicada')+'</span></div><div class="observatory-case-thumb">'+thumb+'</div></article>';
+      return '<article class="observatory-case" role="button" tabindex="0" data-case-id="'+esc(d.id)+'" onclick="openMod(this.dataset.caseId)"><div class="observatory-case-copy"><time datetime="'+esc(fechaRaw)+'">'+esc(fecha)+'</time><strong title="'+esc(descripcionCompleta)+'">'+esc(descripcion)+'</strong><span>'+esc(lugar||'Ubicación no indicada')+'</span></div><div class="observatory-case-thumb">'+thumb+'</div></article>';
     }).join('');
   }
   renderHomeChart();
   initHomeMap();
   refreshHomeMap();
 }
+document.addEventListener('keydown',function(e){const card=e.target.closest&&e.target.closest('.observatory-case[role="button"]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMod(card.dataset.caseId);}});
 function renderHomeChart(){
   const el=document.getElementById('home-month-chart');if(!el)return;
   const zone='America/Montevideo';
