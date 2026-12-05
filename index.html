@@ -287,6 +287,55 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
   .qg,.qg.c3{grid-template-columns:1fr 1fr}
   .steps .si{min-width:38px}
 }
+
+/* RENOU — actualización visual: Observatorio */
+.hero{padding:3.4rem 1.5rem 2.6rem;background:radial-gradient(ellipse 72% 75% at 50% 0%,rgba(57,255,20,.085),transparent 72%),linear-gradient(180deg,#10283d 0%,#0D1F30 100%);border-bottom:1px solid rgba(57,255,20,.14)}
+.hero-logo-img{max-width:300px;margin-bottom:1.8rem;filter:drop-shadow(0 10px 28px rgba(0,0,0,.2))}
+.hero-badge{border-radius:30px;background:rgba(57,255,20,.06);padding:7px 16px}
+.hero h1{font-size:clamp(24px,5vw,44px);letter-spacing:1.5px}
+.hero-desc{font-size:14px;line-height:1.75;max-width:560px}
+.hero-stats{max-width:760px;margin:0 auto 2rem;gap:12px}
+.stat{min-width:175px;padding:16px 20px;background:rgba(22,49,74,.68);border:1px solid rgba(57,255,20,.14);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.stat-n{font-size:30px}
+.stat-l{display:block;margin-top:5px;font-size:9px;letter-spacing:1.2px}
+.hero-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.hero-actions .cta-btn{margin:0;min-height:44px}
+.hero-secondary,.hero-panel{min-height:44px;padding:11px 17px;border-radius:6px;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}
+.hero-secondary{background:rgba(57,255,20,.07);border:1px solid rgba(57,255,20,.45);color:#39FF14}
+.hero-panel{background:#16314A;border:1px solid rgba(122,184,245,.42);color:#D7E9F8}
+.hero-secondary:hover,.hero-panel:hover{transform:translateY(-2px);background:rgba(57,255,20,.12)}
+.observatory-entry{margin:1.5rem auto 0;max-width:1100px;padding:22px 26px;display:flex;align-items:center;gap:22px;background:linear-gradient(110deg,rgba(22,49,74,.98),rgba(16,40,61,.92));border:1px solid rgba(57,255,20,.2);border-radius:14px;box-shadow:0 16px 38px rgba(0,0,0,.16)}
+.observatory-mark{width:66px;height:66px;flex:0 0 66px;border:1px solid rgba(57,255,20,.38);border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle,rgba(57,255,20,.12),transparent 68%)}
+.observatory-mark:before,.observatory-mark:after{content:"";position:absolute;border:1px solid rgba(57,255,20,.25);border-radius:50%;inset:10px}
+.observatory-mark:after{inset:21px}
+.observatory-mark span{position:absolute;width:4px;height:4px;border-radius:50%;background:#39FF14;box-shadow:0 0 10px #39FF14}
+.observatory-mark span:nth-child(1){top:12px;left:31px}.observatory-mark span:nth-child(2){right:10px;bottom:20px}.observatory-mark span:nth-child(3){left:13px;bottom:19px}
+.observatory-copy{flex:1;text-align:left}
+.observatory-kicker{font-family:'Orbitron',monospace;color:#39FF14;font-size:9px;letter-spacing:2px;margin-bottom:6px}
+.observatory-copy h2{font-size:17px;color:#E8F4FD;margin:0 0 5px}
+.observatory-copy p{font-size:12px;line-height:1.6;color:#A8BBCB;margin:0;max-width:650px}
+.observatory-link{white-space:nowrap;background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.4);border-radius:6px;color:#39FF14;padding:12px 15px;font:700 9px 'Orbitron',monospace;letter-spacing:.8px;cursor:pointer}
+.observatory-link:hover{background:rgba(57,255,20,.16)}
+.site-footer{margin-top:2rem;padding:24px clamp(18px,5vw,64px);border-top:1px solid rgba(57,255,20,.14);background:#091927;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.footer-brand{display:flex;align-items:baseline;gap:12px;color:#8BA3BC;font-size:11px}
+.footer-mark{font:900 15px 'Orbitron',monospace;letter-spacing:2px;color:#39FF14}
+.footer-about{background:none;border:0;color:#D8E7F2;font:600 11px 'Orbitron',monospace;letter-spacing:1px;cursor:pointer;padding:8px 0}
+.footer-about span{color:#39FF14;margin-left:8px}
+@media(max-width:650px){
+ .hero{padding:2.3rem 1rem 1.8rem}
+ .hero-stats{gap:8px}
+ .stat{min-width:calc(50% - 8px);padding:13px 8px}
+ .stat-n{font-size:24px}
+ .hero-actions{display:grid;grid-template-columns:1fr;width:min(100%,360px);margin:auto}
+ .hero-actions button{width:100%}
+ .observatory-entry{margin:1rem .8rem 0;padding:17px;gap:13px;flex-wrap:wrap}
+ .observatory-mark{width:52px;height:52px;flex-basis:52px}
+ .observatory-mark span:nth-child(1){top:8px;left:24px}
+ .observatory-copy{min-width:calc(100% - 70px)}
+ .observatory-copy h2{font-size:15px}
+ .observatory-link{width:100%}
+ .site-footer{align-items:flex-start;flex-direction:column}
+}
 </style>
 </head>
 <body>
@@ -323,10 +372,23 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
     <p class="hero-desc">Registra tu avistamiento de forma anonima en minutos. La base de datos oficial de RENOU para fenómenos aéreos no identificados.</p>
     <div class="hero-stats">
       <div class="stat"><span class="stat-n" id="hn-total">-</span><span class="stat-l">Casos registrados</span></div>
-      <div class="stat"><span class="stat-n" id="hn-uy">-</span><span class="stat-l">En Uruguay</span></div>
-      <div class="stat"><span class="stat-n" id="hn-media">-</span><span class="stat-l">Con evidencia</span></div>
+      <div class="stat"><span class="stat-n" id="hn-uy">-</span><span class="stat-l">Casos en Uruguay</span></div>
+      <div class="stat"><span class="stat-n" id="hn-media">-</span><span class="stat-l">Cantidad de evidencias</span></div>
     </div>
-    <button class="cta-btn" onclick="goto('form')">REPORTAR AHORA - RENOU F-01</button>
+    <div class="hero-actions">
+      <button class="cta-btn" onclick="goto('form')">REPORTAR AHORA - RENOU F-01</button>
+      <button class="hero-secondary" onclick="goto('mapa')">EXPLORAR MAPA</button>
+      <button class="hero-panel" onclick="goto('panel')"><span aria-hidden="true">&#128272;</span> INGRESO AL PANEL</button>
+    </div>
+  </div>
+  <div class="observatory-entry">
+    <div class="observatory-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="observatory-copy">
+      <div class="observatory-kicker">OBSERVATORIO RENOU</div>
+      <h2>Explorá los fenómenos registrados</h2>
+      <p>Consultá su distribución geográfica, filtrá por fecha y tipo de fenómeno y accedé a los casos publicados.</p>
+    </div>
+    <button class="observatory-link" onclick="goto('mapa')">ABRIR MAPA INTERACTIVO <span aria-hidden="true">&#8594;</span></button>
   </div>
   <div style="padding:1.5rem">
     <div class="page-title">Últimos avistamientos registrados</div>
@@ -1394,6 +1456,14 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+
+<footer class="site-footer">
+  <div class="footer-brand">
+    <span class="footer-mark">RENOU</span>
+    <span>Registro Nacional de OVNIs y UAPs</span>
+  </div>
+  <button class="footer-about" onclick="goto('sobre')">Quiénes somos <span aria-hidden="true">&#8594;</span></button>
+</footer>
 
 <script>
 const SUPABASE_URL='https://utpgxsierjklrqnexeqt.supabase.co';
