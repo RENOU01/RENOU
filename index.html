@@ -1907,8 +1907,18 @@ function renderHome(){
   }else{
     el.innerHTML=rows.map(d=>{
       const media=Array.isArray(d.media_urls)?d.media_urls:[];
-      const imagen=media.find(u=>typeof u==='string'&&/\.(jpg|jpeg|png|webp|gif)(?:[?#].*)?$/i.test(u));
-      const thumb=imagen?'<img src="'+escUrl(imagen)+'" alt="" loading="lazy">':'<span class="recent-thumb-placeholder" aria-hidden="true">RENOU</span>';
+      const imagen=media.map(item=>{
+        if(typeof item==='string')return {url:item,type:''};
+        if(!item||typeof item!=='object')return null;
+        const url=item.url||item.publicUrl||item.public_url||item.signedUrl||item.signed_url||item.href;
+        const type=item.type||item.mime_type||item.mimetype||item.contentType||item.content_type||'';
+        return typeof url==='string'?{url,type}:null;
+      }).filter(Boolean).find(item=>{
+        const path=item.url.split(/[?#]/)[0];
+        return /^image\//i.test(item.type)||/\.(jpg|jpeg|png|webp|gif|avif|bmp|svg)$/i.test(path);
+      });
+      const thumbUrl=imagen?escUrl(imagen.url):'';
+      const thumb=thumbUrl?'<img src="'+thumbUrl+'" alt="" loading="lazy" onerror="this.parentElement.innerHTML=\'<span class=&quot;recent-thumb-placeholder&quot;>RENOU</span>\'">':'<span class="recent-thumb-placeholder" aria-hidden="true">RENOU</span>';
       const fecha=(d.C1||d.fecha||d.created_at||'').substring(0,10);
       const lugar=[d.C4c||d.ciudad,d.C4d||d.depto].filter(Boolean).join(', ');
       const descripcion=(d.descripción||d.descripcion||'Sin descripción').substring(0,58);
@@ -1946,8 +1956,8 @@ let homeMap=null,homeMapMarkers=null;
 function initHomeMap(){
   const node=document.getElementById('home-map');
   if(homeMap||!node||typeof L==='undefined')return;
-  homeMap=L.map(node,{center:[-32.7,-56],zoom:6,zoomControl:false,attributionControl:false,scrollWheelZoom:false});
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Tiles © Esri'}).addTo(homeMap);
+  homeMap=L.map(node,{center:[-32.7,-56],zoom:6,zoomControl:false,attributionControl:true,scrollWheelZoom:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}).addTo(homeMap);
   homeMapMarkers=L.layerGroup().addTo(homeMap);
   homeMap.fitBounds([[-35.05,-58.5],[-30.0,-53.0]],{padding:[8,8]});
   setTimeout(()=>homeMap&&homeMap.invalidateSize(),150);
@@ -1956,7 +1966,9 @@ function refreshHomeMap(){
   if(!homeMap||!homeMapMarkers)return;
   homeMapMarkers.clearLayers();
   pub(DB).forEach(d=>{
-    let lat=Number(d.lat||d.C5la),lon=Number(d.lon||d.C5lo);
+    const rawLat=d.lat??d.C5la,rawLon=d.lon??d.C5lo;
+    if(rawLat===null||rawLat===undefined||rawLon===null||rawLon===undefined||String(rawLat).trim()===''||String(rawLon).trim()==='')return;
+    const lat=Number(rawLat),lon=Number(rawLon);
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
     const marker=L.circleMarker([lat,lon],{radius:5,color:'#d8ffd0',weight:1.2,fillColor:'#39FF14',fillOpacity:.95});
     marker.on('click',()=>openMod(d.id));
