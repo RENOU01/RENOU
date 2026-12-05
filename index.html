@@ -2042,8 +2042,9 @@ function applyMapFilters(){
   }
   let mapped=0,withoutCoords=0,approximate=0;
   data.forEach(d=>{
-    const hasGps=d.C5la!==null&&d.C5la!==undefined&&d.C5la!==''&&d.C5lo!==null&&d.C5lo!==undefined&&d.C5lo!=='';
-    let lat=Number(d.lat||d.C5la),lon=Number(d.lon||d.C5lo);
+    const rawLat=d.lat??d.C5la,rawLon=d.lon??d.C5lo;
+    const hasGps=rawLat!==null&&rawLat!==undefined&&rawLon!==null&&rawLon!==undefined&&String(rawLat).trim()!==''&&String(rawLon).trim()!=='';
+    let lat=hasGps?Number(rawLat):NaN,lon=hasGps?Number(rawLon):NaN;
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
       const deptoName=d.C4d||d.depto||'';const fallback=coordsForDepto(deptoName,d.C4p||'Uruguay');
       lat=fallback[0];lon=fallback[1];
