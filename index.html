@@ -1940,7 +1940,7 @@ function renderHomeChart(){
     const raw=String(c.created_at||'').trim();
     if(!raw)return false;
     // Las fechas sin hora se interpretan como fecha de calendario; timestamps se convierten a Uruguay.
-    const dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    const dateOnly=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(dateOnly)return Number(dateOnly[1])===year&&Number(dateOnly[2])-1===month;
     const d=new Date(raw);
     if(Number.isNaN(d.getTime()))return false;
