@@ -778,6 +778,33 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
  .cc:hover,.ac:hover,.btn-next:hover,.cta-btn:hover,.act-btn:hover{transform:none}
 }
 
+
+/* Galería de evidencias y lectura de expedientes */
+#mod-ov .modal{width:min(94vw,900px);max-height:min(90vh,900px);overflow-y:auto;padding:clamp(16px,2.5vw,26px)}
+#mod-title{font-size:clamp(14px,2vw,19px);line-height:1.4;padding-right:38px;color:#edf6fc}
+#mod-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+#mod-body .dr{min-width:0;display:grid;grid-template-columns:minmax(100px,.36fr) minmax(0,1fr);gap:10px}
+#mod-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#mod-media .mm-item{min-width:0;overflow:hidden;border:1px solid rgba(122,184,245,.24);border-radius:9px;background:#071a2a}
+#mod-media .mm-item img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#061522}
+#mod-media .mm-item video{display:block;width:100%;max-height:420px;background:#000}
+#mod-media .mm-item audio{display:block;width:100%}
+#mod-media .mm-item iframe{display:block}
+#mod-media a{color:#39FF14;text-decoration:underline;text-underline-offset:3px}
+#mod-media a:hover{color:#c8ffbd}
+.cluster-case-open{font:inherit}
+.cluster-case-open:focus-visible{outline:2px solid #39FF14;outline-offset:2px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0b263a!important;color:#e8f4fd!important;border:1px solid rgba(122,184,245,.25)}
+.leaflet-popup-content{margin:12px 14px!important}
+.leaflet-popup-close-button{color:#dceaf4!important}
+@media(max-width:650px){
+ #mod-ov .modal{width:calc(100vw - 18px);max-height:92vh;padding:14px}
+ #mod-body{grid-template-columns:1fr}
+ #mod-body .dr{grid-template-columns:minmax(92px,.32fr) minmax(0,1fr);gap:8px}
+ #mod-media{grid-template-columns:1fr;gap:9px}
+ #mod-media .mm-item img{max-height:340px}
+}
+
 </style>
 </head>
 <body>
