@@ -1931,17 +1931,20 @@ function renderHome(){
 }
 function renderHomeChart(){
   const el=document.getElementById('home-month-chart');if(!el)return;
-  const year=new Date().getFullYear();
+  const zone='America/Montevideo';
+  const yearParts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric'}).formatToParts(new Date());
+  const year=Number(yearParts.find(p=>p.type==='year')?.value);
   const monthNames=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   const counts=monthNames.map((label,month)=>pub(DB).filter(c=>{
     // created_at es la fecha de ingreso; C1 corresponde a la fecha del fenómeno.
     const raw=String(c.created_at||'').trim();
     if(!raw)return false;
-    const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if(iso)return Number(iso[1])===year&&Number(iso[2])-1===month;
+    // Las fechas sin hora se interpretan como fecha de calendario; timestamps se convierten a Uruguay.
+    const dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    if(dateOnly)return Number(dateOnly[1])===year&&Number(dateOnly[2])-1===month;
     const d=new Date(raw);
     if(Number.isNaN(d.getTime()))return false;
-    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Montevideo',year:'numeric',month:'numeric'}).formatToParts(d);
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'numeric'}).formatToParts(d);
     const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));
     return Number(values.year)===year&&Number(values.month)-1===month;
   }).length);
