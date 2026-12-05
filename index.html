@@ -609,6 +609,43 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
  .observatory-month-label{font-size:8px}
 }
 
+
+/* Acabado visual y estados de interacción del Observatorio */
+.observatory-panel{position:relative;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.observatory-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(57,255,20,.0),rgba(57,255,20,.48),rgba(122,184,245,.0));opacity:.72;pointer-events:none}
+.observatory-panel-heading{position:relative;z-index:1;border-bottom:1px solid rgba(141,197,220,.13)}
+.observatory-panel-heading h2{display:flex;align-items:center;gap:8px}
+.observatory-panel-heading h2 span{color:#39FF14;text-shadow:0 0 9px rgba(57,255,20,.28)}
+.observatory-panel-heading button,.observatory-footer button{transition:color .18s ease,transform .18s ease}
+.observatory-panel-heading button:hover,.observatory-footer button:hover{color:#39FF14;transform:translateX(2px)}
+.observatory-stat{position:relative;overflow:hidden;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+.observatory-stat::after{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:#39FF14;opacity:.55}
+.observatory-stat:hover{border-color:rgba(57,255,20,.48);background:linear-gradient(110deg,rgba(12,52,68,.98),rgba(5,29,48,.98));transform:translateY(-1px)}
+.observatory-stat-icon{color:#39FF14;text-shadow:0 0 12px rgba(57,255,20,.22)}
+.observatory-case{position:relative}
+.observatory-case-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease,filter .25s ease}
+.observatory-case:hover .observatory-case-thumb img{transform:scale(1.045);filter:brightness(1.08)}
+.observatory-case-thumb{flex-shrink:0}
+.observatory-map-wrap{position:relative}
+.observatory-map-zoom{z-index:500}
+.observatory-map-zoom button{width:32px;height:32px;border:1px solid rgba(122,184,245,.42);border-radius:6px;background:rgba(7,29,46,.92);color:#eaf5ff;font-size:19px;box-shadow:0 3px 10px rgba(0,0,0,.22);transition:background .18s ease,border-color .18s ease}
+.observatory-map-zoom button:hover{background:#123b50;border-color:#39FF14;color:#39FF14}
+.observatory-footer{position:relative;overflow:hidden}
+.observatory-footer::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#39FF14;opacity:.75}
+.observatory-footer-icon{flex-shrink:0}
+.observatory-primary,.observatory-secondary{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.observatory-primary:hover,.observatory-secondary:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.observatory-primary:focus-visible,.observatory-secondary:focus-visible,.observatory-panel button:focus-visible,.observatory-footer button:focus-visible,.observatory-map-zoom button:focus-visible{outline:2px solid #39FF14;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ .observatory-panel,.observatory-stat,.observatory-case-thumb img,.observatory-primary,.observatory-secondary,.observatory-panel-heading button,.observatory-footer button{transition:none}
+ .observatory-stat:hover,.observatory-primary:hover,.observatory-secondary:hover{transform:none}
+}
+@media(max-width:760px){
+ .observatory-panel::before{height:2px}
+ .observatory-case:hover .observatory-case-thumb img{transform:none}
+ .observatory-stat:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
