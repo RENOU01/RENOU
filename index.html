@@ -653,6 +653,15 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
  .observatory-hero-slogan i{align-self:flex-end;width:100px}
 }
 
+
+/* Lectura y accesibilidad de las tarjetas de casos recientes */
+.observatory-case{cursor:pointer;border-bottom:1px solid rgba(141,197,220,.12);outline:none}
+.observatory-case:last-child{border-bottom:0}
+.observatory-case:focus-visible{outline:2px solid #39FF14;outline-offset:-2px;border-radius:5px}
+.observatory-case-copy time{display:block;font-variant-numeric:tabular-nums;letter-spacing:.35px}
+.observatory-case-copy strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.observatory-case-thumb img{background:#0b263a}
+
 </style>
 </head>
 <body>
@@ -2044,10 +2053,14 @@ function renderHome(){
       });
       const thumbUrl=imagen?escUrl(imagen.url):'';
       const thumb=thumbUrl?'<img src="'+thumbUrl+'" alt="" loading="lazy" onerror="this.parentElement.innerHTML=\'<span class=&quot;recent-thumb-placeholder&quot;>RENOU</span>\'">':'<span class="recent-thumb-placeholder" aria-hidden="true">RENOU</span>';
-      const fecha=(d.C1||d.fecha||d.created_at||'').substring(0,10);
+      const fechaRaw=String(d.C1||d.fecha||d.created_at||'').substring(0,10);
+      const fechaParts=fechaRaw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const fecha=fechaParts?fechaParts[3]+'/'+fechaParts[2]+'/'+fechaParts[1]:fechaRaw;
       const lugar=[d.C4c||d.ciudad,d.C4d||d.depto].filter(Boolean).join(', ');
-      const descripcion=(d.descripción||d.descripcion||'Sin descripción').substring(0,58);
-      return '<article class="observatory-case" onclick="openMod(\''+esc(d.id)+'\')"><div class="observatory-case-copy"><time>'+esc(fecha)+'</time><strong>'+esc(descripcion)+'</strong><span>'+esc(lugar||'Ubicación no indicada')+'</span></div><div class="observatory-case-thumb">'+thumb+'</div></article>';
+      const descripcionCompleta=String(d.descripción||d.descripcion||'Sin descripción').trim();
+      const corte=descripcionCompleta.lastIndexOf(' ',62);
+      const descripcion=descripcionCompleta.length>62?descripcionCompleta.slice(0,corte>35?corte:62)+'…':descripcionCompleta;
+      return '<article class="observatory-case" role="button" tabindex="0" onclick="openMod(\\''+esc(d.id)+'\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();openMod(\\''+esc(d.id)+'\\')}"><div class="observatory-case-copy"><time datetime="'+esc(fechaRaw)+'">'+esc(fecha)+'</time><strong title="'+esc(descripcionCompleta)+'">'+esc(descripcion)+'</strong><span>'+esc(lugar||'Ubicación no indicada')+'</span></div><div class="observatory-case-thumb">'+thumb+'</div></article>';
     }).join('');
   }
   renderHomeChart();
