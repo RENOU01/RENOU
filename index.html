@@ -1001,6 +1001,70 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
  #agrup-grid>*:hover,#invest-pub-grid>*:hover{transform:none}
 }
 
+
+/* RENOU · acabado de formulario de reporte y carga de evidencias */
+#sec-form .form-wrap{max-width:920px}
+#sec-form .steps{align-items:flex-start;gap:0;margin:18px 0 25px;padding:12px 10px 10px;border:1px solid rgba(122,184,245,.17);border-radius:11px;background:linear-gradient(100deg,rgba(12,39,59,.8),rgba(7,27,44,.8))}
+#sec-form .si{position:relative;z-index:0;min-width:58px}
+#sec-form .si:not(:last-child)::after{content:"";position:absolute;z-index:-1;left:calc(50% + 18px);right:calc(-50% + 18px);top:15px;height:1px;background:rgba(122,184,245,.28)}
+#sec-form .si.done:not(:last-child)::after{background:linear-gradient(90deg,#39FF14,rgba(57,255,20,.25))}
+#sec-form .si-circle{width:32px;height:32px;background:#0b263a;border-color:rgba(122,184,245,.32);font-size:10px}
+#sec-form .si.active .si-circle{background:rgba(57,255,20,.12);box-shadow:0 0 0 4px rgba(57,255,20,.06),0 0 16px rgba(57,255,20,.16)}
+#sec-form .si.done .si-circle{background:#39FF14;color:#071827;border-color:#39FF14}
+#sec-form .si-label{font-size:9px;letter-spacing:.35px;color:#91aabd;line-height:1.35}
+#sec-form .si.active .si-label{color:#39FF14}
+#sec-form .sp{position:relative;overflow:hidden}
+#sec-form .sp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#39FF14,rgba(57,255,20,0));opacity:.55}
+#sec-form .sp-title{font-size:13px;letter-spacing:.8px;text-transform:uppercase}
+#sec-form .sp-hint{max-width:760px;font-size:12px;line-height:1.7}
+#sec-form .sp-sub{padding-top:5px;color:#d2e2ed;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+#sec-form .field-row{gap:14px}
+#sec-form .field{min-width:0}
+#sec-form .field input,#sec-form .field select,#sec-form .field textarea{min-height:44px}
+#sec-form .field textarea{min-height:105px}
+#sec-form .field-hint{font-size:10px;line-height:1.55}
+#sec-form .qb{min-height:64px;padding:12px 13px;text-align:left;display:flex;align-items:center;gap:9px;line-height:1.4}
+#sec-form .qb .qi{font-size:17px;flex:0 0 auto}
+#sec-form .qb.sel{box-shadow:inset 0 0 0 1px rgba(57,255,20,.3),0 5px 16px rgba(0,0,0,.12)}
+#sec-form .upload-zone{border:1px dashed rgba(122,184,245,.42);border-radius:11px;padding:clamp(20px,4vw,34px);background:radial-gradient(ellipse at 50% 0,rgba(57,255,20,.055),transparent 65%),rgba(5,23,38,.45)}
+#sec-form .upload-zone:hover,#sec-form .upload-zone.dov{border-color:#39FF14;background:rgba(57,255,20,.055)}
+#sec-form .up-icon{font-size:30px;text-shadow:0 0 14px rgba(57,255,20,.2)}
+#sec-form .prev-grid{gap:9px}
+#sec-form .prev-item{border:1px solid rgba(122,184,245,.25);border-radius:8px;box-shadow:0 5px 14px rgba(0,0,0,.14)}
+#sec-form .prev-item:hover{border-color:rgba(57,255,20,.5)}
+#sec-form .prev-lbl{background:linear-gradient(0deg,rgba(3,15,25,.9),rgba(3,15,25,.48));letter-spacing:.7px}
+#sec-form .prev-rm{width:25px;height:25px;top:5px;right:5px;border:1px solid rgba(255,255,255,.2);background:rgba(5,19,32,.92);font-size:13px}
+#sec-form .review-box{border-color:rgba(122,184,245,.22);border-radius:10px;background:linear-gradient(145deg,rgba(12,39,59,.9),rgba(5,23,38,.9));padding:16px}
+#sec-form .rv{padding:8px 0;border-bottom-color:rgba(122,184,245,.12);line-height:1.5}
+#sec-form .rv-k{min-width:125px;color:#9db6c9;font-size:9px;letter-spacing:.7px;text-transform:uppercase}
+#sec-form .rv-v{font-size:12px;overflow-wrap:anywhere}
+#sec-form .legal-box{border-color:rgba(122,184,245,.2);border-radius:8px;background:rgba(5,23,38,.6);line-height:1.65}
+#sec-form .form-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid rgba(122,184,245,.13)}
+#sec-form .form-nav button{min-width:120px;padding:11px 17px}
+#sec-form .form-nav .btn-next{margin-left:auto}
+#sec-form .btn-next:disabled{opacity:.38;filter:saturate(.3);box-shadow:none;cursor:not-allowed}
+#sec-form .btn-back{background:rgba(9,32,50,.8)}
+#sec-form #suc{border:1px solid rgba(57,255,20,.35);border-radius:12px;background:radial-gradient(ellipse at 50% 0,rgba(57,255,20,.09),transparent 65%),linear-gradient(145deg,#0d2b42,#071c2d);padding:clamp(18px,3vw,30px);box-shadow:0 16px 38px rgba(0,0,0,.2)}
+#sec-form #suc-id{display:inline-block;padding:9px 13px;border:1px solid rgba(57,255,20,.3);border-radius:7px;background:rgba(57,255,20,.07);font-family:'Orbitron',monospace;letter-spacing:1px;color:#39FF14}
+@media(max-width:760px){
+ #sec-form .steps{overflow-x:auto;justify-content:flex-start;padding:10px 8px}
+ #sec-form .si{flex:0 0 68px;min-width:68px}
+ #sec-form .si:not(:last-child)::after{left:50px;right:-18px}
+ #sec-form .si-label{font-size:8px}
+ #sec-form .field-row{grid-template-columns:1fr;gap:0}
+ #sec-form .qb{min-height:56px}
+ #sec-form .form-nav{position:sticky;bottom:8px;z-index:8;background:rgba(5,19,32,.96);backdrop-filter:blur(12px);border:1px solid rgba(122,184,245,.2);border-radius:9px;padding:9px;margin:18px -4px 0}
+ #sec-form .form-nav button{min-width:0;flex:1}
+ #sec-form .rv{gap:8px}
+ #sec-form .rv-k{min-width:102px}
+}
+@media(max-width:380px){
+ #sec-form .si{flex-basis:61px;min-width:61px}
+ #sec-form .si:not(:last-child)::after{left:47px;right:-14px}
+ #sec-form .sp{padding:13px}
+ #sec-form .rv-k{min-width:88px;font-size:8px}
+}
+
 </style>
 </head>
 <body>
