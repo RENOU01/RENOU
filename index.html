@@ -1196,6 +1196,11 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
   }
 }
 
+
+/* Icono claro para el encabezado de estadísticas */
+#sec-home .stats-heading-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;vertical-align:-4px;margin-right:5px;color:#39FF14}
+#sec-home .stats-heading-icon svg{display:block;width:100%;height:100%}
+
 </style>
 </head>
 <body>
@@ -1258,7 +1263,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     </section>
 
     <section class="observatory-panel chart-panel">
-      <header class="observatory-panel-heading"><h2><span aria-hidden="true">▥</span> Estadísticas</h2></header>
+      <header class="observatory-panel-heading"><h2><span class="stats-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/><path d="M2 20h20"/></svg></span> Estadísticas</h2></header>
       <div class="observatory-chart-title">Actividad en el registro</div>
       <div id="home-month-chart" class="observatory-month-chart" aria-label="Actividad mensual del registro"></div>
     </section>
