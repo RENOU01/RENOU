@@ -1106,6 +1106,47 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
  background-blend-mode:normal!important
 }
 
+
+/* FIX DEFINITIVO: usar el PNG original de alta resolución, sin estirar ni capas */
+#sec-home .observatory-hero{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:16/9!important;
+  padding:0!important;
+  border-radius:0 0 12px 12px!important;
+  background-color:#06182a!important;
+  background-image:url("Polish_20261205_232501337.png")!important;
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-blend-mode:normal!important;
+  filter:none!important;
+  opacity:1!important;
+}
+#sec-home .observatory-hero::before,
+#sec-home .observatory-hero::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  opacity:0!important;
+}
+#sec-home .observatory-hero-copy,
+#sec-home .observatory-hero-map,
+#sec-home .observatory-hero-slogan{
+  display:none!important;
+}
+@media(max-width:760px){
+  #sec-home .observatory-hero{
+    aspect-ratio:16/9!important;
+    min-height:0!important;
+    padding:0!important;
+    background-size:cover!important;
+    background-position:center center!important;
+  }
+}
+
 </style>
 </head>
 <body>
