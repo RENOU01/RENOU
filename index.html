@@ -1240,6 +1240,55 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
   #nav-burger{z-index:2210}
 }
 
+
+/* Ajuste definitivo del menú móvil RENOU */
+@media (max-width:860px){
+  .nav{
+    position:sticky!important;
+    top:0!important;
+    z-index:2300!important;
+    isolation:isolate!important;
+  }
+  #nav-links{
+    display:none!important;
+    position:fixed!important;
+    top:54px!important;
+    right:0!important;
+    left:auto!important;
+    width:min(72vw,280px)!important;
+    max-width:calc(100vw - 24px)!important;
+    height:calc(100dvh - 54px)!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:12px 0!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:0!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    background:#0D1F30!important;
+    opacity:1!important;
+    transform:none!important;
+    visibility:visible!important;
+    pointer-events:none!important;
+    z-index:2302!important;
+    border-left:1px solid rgba(57,255,20,.22)!important;
+    box-shadow:-8px 8px 24px rgba(0,0,0,.35)!important;
+  }
+  #nav-links.open{
+    display:flex!important;
+    pointer-events:auto!important;
+  }
+  #nav-scrim{
+    z-index:2200!important;
+    background:rgba(5,12,20,.38)!important;
+  }
+  #nav-burger{
+    position:relative!important;
+    z-index:2303!important;
+  }
+}
+
 </style>
 </head>
 <body>
