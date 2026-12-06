@@ -1094,6 +1094,17 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
  #sec-home .observatory-hero{aspect-ratio:16 / 9;min-height:0!important;padding:0!important;background-size:100% 100%!important;background-position:center center!important}
 }
 
+
+/* Eliminar cualquier capa de oscurecimiento o textura sobre la imagen Observatorio */
+#sec-home .observatory-hero::before,
+#sec-home .observatory-hero::after{
+ content:none!important;display:none!important;background:none!important;opacity:0!important
+}
+#sec-home .observatory-hero{
+ filter:none!important;opacity:1!important;mix-blend-mode:normal!important;
+ background-blend-mode:normal!important
+}
+
 </style>
 </head>
 <body>
