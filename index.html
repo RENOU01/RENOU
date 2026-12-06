@@ -1147,6 +1147,24 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
   }
 }
 
+
+/* Imagen del encabezado: conservar proporción original en móvil y escritorio */
+#sec-home img.observatory-hero{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  aspect-ratio:auto!important;
+  min-height:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0 0 12px 12px!important;
+  background:none!important;
+}
+
 </style>
 </head>
 <body>
@@ -1177,29 +1195,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 
 <!-- HOME · DISEÑO OBSERVATORIO APROBADO -->
 <section id="sec-home" class="section active">
-  <div class="observatory-hero">
-    <div class="observatory-hero-copy">
-      <h1>Registro Nacional<br>de <em>OVNIs y UAPs</em></h1>
-      <p>Un registro sistemático para documentar,<br class="desktop-break"> analizar y estudiar fenómenos aéreos no identificados.</p>
-      <div class="observatory-hero-actions">
-        <button class="observatory-primary" onclick="goto('form')"><span aria-hidden="true">◉</span> Reportar Avistamiento <b>›</b></button>
-        <button class="observatory-secondary" onclick="goto('casos')"><span aria-hidden="true">⌕</span> Explorar Casos <b>›</b></button>
-      </div>
-    </div>
-    <div class="observatory-hero-map" aria-hidden="true">
-      <svg viewBox="0 0 300 390" role="presentation">
-        <defs><filter id="heroMapGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-        <path class="hero-uy-outline" d="M83 12 L116 18 139 9 165 22 190 17 209 36 237 42 251 67 269 87 262 112 281 133 267 156 275 178 256 201 260 223 243 246 230 269 214 288 194 311 177 330 154 345 135 367 109 359 88 344 67 333 49 315 38 292 25 273 19 247 27 224 15 204 22 180 13 157 24 134 19 111 34 89 38 66 54 46 59 25 Z"/>
-        <g class="hero-uy-divisions">
-          <path d="M34 89 L91 98 139 83 190 91 251 67 M24 134 L79 145 125 129 179 137 267 112 M22 180 L76 190 119 176 170 185 275 178 M27 224 L83 230 128 215 177 225 256 201 M38 292 L91 278 139 286 194 311 M59 25 L73 76 79 145 76 190 83 230 67 333 M116 18 L123 72 125 129 119 176 128 215 139 286 135 367 M165 22 L169 82 179 137 170 185 177 225 177 330 M209 36 L207 94 218 149 213 197 214 288"/>
-        </g>
-        <g class="hero-uy-points" filter="url(#heroMapGlow)">
-          <circle cx="72" cy="83" r="4"/><circle cx="139" cy="72" r="4"/><circle cx="208" cy="103" r="4"/><circle cx="95" cy="147" r="4"/><circle cx="157" cy="166" r="4"/><circle cx="232" cy="187" r="4"/><circle cx="75" cy="221" r="4"/><circle cx="136" cy="245" r="4"/><circle cx="194" cy="259" r="4"/><circle cx="105" cy="304" r="4"/><circle cx="158" cy="329" r="4"/>
-        </g>
-      </svg>
-    </div>
-    <div class="observatory-hero-slogan" aria-label="Observar, investigar, comprender"><span>Observar</span><span>Investigar</span><span>Comprender</span><i></i></div>
-  </div>
+  <img class="observatory-hero" src="Polish_20261205_232501337.png" alt="Observatorio RENOU — Registro Nacional de OVNIs y UAPs">
 
   <div class="observatory-stats">
     <article class="observatory-stat">
