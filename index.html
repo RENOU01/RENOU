@@ -2086,13 +2086,13 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div id="tab-invest" style="display:none">
         <div class="panel-bar" style="margin-top:.5rem">
           <span style="font-size:12px;color:#8BA3BC">Gestión de usuarios del Panel RENOU</span>
-          <button class="act-btn act-publish" style="min-width:0;padding:9px 16px;font-size:10px" onclick="openInvestModal()">+ Nuevo investigador</button>
+          <button id="invest-add-btn" class="act-btn act-publish" style="min-width:0;padding:9px 16px;font-size:10px" onclick="openInvestModal()">+ Nuevo investigador</button>
         </div>
         <div class="table-wrap">
           <table class="ptable">
             <thead>
               <tr>
-                <th>Nombre</th><th>Rol</th><th>Grupo</th><th>Email</th><th>Teléfono</th><th>Admin</th><th>Activo</th><th>Accion</th>
+                <th>Nombre</th><th>Rol</th><th>Grupo</th><th>Email</th><th>Teléfono</th><th>Admin</th><th>Activo</th><th id="invest-action-th">Accion</th>
               </tr>
             </thead>
             <tbody id="invest-body"></tbody>
@@ -3227,7 +3227,8 @@ function puedeGestiónar(){return panelIsAdmin;}
 function switchPanelTab(tab){
   if(tab==='ai-research'&&(!panelSession||!panelIsActiveInvestigator)){alert('RENOU AI está disponible únicamente para investigadores activos con sesión iniciada.');return;}
   if(tab==='backup'&&!panelIsAdmin){alert('Acceso restringido: el backup integral solo está disponible para cuentas con permiso de Administrador. Solicitá que se habilite es_admin en tu registro de investigadores.');return;}
-  if(['invest','agrup','log','ai','backup'].includes(tab)&&!panelIsAdmin){alert('Esta sección está disponible únicamente para administradores.');return;}
+  if(tab==='invest'&&!(panelIsAdmin||panelRol==='Coordinador')){alert('El directorio completo de investigadores está reservado a coordinadores y administradores.');return;}
+  if(['agrup','log','ai','backup'].includes(tab)&&!panelIsAdmin){alert('Esta sección está disponible únicamente para administradores.');return;}
   ['casos','ai-research','invest','agrup','log','backup','ai'].forEach(t=>{
     const el=document.getElementById('tab-'+t);
     if(el)el.style.display=tab===t?'block':'none';
@@ -3282,13 +3283,19 @@ function onLoginSuccess(){
     .then(({data})=>{
       if(data&&data.nombre&&data.activo===true){
         panelNombre=data.nombre;
-        panelIsAdmin=data.es_admin||false;
+        panelIsAdmin=data.es_admin===true||data.rol==='Administrador';
         panelIsActiveInvestigator=data.activo===true;
         if(aiResearchBtn)aiResearchBtn.style.display=panelIsActiveInvestigator?'inline-block':'none';
         panelRol=data.rol||'Investigador';
         document.getElementById('panel-email').textContent=data.nombre+' ('+data.rol+')';
         const badge=document.getElementById('panel-rol-badge');
         if(badge)badge.textContent=data.rol||'Investigador';
+        const investBtn=document.getElementById('tab-invest-btn');
+        if(investBtn)investBtn.style.display=(panelIsAdmin||data.rol==='Coordinador')?'inline-block':'none';
+        const investAddBtn=document.getElementById('invest-add-btn');
+        if(investAddBtn)investAddBtn.style.display=panelIsAdmin?'inline-block':'none';
+        const investActionHead=document.getElementById('invest-action-th');
+        if(investActionHead)investActionHead.style.display=panelIsAdmin?'table-cell':'none';
         if(panelIsAdmin){
           document.getElementById('tab-invest-btn').style.display='inline-block';
           document.getElementById('tab-agrup-btn').style.display='inline-block';
@@ -3306,9 +3313,19 @@ function onLoginSuccess(){
 
 async function loadPanelData(){
   try{
-    const{data,error}=await sb.from('avistamientos').select('*').order('created_at',{ascending:false});
-    if(error)throw error;
-    panelData=(data||[]).map(normalizarCaso);
+    const pageSize=500;
+    let desde=0, todos=[];
+    while(true){
+      const{data,error}=await sb.from('avistamientos').select('*')
+        .order('created_at',{ascending:false}).order('id',{ascending:true})
+        .range(desde,desde+pageSize-1);
+      if(error)throw error;
+      const pagina=data||[];
+      todos=todos.concat(pagina);
+      if(pagina.length<pageSize)break;
+      desde+=pageSize;
+    }
+    panelData=todos.map(normalizarCaso);
   }catch(e){
     toast('Error cargando casos: '+(e.message||''),true);
     panelData=[];
@@ -3714,7 +3731,8 @@ async function loadInvestigadores(){
 
 function renderInvestTable(){
   const tbody=document.getElementById('invest-body');
-  if(!investData.length){tbody.innerHTML='<tr><td colspan="7" style="color:#8BA3BC;text-align:center">Sin investigadores registrados</td></tr>';return;}
+  const colspan=panelIsAdmin?8:7;
+  if(!investData.length){tbody.innerHTML='<tr><td colspan="'+colspan+'" style="color:#8BA3BC;text-align:center">Sin investigadores registrados</td></tr>';return;}
   tbody.innerHTML=investData.map(d=>`
     <tr style="opacity:${d.activo?1:.4}">
       <td>${esc(d.nombre)}</td>
@@ -3724,7 +3742,7 @@ function renderInvestTable(){
       <td>${esc(d.teléfono||'--')}</td>
       <td>${d.es_admin?'<span class="pub-yes">Si</span>':'No'}</td>
       <td>${d.activo?'<span class="pub-yes">Si</span>':'<span class="pub-no">No</span>'}</td>
-      <td><button class="act-btn act-publish" style="min-width:0;padding:6px 12px;font-size:9px" onclick="openInvestModal('${esc(d.id)}')">Editar</button></td>
+      ${panelIsAdmin?'<td><button class="act-btn act-publish" style="min-width:0;padding:6px 12px;font-size:9px" onclick="openInvestModal(\''+esc(d.id)+'\')">Editar</button></td>':''}
     </tr>`).join('');
 }
 
