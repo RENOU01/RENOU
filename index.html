@@ -2410,7 +2410,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 <script>
 const SUPABASE_URL='https://utpgxsierjklrqnexeqt.supabase.co';
 const SUPABASE_KEY='sb_publishable_9pLLVw8YfmUq1n0ll7fi2Q_Emtpc90e';
-let sb=null,isCfg=false,DB=[];
+let sb=null,sbPublic=null,isCfg=false,DB=[];
 const DEMO=[
   {id:'RENOU-2025-000001',created_at:'2025-03-12T22:15:00',tipo:'LP',A1:'anónimo',C1:'2025-03-12',C2:'22:15',C4p:'Uruguay',C4d:'Montevideo',C4c:'Montevideo',D1:['LP'],D2:['Verde'],D3:'1',D4:['Lineal','Desaparicion instantanea'],D5:'No',E1:'Despejado',E2:'Excelente',E3:'menos10s',F1:'No',descripción:'Esfera luminosa verde brillante sobre el Rio de la Plata. Se movia en silencio a baja altura y desaparecio hacia el suroeste en fracciones de segundo.',lat:-34.9058,lon:-56.1913,anónimo:true,media_urls:[],estado:'EI-3 En investigación',ce:'CE-C',ie:'IE-3',publicado:true},
   {id:'RENOU-2025-000002',created_at:'2025-01-28T20:40:00',tipo:'OS',A1:'identificado',C1:'2025-01-28',C2:'20:40',C4p:'Uruguay',C4d:'Salto',C4c:'Salto',D1:['TR'],D2:['Blanco'],D3:'1',D4:['Estatico'],D5:'No',E1:'Despejado',E2:'Excelente',E3:'5-15m',F1:'2',descripción:'Objeto triangular completamente estatico durante varios minutos. Tres luces blancas en los vertices y una roja parpadeante en el centro. Sin sonido alguno.',lat:-31.38,lon:-57.96,anónimo:false,media_urls:[],estado:'EI-2 En evaluación',ce:'CE-B',ie:'IE-4',publicado:true},
@@ -2488,6 +2488,7 @@ async function initApp(){
     isCfg=true;
     if(!window.supabase||!window.supabase.createClient){setDBStatus('No se pudo cargar la biblioteca de conexión con la base de datos. Verificá tu conexión e intentá recargar.', 'error');DB=[];renderStats();renderHome();renderCasos(DB,'todos');return;}
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    sbPublic=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
     setDBStatus('Conectando con la base de datos de RENOU…','loading');
     await loadDB();
     initKeepAlive();
@@ -4003,8 +4004,9 @@ async function loadInvestigadoresPúblicos(){
     return;
   }
   try{
-    const{data,error}=await sb.from('investigadores')
-      .select('nombre,rol,grupo,email_contacto,foto_url,orden')
+    const directorioClient=sbPublic||sb;
+    const{data,error}=await directorioClient.from('investigadores_publicos')
+      .select('nombre,rol,grupo,foto_url,orden')
       .eq('activo',true)
       .order('orden',{ascending:true})
       .order('nombre',{ascending:true});
