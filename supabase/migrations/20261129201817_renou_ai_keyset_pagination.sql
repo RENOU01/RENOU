@@ -5,10 +5,15 @@
 
 begin;
 
+drop function if exists public.renou_ai_get_cases_page(uuid, integer, text);
+drop function if exists public.renou_ai_get_cases_page(uuid, integer, text, text);
+
 create or replace function public.renou_ai_get_cases_page(
   p_user_id uuid default null,
   p_limit integer default 50,
-  p_after_id text default null
+  p_after_id text default null,
+  p_until_id text default null,
+  p_snapshot_created_at timestamptz default null
 )
 returns jsonb
 language plpgsql
@@ -87,12 +92,14 @@ begin
         'I3', a."I3",
         'I4', a."I4",
         'J1', a."J1",
-        'video_link', a.video_link,
+        'video_available', nullif(btrim(a.video_link), '') is not null,
         'media_count', coalesce(cardinality(a.media_urls), 0)
       )) as case_data
     from public.avistamientos a
     where (a.publicado is true or v_is_active_investigator is true)
       and (p_after_id is null or a.id > p_after_id)
+      and (p_until_id is null or a.id <= p_until_id)
+      and (p_snapshot_created_at is null or a.created_at <= p_snapshot_created_at)
     order by a.id asc
     limit p_limit + 1
   ),
@@ -119,9 +126,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.renou_ai_get_cases_page(uuid, integer, text)
+revoke all on function public.renou_ai_get_cases_page(uuid, integer, text, text, timestamp with time zone)
   from public, anon, authenticated;
-grant execute on function public.renou_ai_get_cases_page(uuid, integer, text)
+grant execute on function public.renou_ai_get_cases_page(uuid, integer, text, text, timestamp with time zone)
   to service_role;
 
 commit;
