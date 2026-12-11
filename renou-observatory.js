@@ -17,34 +17,66 @@ function initAircraftMap(){
  aircraftLayer=L.layerGroup().addTo(aircraftMap);
 }
 function renderAircraft(){
- const {name,coords}=observer(),list=$('renou-aircraft-list'),count=$('renou-aircraft-count');
+ const {coords}=observer(),list=$('renou-aircraft-list'),count=$('renou-aircraft-count');
  if(aircraftMap)aircraftMap.setView(coords,6);
  if(aircraftLayer)aircraftLayer.clearLayers();
- const nearby=aircraftCache.filter(a=>a.lat!==null&&a.lon!==null&&Math.hypot((a.lat-coords[0])*111,(a.lon-coords[1])*92)<350).sort((a,b)=>(a.distance||0)-(b.distance||0));
- if(count)count.textContent=nearby.length+' aeronaves en un radio aproximado de 350 km';
- if(aircraftLayer)aircraftCache.forEach(a=>{
-  if(a.lat===null||a.lon===null)return;
+ const nearby=aircraftCache
+  .filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon))
+  .map(a=>({...a,distance:Math.hypot((a.lat-coords[0])*111.2,(a.lon-coords[1])*92.0)}))
+  .filter(a=>a.distance<=350)
+  .sort((a,b)=>a.distance-b.distance);
+ if(count)count.textContent=nearby.length+' aeronaves con posición dentro de 350 km aprox.';
+ nearby.forEach(a=>{
+  if(!aircraftLayer)return;
   const marker=L.circleMarker([a.lat,a.lon],{radius:5,color:'#b8e7ff',weight:1,fillColor:'#39a9ff',fillOpacity:.9});
-  marker.bindPopup('<b>'+esc(a.callsign||a.icao)+'</b><br>'+esc(a.country)+'<br>Altitud: '+(a.alt===null?'--':Math.round(a.alt)+' m')+'<br>Velocidad: '+(a.speed===null?'--':Math.round(a.speed*3.6)+' km/h')+'<br>Rumbo: '+(a.heading===null?'--':Math.round(a.heading)+'°'));
+  const ago=Number.isFinite(a.seen_seconds)?'\nÚltima posición: '+Math.round(a.seen_seconds)+' s':'';
+  marker.bindPopup('<b>'+esc(a.callsign||a.icao)+'</b><br>'+esc(a.registration||a.aircraft_type||'Identificación parcial')+
+   '<br>Altitud: '+(a.altitude_m===null?'--':Math.round(a.altitude_m)+' m')+
+   '<br>Velocidad: '+(a.speed_kmh===null?'--':Math.round(a.speed_kmh)+' km/h')+
+   '<br>Rumbo: '+(a.heading===null?'--':Math.round(a.heading)+'°')+
+   '<br>Distancia al centro: '+Math.round(a.distance)+' km'+
+   (ago?'<br>'+ago.slice(1):''));
   marker.addTo(aircraftLayer);
  });
- if(list)list.innerHTML=nearby.length?nearby.slice(0,18).map(a=>'<div class="renou-ob-row"><strong>'+esc(a.callsign||a.icao)+'</strong><small>'+esc(a.country)+' · '+(a.alt===null?'Alt. --':Math.round(a.alt)+' m')+' · '+(a.speed===null?'Vel. --':Math.round(a.speed*3.6)+' km/h')+' · '+(a.heading===null?'Rumbo --':Math.round(a.heading)+'°')+'</small></div>').join(''):'<div class="renou-ob-empty">No hay aeronaves con posición ADS-B en el radio seleccionado, o la fuente no entregó datos.</div>';
+ if(list)list.innerHTML=nearby.length?nearby.slice(0,24).map(a=>'<div class="renou-ob-row"><strong>'+esc(a.callsign||a.icao)+'</strong><small>'+
+  esc(a.registration||a.aircraft_type||'')+' · '+(a.altitude_m===null?'Alt. --':Math.round(a.altitude_m)+' m')+
+  ' · '+(a.speed_kmh===null?'Vel. --':Math.round(a.speed_kmh)+' km/h')+
+  ' · '+(a.heading===null?'Rumbo --':Math.round(a.heading)+'°')+
+  ' · '+Math.round(a.distance)+' km</small></div>').join(''):
+  '<div class="renou-ob-empty">No hay aeronaves detectadas en el radio seleccionado. Esto no descarta vuelos sin ADS-B o fuera de cobertura.</div>';
 }
 async function loadAircraft(force=false){
  if(aircraftBusy)return;
  if(!force&&Date.now()-lastAircraftAt<AIRCRAFT_TTL){renderAircraft();return;}
  aircraftBusy=true;
- const status=$('renou-aircraft-status');if(status)status.textContent='Consultando estados ADS-B de OpenSky…';
+ const status=$('renou-aircraft-status'),button=$('renou-aircraft-refresh');
+ if(button)button.disabled=true;
+ if(status)status.textContent='Consultando fuente ADS-B a través del servidor RENOU…';
  try{
-  const q=new URLSearchParams({lamin:'-36',lamax:'-29.5',lomin:'-59.5',lomax:'-52.5'});
-  const res=await fetch('https://opensky-network.org/api/states/all?'+q,{headers:{Accept:'application/json'},cache:'no-store'});
-  if(!res.ok)throw new Error('OpenSky respondió HTTP '+res.status);
-  const data=await res.json();
-  aircraftCache=(data.states||[]).filter(s=>Number.isFinite(s[5])&&Number.isFinite(s[6])).map(s=>({icao:s[0],callsign:String(s[1]||'').trim(),country:s[2]||'País no informado',lon:s[5],lat:s[6],alt:Number.isFinite(s[7])?s[7]:null,speed:Number.isFinite(s[9])?s[9]:null,heading:Number.isFinite(s[10])?s[10]:null,seen:s[4]||data.time}));
+  const {coords}=observer();
+  const q=new URLSearchParams({lat:coords[0].toFixed(4),lon:coords[1].toFixed(4)});
+  const endpoint='https://utpgxsierjklrqnexeqt.supabase.co/functions/v1/renou-aircraft?'+q;
+  const res=await fetch(endpoint,{method:'GET',headers:{Accept:'application/json'},cache:'no-store',mode:'cors'});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||('Servicio RENOU respondió HTTP '+res.status));
+  if(!Array.isArray(data.aircraft))throw new Error('La fuente respondió sin una lista de aeronaves válida.');
+  aircraftCache=data.aircraft.map(a=>({
+   icao:String(a.icao||''),callsign:String(a.callsign||'').trim(),registration:String(a.registration||''),
+   aircraft_type:String(a.aircraft_type||''),lat:Number(a.lat),lon:Number(a.lon),
+   altitude_m:Number.isFinite(a.altitude_m)?a.altitude_m:null,
+   speed_kmh:Number.isFinite(a.speed_kmh)?a.speed_kmh:null,
+   heading:Number.isFinite(a.heading)?a.heading:null,
+   seen_seconds:Number.isFinite(a.seen_seconds)?a.seen_seconds:null
+  })).filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon));
   lastAircraftAt=Date.now();renderAircraft();
-  if(status)status.textContent='Datos recibidos: '+aircraftCache.length+' aeronaves con posición · '+new Date((data.time||Date.now()/1000)*1000).toLocaleString('es-UY')+'. Actualización limitada a 15 minutos.';
- }catch(e){if(status)status.textContent='No fue posible consultar ADS-B: '+e.message+'. Puede haber límites de acceso o falta de cobertura.';}
- finally{aircraftBusy=false;}
+  const stamp=data.fetched_at?new Date(data.fetched_at).toLocaleString('es-UY'):'hora no informada';
+  const cache=res.headers.get('X-RENOU-Cache')==='HIT'?' · caché':'';
+  if(status)status.textContent='Fuente: '+(data.source||'ADS-B')+' · actualización '+stamp+cache+'. Los datos dependen de la cobertura ADS-B.';
+ }catch(e){
+  if(status)status.textContent='No fue posible consultar aeronaves: '+e.message+'. Reintentá más tarde; la cobertura puede ser incompleta.';
+ }finally{
+  aircraftBusy=false;if(button)button.disabled=false;
+ }
 }
 function skyPositions(date,lat,lon){
  if(!window.Astronomy)throw new Error('No se cargó el motor astronómico.');
@@ -59,23 +91,26 @@ function skyPositions(date,lat,lon){
 }
 function drawSky(items){
  const c=$('renou-sky-canvas');if(!c)return;
- const w=c.clientWidth||600,h=Math.max(260,Math.min(360,w*.58)),dpr=window.devicePixelRatio||1;
- c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';
- const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
- const cx=w/2,cy=h-18,r=Math.min(w*.43,h-34);
+ const w=Math.max(280,c.clientWidth||600),h=Math.max(280,Math.min(420,w*.82)),dpr=window.devicePixelRatio||1;
+ c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px';
+ const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ const cx=w/2,cy=h/2,r=Math.min(w,h)*.39;
  ctx.clearRect(0,0,w,h);
- ctx.strokeStyle='rgba(57,255,20,.4)';ctx.lineWidth=1;
- [1,.66,.33].forEach(k=>{ctx.beginPath();ctx.arc(cx,cy,r*k,Math.PI,Math.PI*2);ctx.stroke();});
- ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.stroke();
- ctx.fillStyle='#9ab1c4';ctx.font='11px Inter';ctx.textAlign='center';
- ctx.fillText('N',cx,cy-r-7);ctx.fillText('O',cx+r+9,cy+4);ctx.fillText('S',cx,cy+14);ctx.fillText('E',cx-r-9,cy+4);
+ ctx.strokeStyle='rgba(57,255,20,.42)';ctx.lineWidth=1;
+ [1,.66,.33].forEach(k=>{ctx.beginPath();ctx.arc(cx,cy,r*k,0,Math.PI*2);ctx.stroke();});
+ ctx.beginPath();ctx.moveTo(cx-r-12,cy);ctx.lineTo(cx+r+12,cy);ctx.moveTo(cx,cy-r-12);ctx.lineTo(cx,cy+r+12);ctx.stroke();
+ ctx.fillStyle='#9ab1c4';ctx.font='11px Inter';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText('N',cx,cy-r-16);ctx.fillText('E',cx+r+16,cy);ctx.fillText('S',cx,cy+r+16);ctx.fillText('O',cx-r-16,cy);
  const names={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
- items.filter(x=>x.alt>=0).forEach(x=>{
-  const a=x.az*Math.PI/180,rr=r*(90-x.alt)/90,px=cx+rr*Math.sin(a),py=cy-rr*Math.cos(a);
-  ctx.beginPath();ctx.fillStyle=x.body==='Sun'?'#ffc94d':x.body==='Moon'?'#e7edf4':'#65d8ff';ctx.arc(px,py,x.body==='Sun'||x.body==='Moon'?5:3.5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#e8f4fd';ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText(names[x.body],px+7,py-5);
+ items.filter(x=>Number.isFinite(x.alt)&&x.alt>=0).forEach(x=>{
+  const az=x.az*Math.PI/180,rr=r*(90-x.alt)/90,px=cx+rr*Math.sin(az),py=cy-rr*Math.cos(az);
+  ctx.beginPath();ctx.fillStyle=x.body==='Sun'?'#ffc94d':x.body==='Moon'?'#e7edf4':'#65d8ff';
+  ctx.arc(px,py,x.body==='Sun'||x.body==='Moon'?5:3.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e8f4fd';ctx.font='10px Inter';ctx.textAlign='left';ctx.textBaseline='bottom';
+  ctx.fillText(names[x.body]||x.body,px+7,py-4);
  });
- ctx.fillStyle='#8ba3bc';ctx.font='10px Inter';ctx.textAlign='center';ctx.fillText('Representación azimutal · horizonte 0° · no está a escala angular',cx, h-2);
+ ctx.fillStyle='#8ba3bc';ctx.font='10px Inter';ctx.textAlign='center';ctx.textBaseline='top';
+ ctx.fillText('Cenit al centro · horizonte en el círculo · azimut desde el norte',cx,h-13);
 }
 function renderSky(){
  const {name,coords}=observer(),date=new Date(),out=$('renou-sky-status'),list=$('renou-sky-list');
