@@ -1409,11 +1409,14 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
         <p id="renou-aircraft-status" class="renou-ob-status" role="status" aria-live="polite">Datos ADS-B en carga…</p>
         <p class="renou-ob-note">Solo muestra aeronaves que transmiten y son recibidas por OpenSky. La cobertura puede ser incompleta. Es información actual, no reconstruye vuelos de fechas pasadas.</p>
       </div>
-      <div class="renou-ob-panel"><h3>CARTA ASTRONÓMICA LOCAL</h3>
-        <canvas id="renou-sky-canvas" class="renou-sky-canvas" aria-label="Posición de Sol, Luna y planetas sobre el horizonte"></canvas>
-        <div id="renou-sky-list" class="renou-ob-list"></div>
+      <div class="renou-ob-panel renou-sky-panel"><h3>CARTA ASTRONÓMICA LOCAL</h3>
+        <p class="renou-sky-intro">Así se distribuyen los astros en el cielo desde la ubicación elegida. El centro representa el punto directamente sobre tu cabeza; el borde, el horizonte.</p>
+        <div class="renou-sky-legend"><span><i class="renou-sky-key sun"></i>Sol</span><span><i class="renou-sky-key moon"></i>Luna</span><span><i class="renou-sky-key planet"></i>Planetas</span></div>
+        <canvas id="renou-sky-canvas" class="renou-sky-canvas" aria-label="Carta del cielo: norte arriba, este a la derecha, sur abajo y oeste a la izquierda. El centro es el cenit y el borde el horizonte."></canvas>
+        <div class="renou-sky-scale"><span>Centro: 90° (cenit)</span><span>Borde: 0° (horizonte)</span></div>
+        <div id="renou-sky-list" class="renou-ob-list renou-sky-list"></div>
         <p id="renou-sky-status" class="renou-ob-status" role="status" aria-live="polite"></p>
-        <p class="renou-ob-note">Posiciones calculadas para la ubicación seleccionada y la hora actual. Carta orientativa, no sustituye una carta celeste calibrada.</p>
+        <p class="renou-ob-note">“Sobre horizonte” significa que el astro está geométricamente sobre el horizonte; no garantiza que pueda verse a simple vista. El Sol puede impedir la observación de otros astros.</p>
       </div>
     </div>
     <p class="renou-ob-note">Fuentes: OpenSky Network (ADS-B) y Astronomy Engine. No todas las aeronaves transmiten o son recibidas.</p>
