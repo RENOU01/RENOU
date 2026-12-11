@@ -4707,13 +4707,13 @@ Total: ${info.totalRestaurable}. Los IDs existentes serán actualizados y los nu
 // VACIAR BASE DE DATOS
 async function vaciarBaseDatos(){
   const msg=document.getElementById('vaciar-msg');
-  const confirm1=confirm('ATENCION: Esta accion eliminara TODOS los casos de la base de datos permanentemente.
+  const confirm1=confirm(`ATENCION: Esta accion eliminara TODOS los casos de la base de datos permanentemente.
 
-¿Estas seguro que queres continuar?');
+¿Estas seguro que queres continuar?`);
   if(!confirm1)return;
-  const confirm2=confirm('SEGUNDA CONFIRMACION requerida.
+  const confirm2=confirm(`SEGUNDA CONFIRMACION requerida.
 
-Escribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.');
+Escribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.`);
   if(!confirm2)return;
   const palabra=window.prompt('Escribe CONFIRMAR para continuar:');
   if(palabra!=='CONFIRMAR'){msg.style.color='#FF4136';msg.textContent='Operación cancelada.';return;}
