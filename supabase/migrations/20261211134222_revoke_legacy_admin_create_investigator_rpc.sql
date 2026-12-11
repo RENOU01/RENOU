@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.admin_crear_investigador(text,text,text,text,text,text,boolean) FROM authenticated;
