@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "renou-observatory.js"
       - ".github/workflows/renou-html-syntax.yml"
   pull_request:
     branches: [main]
@@ -46,6 +47,7 @@ jobs:
           for file in /tmp/renou-inline-*.js; do
             node --check "$file"
           done
+          node --check renou-observatory.js
       - name: Check form privacy and GPS regression guards
         run: |
           python3 - <<'PY'
