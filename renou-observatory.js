@@ -99,14 +99,16 @@ window.renouCollectObservationContext=async function(lat,lon,dateText,timeText){
  const result={generated_at:new Date().toISOString(),latitude:lat,longitude:lon,event_date:dateText,event_time:timeText||null,sources:[]},lines=[];
  const when=new Date(dateText+'T'+(timeText||'12:00')+':00-03:00');
  if(!Number.isFinite(when.getTime()))throw new Error('Fecha u hora del evento inválida.');
- if(window.Astronomy){
+ const validCoords=lat!==null&&lat!==undefined&&lon!==null&&lon!==undefined&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lon))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lon))<=180;
+ lines.push('Precisión de ubicación: '+result.location_precision+'. Precisión horaria declarada: '+result.time_certainty+'.');
+ if(window.Astronomy&&validCoords){
   const items=skyPositions(when,Number(lat),Number(lon));
   const names={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
   lines.push('ASTRONOMÍA (cálculo para la fecha y ubicación del evento):');
   items.forEach(x=>lines.push('- '+names[x.body]+': altitud '+x.alt.toFixed(1)+'°, azimut '+x.az.toFixed(1)+'°'+(x.phase!==null?', fase lunar iluminada '+x.phase.toFixed(0)+'%':'')));
   result.astronomy=items;result.sources.push('Astronomy Engine');
- }else lines.push('Astronomía: motor no disponible; dato omitido.');
- if(timeText){
+ }else lines.push('Astronomía: no disponible por falta de coordenadas válidas o motor astronómico.');
+ if(timeText&&validCoords){
   try{
    const q=new URLSearchParams({latitude:String(lat),longitude:String(lon),start_date:dateText,end_date:dateText,hourly:'temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,precipitation,pressure_msl',timezone:'America/Montevideo'});
    const res=await fetch('https://archive-api.open-meteo.com/v1/archive?'+q,{headers:{Accept:'application/json'}});
@@ -117,7 +119,7 @@ window.renouCollectObservationContext=async function(lat,lon,dateText,timeText){
    else lines.push('- No se encontró una hora coincidente en el archivo histórico.');
    result.sources.push('Open-Meteo Historical Weather API (reanálisis)');
   }catch(e){lines.push('Meteorología histórica: no disponible ('+e.message+').');}
- }else lines.push('Meteorología histórica: no consultada porque el reporte no especifica hora.');
+ }else lines.push('Meteorología histórica: no consultada porque falta hora o ubicación válida.');
  lines.push('TRÁFICO AÉREO: no se adjuntan aeronaves históricas; el acceso anónimo ADS-B solo ofrece estados recientes y no permite reconstruir con fiabilidad el tráfico de la fecha del evento.');
  lines.push('SATÉLITES: no se adjuntan posiciones históricas; el observatorio muestra posiciones orbitales calculadas para el momento actual.');
  lines.push('Fuentes y limitaciones: '+(result.sources.join('; ')||'sin fuentes consultadas')+'. Contexto orientativo; no determina la naturaleza del avistamiento.');
