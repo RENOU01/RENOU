@@ -1292,7 +1292,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 .renou-weather-foot a{color:#39FF14}
 @media(max-width:760px){.renou-weather{margin:1rem;padding:1rem}.renou-weather-main{grid-template-columns:1fr}.renou-weather-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.renou-weather-temp{font-size:32px}}
 </style>
-</head>
+<link rel="stylesheet" href="renou-satellites.css?v=1">\n<script src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js" crossorigin="anonymous"></script>\n</head>
 <body>
 <div id="cfg-banner">DEMO LOCAL activo. Para activar la base de datos real, abrí este archivo en el Bloc de Notas y reemplazá <strong>TU_SUPABASE_URL</strong> y <strong>TU_SUPABASE_ANON_KEY</strong>. <a href="https://supabase.com" target="_blank" style="color:#FFB347">Ver guia de instalacion en INSTRUCCIONES.md</a></div>
 <div id="db-status" role="status" aria-live="polite"></div>
@@ -1366,6 +1366,28 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       </div>
     </div>
     <div class="renou-weather-foot"><span id="renou-weather-status" role="status" aria-live="polite">Datos meteorológicos en carga…</span><span>Fuente: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Pronóstico referencial</span></div>
+  </section>
+
+  <section id="renou-satellites" class="renou-satellites" aria-labelledby="renou-sat-title">
+    <div class="renou-sat-head">
+      <h2 id="renou-sat-title" class="renou-sat-title"><span aria-hidden="true">✦</span> Tránsito satelital · Starlink</h2>
+      <div class="renou-sat-controls">
+        <label for="renou-sat-dept" class="sr-only">Punto de observación</label>
+        <select id="renou-sat-dept" aria-label="Departamento de observación"><option>Montevideo</option></select>
+        <button type="button" id="renou-sat-refresh">Actualizar ahora</button>
+      </div>
+    </div>
+    <div class="renou-sat-summary">
+      <div class="renou-sat-stat"><strong id="renou-sat-count">—</strong><span>Starlink sobre 10° de elevación</span></div>
+      <div class="renou-sat-stat"><strong id="renou-sat-total">—</strong><span>Objetos Starlink en el catálogo orbital</span></div>
+      <div class="renou-sat-stat"><strong id="renou-sat-now">—</strong><span>Hora local del cálculo</span></div>
+    </div>
+    <div class="renou-sat-layout">
+      <div id="renou-sat-map" role="img" aria-label="Mapa con la posición calculada de los satélites Starlink sobre Uruguay y la región"></div>
+      <div id="renou-sat-list" class="renou-sat-list" aria-live="polite"><div class="renou-sat-empty">Cargando catálogo orbital…</div></div>
+    </div>
+    <p class="renou-sat-note">El mapa muestra la proyección terrestre de los satélites que están al menos a 10° sobre el horizonte del departamento seleccionado. La elevación ayuda a estimar si el objeto puede observarse; no garantiza visibilidad a simple vista.</p>
+    <div class="renou-sat-foot"><span id="renou-sat-status" role="status" aria-live="polite">Preparando cálculo orbital…</span><span>Órbitas: <a href="https://celestrak.org/" target="_blank" rel="noopener noreferrer">CelesTrak</a> · Propagación SGP4</span></div>
   </section>
 
 
@@ -4690,7 +4712,7 @@ async function vaciarBaseDatos(){
 }
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-ai-panel.js"></script>
+<script src="renou-satellites.js?v=1"></script>\n<script src="renou-ai-panel.js"></script>
 <script src="renou-ai-chat.js"></script>
 </body>
 </html>
