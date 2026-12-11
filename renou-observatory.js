@@ -97,24 +97,24 @@ function init(){
 }
 window.renouCollectObservationContext=async function(lat,lon,dateText,timeText){
  const result={generated_at:new Date().toISOString(),latitude:lat,longitude:lon,event_date:dateText,event_time:timeText||null,sources:[]},lines=[];
- const when=new Date(dateText+'T'+(timeText||'12:00')+':00-03:00');
- if(!Number.isFinite(when.getTime()))throw new Error('Fecha u hora del evento inválida.');
+ const when=timeText?new Date(dateText+'T'+timeText+':00-03:00'):null;
+ if(timeText&&(!when||!Number.isFinite(when.getTime())))throw new Error('Fecha u hora del evento inválida.');
  const validCoords=lat!==null&&lat!==undefined&&lon!==null&&lon!==undefined&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lon))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lon))<=180;
  lines.push('Precisión de ubicación: '+result.location_precision+'. Precisión horaria declarada: '+result.time_certainty+'.');
- if(window.Astronomy&&validCoords){
+ if(window.Astronomy&&validCoords&&when){
   const items=skyPositions(when,Number(lat),Number(lon));
   const names={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
   lines.push('ASTRONOMÍA (cálculo para la fecha y ubicación del evento):');
   items.forEach(x=>lines.push('- '+names[x.body]+': altitud '+x.alt.toFixed(1)+'°, azimut '+x.az.toFixed(1)+'°'+(x.phase!==null?', fase lunar iluminada '+x.phase.toFixed(0)+'%':'')));
   result.astronomy=items;result.sources.push('Astronomy Engine');
- }else lines.push('Astronomía: no disponible por falta de coordenadas válidas o motor astronómico.');
+ }else lines.push('Astronomía histórica: no calculada porque falta hora del evento, coordenadas válidas o motor astronómico.');
  if(timeText&&validCoords){
   try{
    const q=new URLSearchParams({latitude:String(lat),longitude:String(lon),start_date:dateText,end_date:dateText,hourly:'temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,precipitation,pressure_msl',timezone:'America/Montevideo'});
    const res=await fetch('https://archive-api.open-meteo.com/v1/archive?'+q,{headers:{Accept:'application/json'}});
    if(!res.ok)throw new Error('HTTP '+res.status);
    const data=await res.json(),h=data.hourly||{},target=Number(timeText.slice(0,2)),idx=(h.time||[]).findIndex(t=>Number(t.slice(11,13))===target);
-   lines.push('METEOROLOGÍA HISTÓRICA (reanálisis/modelo, no medición de estación):');
+   lines.push('METEOROLOGÍA HISTÓRICA (reanálisis/modelo, no medición de estación; hora local Uruguay):');
    if(idx>=0){const vals=[['Temperatura',h.temperature_2m?.[idx],'°C'],['Humedad relativa',h.relative_humidity_2m?.[idx],'%'],['Nubosidad',h.cloud_cover?.[idx],'%'],['Viento',h.wind_speed_10m?.[idx],' km/h'],['Precipitación',h.precipitation?.[idx],' mm'],['Presión',h.pressure_msl?.[idx],' hPa']];vals.forEach(([k,v,u])=>lines.push('- '+k+': '+(v===null||v===undefined?'sin dato':v+u)));result.weather=Object.fromEntries(vals.map(([k,v,u])=>[k,v]));}
    else lines.push('- No se encontró una hora coincidente en el archivo histórico.');
    result.sources.push('Open-Meteo Historical Weather API (reanálisis)');
