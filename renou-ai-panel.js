@@ -10,6 +10,21 @@ function setRenouAIJobStatus(message, isError = false) {
   el.style.borderColor = isError ? "rgba(255,65,54,.4)" : "rgba(57,255,20,.15)";
 }
 
+function updateInvToggleStates() {
+  const admin = document.getElementById("inv-admin");
+  const active = document.getElementById("inv-activo");
+  const adminState = document.getElementById("inv-admin-state");
+  const activeState = document.getElementById("inv-activo-state");
+  if (admin && adminState) {
+    adminState.textContent = admin.checked ? "SÍ · Tiene permisos de administrador" : "NO · Sin permisos de administrador";
+    adminState.classList.toggle("is-on", admin.checked);
+  }
+  if (active && activeState) {
+    activeState.textContent = active.checked ? "SÍ · Puede ingresar al panel" : "NO · Acceso al panel desactivado";
+    activeState.classList.toggle("is-on", active.checked);
+  }
+}
+
 function updateRenouAIJobButtons() {
   const run = document.getElementById("ai-job-run-btn");
   const resume = document.getElementById("ai-job-resume-btn");
@@ -139,11 +154,13 @@ async function pollRenouAIJob() {
         break;
       }
 
-      setRenouAIJobStatus(
-        "Análisis en segundo plano: " + String(data.status) +
-        ". Se actualizará el progreso automáticamente."
-      );
-      await new Promise((resolve) => setTimeout(resolve, 60000));
+      const statusLabel = data.status === "queued"
+        ? "En cola: esperando que el trabajador tome el análisis."
+        : data.status === "processing"
+          ? "Procesando expedientes y generando la respuesta."
+          : "Estado del análisis: " + String(data.status) + ".";
+      setRenouAIJobStatus(statusLabel + " Próxima comprobación en 2 segundos.");
+      await new Promise((resolve) => setTimeout(resolve, 2000));
     }
   } catch (error) {
     if (!renouAIJobState) return;
