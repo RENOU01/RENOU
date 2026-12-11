@@ -1378,9 +1378,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <button class="filt" onclick="resetMapFilters()" style="margin-bottom:0;height:36px">Limpiar</button>
     </div>
     <div id="map"></div>
-    <div style="border:1px solid rgba(57,255,20,.1);border-radius:8px;overflow:hidden;margin-top:1.25rem">
-      <div class="case-row hdr"><span>Fecha</span><span>Descripción</span><span>Tipo</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin:.75rem 0;font-size:11px;align-items:center">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:1rem 0;font-size:11px;align-items:center">
       <span style="color:#8BA3BC;letter-spacing:1px;font-size:10px;font-family:'Orbitron',monospace">LEYENDA:</span>
       <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:50%;background:#39FF14;display:inline-block"></span>Luz puntual</span>
       <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:50%;background:#FFC832;display:inline-block"></span>Fenómeno luminoso</span>
@@ -1389,8 +1387,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:50%;background:#FF9632;display:inline-block"></span>Atmosferico</span>
       <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:50%;background:#8BA3BC;display:inline-block"></span>No determinado</span>
     </div>
-    <div id="map-list"></div>
-    </div>
+    
   </div>
 </section>
 
@@ -2799,8 +2796,7 @@ function applyMapFilters(){
   });
   if(clusterAvailable)lmap.addLayer(markerClusters);
   document.getElementById('map-ct').textContent=mapped+' CASOS EN MAPA'+(approximate?' · '+approximate+' UBICACIONES APROX.':'')+(withoutCoords?' · '+withoutCoords+' SIN UBICACIÓN':'');
-  const ml=document.getElementById('map-list');
-  ml.innerHTML=data.map(d=>'<div class="case-row" onclick="openMod(\''+esc(d.id)+'\')"><span class="case-date">'+esc((d.C1||d.fecha||d.created_at||'').substring(0,10))+'</span><span style="font-size:12px;color:#E8F4FD">'+esc(d.C4c||d.ciudad||d.C4d||d.depto||'--')+' - '+esc((d.descripción||d.descripcion||'Sin descripción').substring(0,55))+(((d.descripción||d.descripcion||'').length>55)?'...':'')+'</span><span><span class="badge b-'+tBadge(d.tipo)+'">'+esc(tLabel(d.tipo))+'</span></span></div>').join('');
+  // El mapa muestra los casos mediante marcadores; el listado completo está en la sección Casos.
 }
 function refreshMap(filter){
   if(filter!==undefined)mapTypeFilt=filter;
