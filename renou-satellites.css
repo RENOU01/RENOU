@@ -27,3 +27,11 @@
 .renou-sat-map-marker{background:#39FF14;border:2px solid #eaffea;border-radius:50%;box-shadow:0 0 9px rgba(57,255,20,.65)}
 @media(max-width:760px){.renou-sat-layout{grid-template-columns:1fr}.renou-sat-list{max-height:260px}#renou-sat-map{height:290px}.renou-sat-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.renou-sat-stat{padding:9px}.renou-sat-stat strong{font-size:18px}.renou-sat-stat span{font-size:9px}}
 @media(max-width:420px){.renou-sat-head{align-items:flex-start}.renou-sat-controls{width:100%}.renou-sat-controls select{flex:1;min-width:0}.renou-sat-summary{grid-template-columns:1fr 1fr}.renou-sat-summary .renou-sat-stat:last-child{grid-column:1/-1}}
+
+/* RENOU · cartografía nocturna */
+#renou-sat-map{background:#07111f}
+#renou-sat-map .leaflet-control-attribution{background:rgba(5,12,24,.82);color:#a9bfd0}
+#renou-sat-map .leaflet-control-attribution a{color:#7AB8F5}
+#renou-sat-map .leaflet-bar a{background:#10243a;color:#eaf4fb;border-color:#29445e}
+#renou-sat-map .leaflet-popup-content-wrapper,#renou-sat-map .leaflet-popup-tip{background:#0b1c30;color:#edf6fc}
+#renou-sat-map .leaflet-popup-content{line-height:1.6}
