@@ -2478,7 +2478,8 @@ async function initApp(){
   try{document.getElementById('edit-box').addEventListener('click',e=>e.stopPropagation());}catch(e){}
   try{document.getElementById('invest-box').addEventListener('click',e=>e.stopPropagation());}catch(e){}
   try{document.getElementById('agrup-box').addEventListener('click',e=>e.stopPropagation());}catch(e){}
-  initMap();
+  // El fallo del mapa no debe impedir cargar el resto de la página pública.
+  try{initMap();}catch(mapError){console.error('RENOU: error al iniciar el mapa:',mapError);}
   if(SUPABASE_URL==='TU_SUPABASE_URL'){
     document.getElementById('cfg-banner').style.display='block';
     try{const local=localStorage.getItem('renou_db');DB=local?JSON.parse(local).map(normalizarCaso):DEMO.map(normalizarCaso);}catch(e){DB=DEMO.map(normalizarCaso);}
