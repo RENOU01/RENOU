@@ -13,6 +13,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="anonymous"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin="anonymous"></script>
@@ -1293,6 +1294,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 @media(max-width:760px){.renou-weather{margin:1rem;padding:1rem}.renou-weather-main{grid-template-columns:1fr}.renou-weather-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.renou-weather-temp{font-size:32px}}
 </style>
 <link rel="stylesheet" href="renou-satellites.css?v=6">
+<link rel="stylesheet" href="renou-observatory.css?v=1">
 <script type="module" src="renou-satellite-lib.js?v=4"></script>
 </head>
 <body>
@@ -1393,6 +1395,29 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     <div class="renou-sat-foot"><span id="renou-sat-status" role="status" aria-live="polite">Preparando cálculo orbital…</span><span>Órbitas: <a href="https://celestrak.org/" target="_blank" rel="noopener noreferrer">CelesTrak</a> · Propagación SGP4</span></div>
   </section>
 
+
+  <section id="renou-observatory" class="renou-observatory" aria-labelledby="renou-ob-title">
+    <div class="renou-ob-head"><h2 id="renou-ob-title" class="renou-ob-title">⌖ Observatorio del cielo · Uruguay</h2>
+      <div class="renou-ob-controls"><label for="renou-observer-dept" class="sr-only">Ubicación de observación</label><select id="renou-observer-dept" aria-label="Ubicación de observación"><option>Montevideo</option></select></div>
+    </div>
+    <div class="renou-ob-grid">
+      <div class="renou-ob-panel"><h3>TRÁFICO AÉREO ADS-B EN TIEMPO REAL</h3>
+        <div id="renou-aircraft-map" class="renou-ob-map" role="img" aria-label="Mapa de aeronaves detectadas por ADS-B"></div>
+        <div id="renou-aircraft-count" class="renou-ob-status">Consultando aeronaves…</div>
+        <div id="renou-aircraft-list" class="renou-ob-list"><div class="renou-ob-empty">Cargando datos…</div></div>
+        <div class="renou-ob-controls" style="margin-top:10px"><button type="button" id="renou-aircraft-refresh">Actualizar aeronaves</button></div>
+        <p id="renou-aircraft-status" class="renou-ob-status" role="status" aria-live="polite">Datos ADS-B en carga…</p>
+        <p class="renou-ob-note">Solo muestra aeronaves que transmiten y son recibidas por OpenSky. La cobertura puede ser incompleta. Es información actual, no reconstruye vuelos de fechas pasadas.</p>
+      </div>
+      <div class="renou-ob-panel"><h3>CARTA ASTRONÓMICA LOCAL</h3>
+        <canvas id="renou-sky-canvas" class="renou-sky-canvas" aria-label="Posición de Sol, Luna y planetas sobre el horizonte"></canvas>
+        <div id="renou-sky-list" class="renou-ob-list"></div>
+        <p id="renou-sky-status" class="renou-ob-status" role="status" aria-live="polite"></p>
+        <p class="renou-ob-note">Posiciones calculadas para la ubicación seleccionada y la hora actual. Carta orientativa, no sustituye una carta celeste calibrada.</p>
+      </div>
+    </div>
+    <p class="renou-ob-note">Fuentes: OpenSky Network (ADS-B) y Astronomy Engine. No todas las aeronaves transmiten o son recibidas.</p>
+  </section>
 
   <div class="observatory-dashboard">
     <section class="observatory-panel recent-panel">
@@ -1765,6 +1790,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     <div class="sp-title">Revisión final - RENOU F-01</div>
     <p class="sp-hint">Verifica los datos antes de enviar. Podes volver a cualquier seccion para editar.</p>
     <div class="review-box" id="rvbox"></div>
+    <label class="renou-context-consent"><input type="checkbox" id="consent-observation-context"><span>Autorizo a RENOU a adjuntar a este expediente un contexto astronómico y meteorológico automático para la fecha, hora y ubicación del evento. Incluye posiciones calculadas de astros y datos meteorológicos históricos modelados. Si no hay hora exacta o GPS, se indicará la limitación. No se adjuntará tráfico aéreo actual como si fuera histórico.</span></label>
     <div class="field">
       <label>Comentarios adicionales (opcional)</label>
       <textarea id="extra" placeholder="Algo mas que quieras agregar? Sensaciones, contexto, antecedentes..."></textarea>
@@ -3117,6 +3143,17 @@ async function submitForm(){
     I3:document.getElementById('I3').checked,I4:document.getElementById('I4').checked,
     J1:F.J1,anónimo:anon,media_urls:[],estado:'EI-1 Recibido',ce:'CE-E',ie:'IE-1',
   };
+  const contextConsent=document.getElementById('consent-observation-context')?.checked===true;
+  if(contextConsent){
+    try{
+      const context=await window.renouCollectObservationContext(payload.lat,payload.lon,payload.C1,payload.C2,hasGps);
+      const prefix=payload.extra?payload.extra+'\n\n':'';
+      payload.extra=prefix+context.text;
+    }catch(contextError){
+      const prefix=payload.extra?payload.extra+'\n\n':'';
+      payload.extra=prefix+'CONTEXTO OBSERVACIONAL AUTOMÁTICO RENOU\nNo fue posible recuperar todos los datos: '+(contextError.message||String(contextError));
+    }
+  }
   try{
     const saved=await saveDB(payload, consentMeta, captchaToken);
     let mediaWarning='';
@@ -4732,6 +4769,7 @@ Escribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.`);
 window.addEventListener('load',initApp);
 </script>
 <script src="renou-satellites.js?v=8"></script>
+<script src="renou-observatory.js?v=1"></script>
 <script src="renou-ai-panel.js"></script>
 <script src="renou-ai-chat.js"></script>
 </body>
