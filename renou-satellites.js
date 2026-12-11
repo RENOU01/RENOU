@@ -73,45 +73,50 @@ async function loadData(){
  if(status)status.textContent='Elementos orbitales cargados: '+records.length.toLocaleString('es-UY')+'. Calculando posiciones…';
 }
 function calculate(){
- if(!records.length) return [];
- if(!window.satellite) throw new Error('No se pudo cargar la biblioteca orbital SGP4. Comprobá la conexión y actualizá la página.');
- const sat=window.satellite;
- const coords=observerCoords(),lat=coords[0],lon=coords[1],now=new Date();
- const observer=sat.geodeticToEcf({latitude:sat.degreesToRadians(lat),longitude:sat.degreesToRadians(lon),height:0});
- const gmst=sat.gstime(now),visible=[];
+ if(!records.length)return {visible:[],regional:[],ok:0,failed:0,firstError:''};
+ if(!window.satellite)throw new Error('No se cargó el motor orbital SGP4.');
+ const sat=window.satellite,coords=observerCoords(),lat=coords[0],lon=coords[1],now=new Date(),gmst=sat.gstime(now);
+ const observerGd={latitude:sat.degreesToRadians(lat),longitude:sat.degreesToRadians(lon),height:0};
+ const visible=[],regional=[];let ok=0,failed=0,firstError='';
  for(const r of records){
   try{
    const pv=sat.propagate(r.satrec,now);
-   if(!pv||!pv.position||!pv.velocity||r.satrec.error)continue;
+   if(!pv||!pv.position||!pv.velocity){failed++;if(!firstError)firstError='propagate devolvió posición nula (error '+(r.satrec.error??'sin código')+')';continue;}
+   ok++;
    const ecf=sat.eciToEcf(pv.position,gmst);
-   const look=sat.ecfToLookAngles({latitude:sat.degreesToRadians(lat),longitude:sat.degreesToRadians(lon),height:0},ecf);
+   const look=sat.ecfToLookAngles(observerGd,ecf);
    const elevation=sat.radiansToDegrees(look.elevation);
-   if(!Number.isFinite(elevation)||elevation<10)continue;
    const geo=sat.eciToGeodetic(pv.position,gmst);
-   const speed=Math.sqrt(pv.velocity.x**2+pv.velocity.y**2+pv.velocity.z**2);
-   visible.push({name:r.name,id:r.id,lat:sat.radiansToDegrees(geo.latitude),lon:sat.radiansToDegrees(geo.longitude),height:geo.height,az:sat.radiansToDegrees(look.azimuth),el:elevation,speed});
-  }catch(_){}
+   const satItem={name:r.name,id:r.id,lat:sat.radiansToDegrees(geo.latitude),lon:sat.radiansToDegrees(geo.longitude),height:geo.height,az:sat.radiansToDegrees(look.azimuth),el:elevation,speed:Math.sqrt(pv.velocity.x**2+pv.velocity.y**2+pv.velocity.z**2)};
+   if(Number.isFinite(satItem.lat)&&Number.isFinite(satItem.lon)&&satItem.lat>=-42&&satItem.lat<=-24&&satItem.lon>=-66&&satItem.lon<=-47)regional.push(satItem);
+   if(Number.isFinite(elevation)&&elevation>=10)visible.push(satItem);
+  }catch(e){failed++;if(!firstError)firstError=e&&e.message?e.message:String(e);}
  }
- return visible.sort((a,b)=>b.el-a.el);
+ return {visible:visible.sort((a,b)=>b.el-a.el),regional:regional.sort((a,b)=>b.el-a.el),ok,failed,firstError};
 }
 function render(){
- const visible=calculate(),count=$('renou-sat-count'),total=$('renou-sat-total'),stamp=$('renou-sat-now'),list=$('renou-sat-list'),status=$('renou-sat-status');
+ const result=calculate(),visible=result.visible,regional=result.regional;
+ const count=$('renou-sat-count'),total=$('renou-sat-total'),stamp=$('renou-sat-now'),list=$('renou-sat-list'),status=$('renou-sat-status');
  if(count)count.textContent=visible.length.toLocaleString('es-UY');
  if(total)total.textContent=records.length.toLocaleString('es-UY');
  if(stamp)stamp.textContent=new Date().toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  if(markers){
   markers.clearLayers();
-  visible.slice(0,80).forEach(s=>{
-   const marker=L.circleMarker([s.lat,s.lon],{radius:5,weight:1,color:'#eaffea',fillColor:'#39FF14',fillOpacity:.9});
+  regional.slice(0,120).forEach(s=>{
+   const marker=L.circleMarker([s.lat,s.lon],{radius:s.el>=10?6:4,weight:1,color:'#d7f7ff',fillColor:s.el>=10?'#39FF14':'#55b8ff',fillOpacity:.92});
    marker.bindPopup('<strong>'+esc(s.name)+'</strong><br>NORAD: '+esc(s.id)+'<br>Altitud: '+s.height.toFixed(1)+' km<br>Elevación desde '+esc(observerName)+': '+s.el.toFixed(1)+'°');
    marker.addTo(markers);
   });
  }
  if(list){
-  if(!visible.length)list.innerHTML='<div class="renou-sat-empty">No hay Starlink a 10° o más sobre el horizonte de '+esc(observerName)+' en este instante. La búsqueda continúa actualizándose.</div>';
-  else list.innerHTML=visible.slice(0,18).map(s=>'<div class="renou-sat-row"><div><strong>'+esc(s.name)+'</strong><small>NORAD '+esc(s.id)+' · Alt. '+s.height.toFixed(0)+' km<br>Az. '+s.az.toFixed(0)+'° · Vel. '+s.speed.toFixed(2)+' km/s</small></div><div class="renou-sat-elev">'+s.el.toFixed(1)+'°<small style="display:block;font:400 9px Inter,sans-serif;color:#91aabd">elevación</small></div></div>').join('');
+  if(regional.length)list.innerHTML=regional.slice(0,24).map(s=>'<div class="renou-sat-row"><div><strong>'+esc(s.name)+'</strong><small>NORAD '+esc(s.id)+' · Alt. '+s.height.toFixed(0)+' km<br>Az. '+s.az.toFixed(0)+'° · Vel. '+s.speed.toFixed(2)+' km/s</small></div><div class="renou-sat-elev">'+s.el.toFixed(1)+'°<small style="display:block;font:400 9px Inter,sans-serif;color:#91aabd">'+(s.el>=10?'sobre horizonte':'bajo horizonte')+'</small></div></div>').join('');
+  else list.innerHTML='<div class="renou-sat-empty">No hay Starlink dentro de la región cartográfica ampliada de Uruguay en este instante. El catálogo completo sigue activo.</div>';
  }
- if(status){const downloaded=lastMeta&&lastMeta.downloaded_at?new Date(lastMeta.downloaded_at).toLocaleString('es-UY',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'}):'fecha no disponible';status.textContent='SGP4 · '+visible.length+' sobre horizonte de '+observerName+' · órbitas descargadas: '+downloaded+' UTC.';}
+ const downloaded=lastMeta&&lastMeta.downloaded_at?new Date(lastMeta.downloaded_at).toLocaleString('es-UY',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'}):'fecha no disponible';
+ if(status){
+  if(!result.ok)status.textContent='Error de propagación SGP4: 0/'+records.length+' posiciones válidas. '+(result.firstError||'Verificá la carga de elementos orbitales.');
+  else status.textContent='SGP4: '+result.ok.toLocaleString('es-UY')+' posiciones calculadas · '+visible.length+' sobre horizonte de '+observerName+' · '+regional.length+' en región Uruguay · datos orbitales '+downloaded+' UTC'+(result.failed?' · '+result.failed+' sin propagar':'')+'.';
+ }
 }
 async function refresh(){
  if(busy)return;busy=true;
