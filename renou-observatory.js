@@ -57,7 +57,7 @@ async function loadAircraft(force=false){
   const {coords}=observer();
   const q=new URLSearchParams({lat:coords[0].toFixed(4),lon:coords[1].toFixed(4)});
   const endpoint='https://utpgxsierjklrqnexeqt.supabase.co/functions/v1/renou-aircraft?'+q;
-  const res=await fetch(endpoint,{method:'GET',headers:{Accept:'application/json',apikey:'sb_publishable_9pLLVw8YfmUq1n0ll7fi2Q_Emtpc90e'},cache:'no-store',mode:'cors'});
+  const res=await fetch(endpoint,{method:'GET',headers:{Accept:'application/json'},cache:'no-store',mode:'cors'});
   const data=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(data.error||('Servicio RENOU respondió HTTP '+res.status));
   if(!Array.isArray(data.aircraft))throw new Error('La fuente respondió sin una lista de aeronaves válida.');
