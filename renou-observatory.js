@@ -3,7 +3,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const DEPTS=typeof DEPTO_COORDS!=='undefined'?DEPTO_COORDS:{};
-let aircraftMap=null,aircraftLayer=null,lastAircraftAt=0,aircraftBusy=false,aircraftCache=[];
+let aircraftMap=null,aircraftLayer=null,lastAircraftAt=0,lastAircraftKey='',aircraftBusy=false,aircraftCache=[];
 const AIRCRAFT_TTL=15*60*1000;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function observer(){
@@ -47,7 +47,7 @@ function renderAircraft(){
 }
 async function loadAircraft(force=false){
  if(aircraftBusy)return;
- if(!force&&Date.now()-lastAircraftAt<AIRCRAFT_TTL){renderAircraft();return;}
+ const current=observer().coords.map(v=>Number(v).toFixed(2)).join(',');\n if(!force&&current===lastAircraftKey&&Date.now()-lastAircraftAt<AIRCRAFT_TTL){renderAircraft();return;}
  aircraftBusy=true;
  const status=$('renou-aircraft-status'),button=$('renou-aircraft-refresh');
  if(button)button.disabled=true;
@@ -56,7 +56,7 @@ async function loadAircraft(force=false){
   const {coords}=observer();
   const q=new URLSearchParams({lat:coords[0].toFixed(4),lon:coords[1].toFixed(4)});
   const endpoint='https://utpgxsierjklrqnexeqt.supabase.co/functions/v1/renou-aircraft?'+q;
-  const res=await fetch(endpoint,{method:'GET',headers:{Accept:'application/json'},cache:'no-store',mode:'cors'});
+  const res=await fetch(endpoint,{method:'GET',headers:{Accept:'application/json',apikey:'sb_publishable_9pLLVw8YfmUq1n0ll7fi2Q_Emtpc90e'},cache:'no-store',mode:'cors'});
   const data=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(data.error||('Servicio RENOU respondió HTTP '+res.status));
   if(!Array.isArray(data.aircraft))throw new Error('La fuente respondió sin una lista de aeronaves válida.');
@@ -68,7 +68,7 @@ async function loadAircraft(force=false){
    heading:Number.isFinite(a.heading)?a.heading:null,
    seen_seconds:Number.isFinite(a.seen_seconds)?a.seen_seconds:null
   })).filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon));
-  lastAircraftAt=Date.now();renderAircraft();
+  lastAircraftAt=Date.now();lastAircraftKey=coords.map(v=>Number(v).toFixed(2)).join(',');renderAircraft();
   const stamp=data.fetched_at?new Date(data.fetched_at).toLocaleString('es-UY'):'hora no informada';
   const cache=res.headers.get('X-RENOU-Cache')==='HIT'?' · caché':'';
   if(status)status.textContent='Fuente: '+(data.source||'ADS-B')+' · actualización '+stamp+cache+'. Los datos dependen de la cobertura ADS-B.';
@@ -124,8 +124,8 @@ function renderSky(){
 function init(){
  const dept=$('renou-observer-dept'),weather=$('renou-weather-dept');
  if(dept&&weather){dept.innerHTML=weather.innerHTML;dept.value=weather.value||'Montevideo';}
- if(dept)dept.addEventListener('change',()=>{renderSky();renderAircraft();});
- if(weather&&dept)weather.addEventListener('change',()=>{dept.value=weather.value;renderSky();renderAircraft();});
+ if(dept)dept.addEventListener('change',()=>{lastAircraftAt=0;renderSky();loadAircraft(true);});
+ if(weather&&dept)weather.addEventListener('change',()=>{dept.value=weather.value;lastAircraftAt=0;renderSky();loadAircraft(true);});
  const refresh=$('renou-aircraft-refresh');if(refresh)refresh.addEventListener('click',()=>loadAircraft(true));
  initAircraftMap();renderSky();loadAircraft();
  window.addEventListener('resize',()=>{renderSky();if(aircraftMap)aircraftMap.invalidateSize();});
