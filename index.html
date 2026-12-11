@@ -4662,12 +4662,12 @@ Los formatos anteriores restauran únicamente la tabla avistamientos.`;
     const avisoParcial=`
 
 La restauración se ejecuta registro por registro. Si ocurre un error, algunos registros podrían quedar restaurados y otros no. No se eliminan registros ausentes del archivo.`;
-    if(!confirm('Archivo validado. Se intentarán restaurar estos registros:
-'+resumenPrevio+'
+    if(!confirm(`Archivo validado. Se intentarán restaurar estos registros:
+${resumenPrevio}
 
-Total: '+info.totalRestaurable+'. Los IDs existentes serán actualizados y los nuevos insertados.'+binarios+avisoParcial+'
+Total: ${info.totalRestaurable}. Los IDs existentes serán actualizados y los nuevos insertados.${binarios}${avisoParcial}
 
-¿Continuar?')){msg.textContent='Restauración cancelada. No se modificó la base de datos.';return;}
+¿Continuar?`)){msg.textContent='Restauración cancelada. No se modificó la base de datos.';return;}
     restauracionEnCurso=true;
     const boton=document.querySelector('#tab-backup button[onclick="restaurarBackup()"]');if(boton){boton.disabled=true;boton.textContent='Restaurando...';}
     let ok=0,err=0;const errores=[];const resumen=[];
