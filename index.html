@@ -2661,8 +2661,9 @@ async function initApp(){
   } else {
     isCfg=true;
     if(!window.supabase||!window.supabase.createClient){setDBStatus('No se pudo cargar la biblioteca de conexión con la base de datos. Verificá tu conexión e intentá recargar.', 'error');DB=[];renderStats();renderHome();renderCasos(DB,'todos');return;}
-    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:true}});
     sbPublic=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    await completeRenouInviteIfPresent();
     setDBStatus('Conectando con la base de datos de RENOU…','loading');
     await loadDB();
     // Cargar los directorios públicos al iniciar, no depender de que el usuario abra la sección.
@@ -2674,6 +2675,37 @@ async function initApp(){
   }
   document.getElementById('C1').value=new Date().toISOString().split('T')[0];
 }
+async function completeRenouInviteIfPresent(){
+  const url=new URL(window.location.href);
+  if(url.searchParams.get('renou_invite')!=='1')return;
+  url.searchParams.delete('renou_invite');
+  history.replaceState({},document.title,url.pathname+url.search+url.hash);
+  const{data:{session},error}=await sb.auth.getSession();
+  if(error||!session){
+    alert('No se pudo validar la invitación. Abrí nuevamente el enlace recibido por correo o solicitá una nueva invitación a RENOU.');
+    return;
+  }
+  const password=prompt('Invitación RENOU: ingresá una contraseña nueva (mínimo 8 caracteres).');
+  if(password===null)return;
+  if(password.length<8){
+    alert('La contraseña debe tener al menos 8 caracteres. Volvé a abrir el enlace de invitación.');
+    return;
+  }
+  const confirmation=prompt('Confirmá la nueva contraseña.');
+  if(confirmation===null)return;
+  if(password!==confirmation){
+    alert('Las contraseñas no coinciden. Volvé a abrir el enlace de invitación.');
+    return;
+  }
+  const{error:updateError}=await sb.auth.updateUser({password});
+  if(updateError){
+    alert('No se pudo establecer la contraseña: '+updateError.message);
+    return;
+  }
+  await sb.auth.signOut();
+  alert('Contraseña establecida correctamente. Ya podés ingresar al Panel RENOU con tu correo y contraseña.');
+}
+
 async function loadDB(){
   if(!sb){DB=[];setDBStatus('No hay conexión configurada con la base de datos.','error');return false;}
   setDBStatus('Cargando todos los casos públicos…','loading');
