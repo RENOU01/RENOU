@@ -1,0 +1,1 @@
+ALTER VIEW public.investigadores_publicos SET (security_invoker = true);
