@@ -67,7 +67,7 @@ async function loadData(){
   if(!o.EPOCH||!Number(o.MEAN_MOTION)||!Number(o.NORAD_CAT_ID))continue;
   const name=o.OBJECT_NAME||'SATÉLITE ACTIVO',id=String(o.NORAD_CAT_ID);
   const upper=name.toUpperCase();
-  const category=(id==='25544'||/\\bISS\\b|ZARYA|TIANGONG|TIANHE|WENTIAN|MENGTIAN|\\bCSS\\b/i.test(name))?'stations':(/^STARLINK/i.test(name)?'starlink':(/NOAA|GOES|METOP|METEOR|SUOMI|JPSS|AQUA|TERRA|SENTINEL|LANDSAT|ENVISAT|SMAP|SMOS|OCEANSAT|FENGYUN|HIMAWARI|INSAT|COSMO|RADARSAT|EARTHCARE|PACE|SWOT|CALIPSO|CLOUDSAT/i.test(upper)?'science':'other'));
+  const category=(id==='25544'||/\bISS\b|ZARYA|TIANGONG|TIANHE|WENTIAN|MENGTIAN|\bCSS\b/i.test(name))?'stations':(/^STARLINK/i.test(name)?'starlink':(/NOAA|GOES|METOP|METEOR|SUOMI|JPSS|AQUA|TERRA|SENTINEL|LANDSAT|ENVISAT|SMAP|SMOS|OCEANSAT|FENGYUN|HIMAWARI|INSAT|COSMO|RADARSAT|EARTHCARE|PACE|SWOT|CALIPSO|CLOUDSAT/i.test(upper)?'science':'other'));
   const satrec=makeSatrec(o);if(satrec)next.push({name,id,category,epoch:o.EPOCH,satrec});
  }
  if(next.length<100)throw new Error('El catálogo de satélites activos no superó la validación mínima.');
