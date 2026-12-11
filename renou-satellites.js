@@ -66,14 +66,15 @@ async function loadData(){
  for(const o of raw){
   if(!o.EPOCH||!Number(o.MEAN_MOTION)||!Number(o.NORAD_CAT_ID))continue;
   const name=o.OBJECT_NAME||'SATÉLITE ACTIVO',id=String(o.NORAD_CAT_ID);
-  const category=(id==='25544'||/\bISS\b|ZARYA/i.test(name))?'iss':(/^STARLINK/i.test(name)?'starlink':'other');
+  const upper=name.toUpperCase();
+  const category=(id==='25544'||/\\bISS\\b|ZARYA|TIANGONG|TIANHE|WENTIAN|MENGTIAN|\\bCSS\\b/i.test(name))?'stations':(/^STARLINK/i.test(name)?'starlink':(/NOAA|GOES|METOP|METEOR|SUOMI|JPSS|AQUA|TERRA|SENTINEL|LANDSAT|ENVISAT|SMAP|SMOS|OCEANSAT|FENGYUN|HIMAWARI|INSAT|COSMO|RADARSAT|EARTHCARE|PACE|SWOT|CALIPSO|CLOUDSAT/i.test(upper)?'science':'other'));
   const satrec=makeSatrec(o);if(satrec)next.push({name,id,category,epoch:o.EPOCH,satrec});
  }
  if(next.length<100)throw new Error('El catálogo de satélites activos no superó la validación mínima.');
- if(!next.some(r=>r.category==='iss'))throw new Error('El catálogo recibido no incluye la ISS (NORAD 25544).');
+ if(!next.some(r=>r.category==='stations'&&r.id==='25544'))throw new Error('El catálogo recibido no incluye la ISS (NORAD 25544).');
  records=next;
  try{const m=await fetch(META_URL+'?v='+Date.now(),{cache:'no-store'});if(m.ok)lastMeta=await m.json();}catch(_){}
- if(status)status.textContent='Catálogo activo cargado: '+records.length.toLocaleString('es-UY')+' objetos · Starlink '+records.filter(r=>r.category==='starlink').length.toLocaleString('es-UY')+' · ISS '+records.filter(r=>r.category==='iss').length+'. Calculando posiciones…';
+ if(status)status.textContent='Catálogo activo cargado: '+records.length.toLocaleString('es-UY')+' objetos · Starlink '+records.filter(r=>r.category==='starlink').length.toLocaleString('es-UY')+' · ISS '+records.filter(r=>r.category==='stations').length+'. Calculando posiciones…';
 }
 function calculate(){
  if(!records.length)return {visible:[],regional:[],ok:0,failed:0,firstError:''};
@@ -81,6 +82,11 @@ function calculate(){
  const sat=window.satellite,coords=observerCoords(),lat=coords[0],lon=coords[1],now=new Date(),gmst=sat.gstime(now);
  const observerGd={latitude:sat.degreesToRadians(lat),longitude:sat.degreesToRadians(lon),height:0};
  const visible=[],regional=[];let ok=0,failed=0,firstError='';
+ const sun=sat.sunPos(sat.jday(now));
+ const sunEciKm={x:sun.rsun.x*149597870.7,y:sun.rsun.y*149597870.7,z:sun.rsun.z*149597870.7};
+ const sunEcf=sat.eciToEcf(sunEciKm,gmst);
+ const sunElevation=sat.radiansToDegrees(sat.ecfToLookAngles(observerGd,sunEcf).elevation);
+ const observerDark=sunElevation<=-6;
  for(const r of records){
   try{
    const pv=sat.propagate(r.satrec,now);
@@ -90,38 +96,42 @@ function calculate(){
    const look=sat.ecfToLookAngles(observerGd,ecf);
    const elevation=sat.radiansToDegrees(look.elevation);
    const geo=sat.eciToGeodetic(pv.position,gmst);
-   const satItem={name:r.name,id:r.id,category:r.category,lat:sat.radiansToDegrees(geo.latitude),lon:sat.radiansToDegrees(geo.longitude),height:geo.height,az:sat.radiansToDegrees(look.azimuth),el:elevation,speed:Math.sqrt(pv.velocity.x**2+pv.velocity.y**2+pv.velocity.z**2)};
+   const shadow=sat.shadowFraction(sun.rsun,pv.position);
+   const sunlit=Number.isFinite(shadow)&&shadow<0.5;
+   const satItem={name:r.name,id:r.id,category:r.category,lat:sat.radiansToDegrees(geo.latitude),lon:sat.radiansToDegrees(geo.longitude),height:geo.height,az:sat.radiansToDegrees(look.azimuth),el:elevation,speed:Math.sqrt(pv.velocity.x**2+pv.velocity.y**2+pv.velocity.z**2),sunlit,eyeCandidate:sunlit&&observerDark&&elevation>=10};
    if(Number.isFinite(satItem.lat)&&Number.isFinite(satItem.lon)&&satItem.lat>=-42&&satItem.lat<=-24&&satItem.lon>=-66&&satItem.lon<=-47)regional.push(satItem);
    if(Number.isFinite(elevation)&&elevation>=10)visible.push(satItem);
   }catch(e){failed++;if(!firstError)firstError=e&&e.message?e.message:String(e);}
  }
- return {visible:visible.sort((a,b)=>b.el-a.el),regional:regional.sort((a,b)=>b.el-a.el),ok,failed,firstError};
+ return {visible:visible.sort((a,b)=>b.el-a.el),regional:regional.sort((a,b)=>b.el-a.el),ok,failed,firstError,sunElevation,observerDark};
 }
 function render(){
  const result=calculate(),allVisible=result.visible,allRegional=result.regional;
- const visible=categoryFilter==='all'?allVisible:allVisible.filter(s=>s.category===categoryFilter);
- const regional=categoryFilter==='all'?allRegional:allRegional.filter(s=>s.category===categoryFilter);
- const count=$('renou-sat-count'),total=$('renou-sat-total'),stamp=$('renou-sat-now'),list=$('renou-sat-list'),status=$('renou-sat-status');
+ const matches=s=>categoryFilter==='all'||(categoryFilter==='naked_eye'?s.eyeCandidate:(categoryFilter==='stations'?s.category==='stations':s.category===categoryFilter));
+ const visible=allVisible.filter(matches);
+ const regional=allRegional.filter(matches);
+ const count=$('renou-sat-count'),countLabel=$('renou-sat-count-label'),total=$('renou-sat-total'),stamp=$('renou-sat-now'),list=$('renou-sat-list'),status=$('renou-sat-status');
+ if(countLabel)countLabel.textContent=categoryFilter==='naked_eye'?'Condiciones favorables estimadas':(categoryFilter==='all'?'Satélites sobre 10° de elevación':'Satélites del filtro sobre 10°');
  if(count)count.textContent=visible.length.toLocaleString('es-UY');
  if(total)total.textContent=records.length.toLocaleString('es-UY');
  if(stamp)stamp.textContent=new Date().toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  if(markers){
   markers.clearLayers();
   regional.slice(0,500).forEach(s=>{
-   const markerColor=s.category==='iss'?'#ffcf40':(s.category==='starlink'?'#39FF14':'#55b8ff');
-   const marker=L.circleMarker([s.lat,s.lon],{radius:s.category==='iss'?8:(s.el>=10?6:4),weight:1,color:'#d7f7ff',fillColor:markerColor,fillOpacity:.92});
-   marker.bindPopup('<strong>'+esc(s.name)+'</strong><br>NORAD: '+esc(s.id)+'<br>Altitud: '+s.height.toFixed(1)+' km<br>Elevación desde '+esc(observerName)+': '+s.el.toFixed(1)+'°');
+   const markerColor=s.category==='stations'?'#ffcf40':(s.category==='starlink'?'#39FF14':(s.category==='science'?'#c484f7':'#55b8ff'));
+   const marker=L.circleMarker([s.lat,s.lon],{radius:s.category==='stations'?8:(s.el>=10?6:4),weight:1,color:'#d7f7ff',fillColor:markerColor,fillOpacity:.92});
+   marker.bindPopup('<strong>'+esc(s.name)+'</strong><br>NORAD: '+esc(s.id)+'<br>Altitud: '+s.height.toFixed(1)+' km<br>Elevación desde '+esc(observerName)+': '+s.el.toFixed(1)+'°<br>'+ (s.eyeCandidate?'Condiciones geométricas favorables para observación':'Iluminación u oscuridad no favorables'));
    marker.addTo(markers);
   });
  }
  if(list){
-  if(regional.length)list.innerHTML=regional.slice(0,40).map(s=>'<div class="renou-sat-row"><div><strong>'+esc(s.category==='iss'?'★ ESTACIÓN ESPACIAL INTERNACIONAL · ISS':s.name)+'</strong><small>NORAD '+esc(s.id)+' · '+(s.category==='starlink'?'Starlink':(s.category==='iss'?'Estación espacial':'Satélite activo'))+' · Alt. '+s.height.toFixed(0)+' km<br>Az. '+s.az.toFixed(0)+'° · Vel. '+s.speed.toFixed(2)+' km/s</small></div><div class="renou-sat-elev">'+s.el.toFixed(1)+'°<small style="display:block;font:400 9px Inter,sans-serif;color:#91aabd">'+(s.el>=10?'sobre horizonte':'bajo horizonte')+'</small></div></div>').join('');
+  if(regional.length)list.innerHTML=regional.slice(0,40).map(s=>'<div class="renou-sat-row"><div><strong>'+esc(s.category==='stations'?(s.id==='25544'?'★ ESTACIÓN ESPACIAL INTERNACIONAL · ISS':s.name):s.name)+'</strong><small>NORAD '+esc(s.id)+' · '+(s.category==='starlink'?'Starlink':(s.category==='stations'?'Estación espacial':(s.category==='science'?'Científico / meteorológico':'Satélite activo'))) +' · Alt. '+s.height.toFixed(0)+' km<br>Az. '+s.az.toFixed(0)+'° · Vel. '+s.speed.toFixed(2)+' km/s</small></div><div class="renou-sat-elev">'+s.el.toFixed(1)+'°<small style="display:block;font:400 9px Inter,sans-serif;color:#91aabd">'+(s.eyeCandidate?'condiciones favorables':(s.el>=10?'sobre horizonte':'bajo horizonte'))+'</small></div></div>').join('');
   else list.innerHTML='<div class="renou-sat-empty">No hay satélites de esta categoría dentro de la región cartográfica en este instante. El catálogo sigue activo.</div>';
  }
  const downloaded=lastMeta&&lastMeta.downloaded_at?new Date(lastMeta.downloaded_at).toLocaleString('es-UY',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'}):'fecha no disponible';
  if(status){
   if(!result.ok)status.textContent='Error de propagación SGP4: 0/'+records.length+' posiciones válidas. '+(result.firstError||'Verificá la carga de elementos orbitales.');
-  else status.textContent='SGP4: '+result.ok.toLocaleString('es-UY')+' posiciones calculadas · '+visible.length+' sobre 10° desde '+observerName+' · '+allRegional.length+' en región Uruguay ('+regional.length+' en filtro actual) · Starlink '+records.filter(r=>r.category==='starlink').length.toLocaleString('es-UY')+' · ISS incluida · catálogo actualizado '+downloaded+' UTC'+(result.failed?' · '+result.failed+' sin propagar':'')+'.';
+  else status.textContent='SGP4: '+result.ok.toLocaleString('es-UY')+' posiciones calculadas · '+visible.length+(categoryFilter==='naked_eye'?' con condiciones geométricas favorables':' sobre 10° desde '+observerName)+' · Sol a '+result.sunElevation.toFixed(1)+'° ('+(result.observerDark?'oscuridad suficiente':'cielo aún iluminado')+') · '+allRegional.length+' en región Uruguay ('+regional.length+' en filtro actual) · Starlink '+records.filter(r=>r.category==='starlink').length.toLocaleString('es-UY')+' · estaciones '+records.filter(r=>r.category==='stations').length+' · catálogo actualizado '+downloaded+' UTC'+(result.failed?' · '+result.failed+' sin propagar':'')+'.';
  }
 }
 async function refresh(){
