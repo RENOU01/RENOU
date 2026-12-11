@@ -4,59 +4,74 @@
 const $=id=>document.getElementById(id);
 const DEPTS=typeof DEPTO_COORDS!=='undefined'?DEPTO_COORDS:{};
 let aircraftMap=null,aircraftLayer=null,lastAircraftAt=0,lastAircraftKey='',aircraftBusy=false,aircraftCache=[];
-const AIRCRAFT_TTL=15*60*1000;
+const AIRCRAFT_TTL=20*1000;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function observer(){
  const name=$('renou-observer-dept')?.value||'Montevideo';
  return {name,coords:DEPTS[name]||DEPTS.Montevideo||[-34.9,-56.19]};
 }
+const URUGUAY_CENTER=[-32.8,-56.0];
+const URUGUAY_BORDER=[
+ [-57.625133,-30.216295],[-56.976026,-30.109686],[-55.973245,-30.883076],
+ [-55.601510,-30.853879],[-54.572452,-31.494511],[-53.787952,-32.047243],
+ [-53.209589,-32.727666],[-53.650544,-33.202004],[-53.373662,-33.768378],
+ [-53.806426,-34.396815],[-54.935866,-34.952647],[-55.674090,-34.752659],
+ [-56.215297,-34.859836],[-57.139685,-34.430456],[-57.817861,-34.462547],
+ [-58.427074,-33.909454],[-58.349611,-33.263189],[-58.132648,-33.040567],
+ [-58.142440,-32.044504],[-57.874937,-31.016556],[-57.625133,-30.216295]
+];
+function pointInUruguay(lat,lon){
+ let inside=false;
+ for(let i=0,j=URUGUAY_BORDER.length-1;i<URUGUAY_BORDER.length;j=i++){
+  const xi=URUGUAY_BORDER[i][0],yi=URUGUAY_BORDER[i][1],xj=URUGUAY_BORDER[j][0],yj=URUGUAY_BORDER[j][1];
+  const crosses=((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi);
+  if(crosses)inside=!inside;
+ }
+ return inside;
+}
 function initAircraftMap(){
  if(!window.L||aircraftMap)return;
- aircraftMap=L.map('renou-aircraft-map',{scrollWheelZoom:false,preferCanvas:true}).setView([-34.5,-56],6);
+ aircraftMap=L.map('renou-aircraft-map',{scrollWheelZoom:false,preferCanvas:true}).setView(URUGUAY_CENTER,6);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{subdomains:['a','b','c'],maxZoom:13,attribution:'© OpenStreetMap'}).addTo(aircraftMap);
+ L.polygon(URUGUAY_BORDER.map(([lon,lat])=>[lat,lon]),{color:'#55c8ff',weight:2,opacity:.8,fill:false,interactive:false}).addTo(aircraftMap);
  aircraftLayer=L.layerGroup().addTo(aircraftMap);
 }
 function renderAircraft(){
- const {coords}=observer(),list=$('renou-aircraft-list'),count=$('renou-aircraft-count');
- if(aircraftMap)aircraftMap.setView(coords,6);
+ const list=$('renou-aircraft-list'),count=$('renou-aircraft-count');
+ if(aircraftMap)aircraftMap.setView(URUGUAY_CENTER,6);
  if(aircraftLayer)aircraftLayer.clearLayers();
- const nearby=aircraftCache
-  .filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon))
-  .map(a=>({...a,distance:Math.hypot((a.lat-coords[0])*111.2,(a.lon-coords[1])*92.0)}))
-  .filter(a=>a.distance<=350)
-  .sort((a,b)=>a.distance-b.distance);
- if(count)count.textContent=nearby.length+' aeronaves con posición dentro de 350 km aprox.';
- nearby.forEach(a=>{
+ const national=aircraftCache.filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon)&&pointInUruguay(a.lat,a.lon))
+  .filter(a=>a.seen_seconds===null||a.seen_seconds<=120)
+  .filter(a=>!a.on_ground)
+  .sort((a,b)=>(a.seen_seconds??999)-(b.seen_seconds??999));
+ if(count)count.textContent=national.length+' aeronaves detectadas sobre territorio uruguayo · actualización automática cada 20 s';
+ national.forEach(a=>{
   if(!aircraftLayer)return;
   const marker=L.circleMarker([a.lat,a.lon],{radius:5,color:'#b8e7ff',weight:1,fillColor:'#39a9ff',fillOpacity:.9});
-  const ago=Number.isFinite(a.seen_seconds)?'\nÚltima posición: '+Math.round(a.seen_seconds)+' s':'';
+  const ago=Number.isFinite(a.seen_seconds)?'Última posición: '+Math.round(a.seen_seconds)+' s':'Antigüedad de posición no informada';
   marker.bindPopup('<b>'+esc(a.callsign||a.icao)+'</b><br>'+esc(a.registration||a.aircraft_type||'Identificación parcial')+
    '<br>Altitud: '+(a.altitude_m===null?'--':Math.round(a.altitude_m)+' m')+
    '<br>Velocidad: '+(a.speed_kmh===null?'--':Math.round(a.speed_kmh)+' km/h')+
    '<br>Rumbo: '+(a.heading===null?'--':Math.round(a.heading)+'°')+
-   '<br>Distancia al centro: '+Math.round(a.distance)+' km'+
-   (ago?'<br>'+ago.slice(1):''));
+   '<br>Posición: '+a.lat.toFixed(4)+', '+a.lon.toFixed(4)+'<br>'+ago);
   marker.addTo(aircraftLayer);
  });
- if(list)list.innerHTML=nearby.length?nearby.slice(0,24).map(a=>'<div class="renou-ob-row"><strong>'+esc(a.callsign||a.icao)+'</strong><small>'+
+ if(list)list.innerHTML=national.length?national.slice(0,30).map(a=>'<div class="renou-ob-row"><strong>'+esc(a.callsign||a.icao)+'</strong><small>'+
   esc(a.registration||a.aircraft_type||'')+' · '+(a.altitude_m===null?'Alt. --':Math.round(a.altitude_m)+' m')+
   ' · '+(a.speed_kmh===null?'Vel. --':Math.round(a.speed_kmh)+' km/h')+
   ' · '+(a.heading===null?'Rumbo --':Math.round(a.heading)+'°')+
-  ' · '+Math.round(a.distance)+' km</small></div>').join(''):
-  '<div class="renou-ob-empty">No hay aeronaves detectadas en el radio seleccionado. Esto no descarta vuelos sin ADS-B o fuera de cobertura.</div>';
+  ' · Posición hace '+(a.seen_seconds===null?'?':Math.round(a.seen_seconds)+' s')+'</small></div>').join(''):
+  '<div class="renou-ob-empty">No hay aeronaves con posición ADS-B reciente dentro del territorio uruguayo. Esto no descarta aeronaves sin transpondedor ADS-B o sin cobertura receptora.</div>';
 }
 async function loadAircraft(force=false){
  if(aircraftBusy)return;
- const current=observer().coords.map(v=>Number(v).toFixed(2)).join(',');
- if(!force&&current===lastAircraftKey&&Date.now()-lastAircraftAt<AIRCRAFT_TTL){renderAircraft();return;}
+ if(!force&&Date.now()-lastAircraftAt<AIRCRAFT_TTL)return;
  aircraftBusy=true;
  const status=$('renou-aircraft-status'),button=$('renou-aircraft-refresh');
  if(button)button.disabled=true;
- if(status)status.textContent='Consultando fuente ADS-B a través del servidor RENOU…';
+ if(status)status.textContent='Actualizando posiciones ADS-B de todo Uruguay…';
  try{
-  const {coords}=observer();
-  const q=new URLSearchParams({lat:coords[0].toFixed(4),lon:coords[1].toFixed(4)});
-  const endpoint='https://utpgxsierjklrqnexeqt.supabase.co/functions/v1/renou-aircraft?'+q;
+  const endpoint='https://utpgxsierjklrqnexeqt.supabase.co/functions/v1/renou-aircraft';
   const res=await fetch(endpoint,{method:'GET',headers:{Accept:'application/json'},cache:'no-store',mode:'cors'});
   const data=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(data.error||('Servicio RENOU respondió HTTP '+res.status));
@@ -67,14 +82,15 @@ async function loadAircraft(force=false){
    altitude_m:Number.isFinite(a.altitude_m)?a.altitude_m:null,
    speed_kmh:Number.isFinite(a.speed_kmh)?a.speed_kmh:null,
    heading:Number.isFinite(a.heading)?a.heading:null,
-   seen_seconds:Number.isFinite(a.seen_seconds)?a.seen_seconds:null
+   seen_seconds:Number.isFinite(a.seen_seconds)?a.seen_seconds:null,
+   on_ground:Boolean(a.on_ground)
   })).filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon));
-  lastAircraftAt=Date.now();lastAircraftKey=coords.map(v=>Number(v).toFixed(2)).join(',');renderAircraft();
-  const stamp=data.fetched_at?new Date(data.fetched_at).toLocaleString('es-UY'):'hora no informada';
-  const cache=res.headers.get('X-RENOU-Cache')==='HIT'?' · caché':'';
-  if(status)status.textContent='Fuente: '+(data.source||'ADS-B')+' · actualización '+stamp+cache+'. Los datos dependen de la cobertura ADS-B.';
+  lastAircraftAt=Date.now();renderAircraft();
+  const stamp=data.fetched_at?new Date(data.fetched_at).toLocaleTimeString('es-UY'):'hora no informada';
+  const cache=res.headers.get('X-RENOU-Cache')==='HIT'?' · caché reciente':'';
+  if(status)status.textContent='Fuente: '+(data.source||'ADS-B')+' · última consulta '+stamp+cache+'. Actualización automática cada 20 segundos.';
  }catch(e){
-  if(status)status.textContent='No fue posible consultar aeronaves: '+e.message+'. Reintentá más tarde; la cobertura puede ser incompleta.';
+  if(status)status.textContent='No fue posible actualizar el tráfico aéreo: '+e.message+'. Se volverá a intentar automáticamente.';
  }finally{
   aircraftBusy=false;if(button)button.disabled=false;
  }
@@ -127,10 +143,10 @@ function renderSky(){
 function init(){
  const dept=$('renou-observer-dept'),weather=$('renou-weather-dept');
  if(dept&&weather){dept.innerHTML=weather.innerHTML;dept.value=weather.value||'Montevideo';}
- if(dept)dept.addEventListener('change',()=>{lastAircraftAt=0;renderSky();loadAircraft(true);});
- if(weather&&dept)weather.addEventListener('change',()=>{dept.value=weather.value;lastAircraftAt=0;renderSky();loadAircraft(true);});
+ if(dept)dept.addEventListener('change',()=>{renderSky();});
+ if(weather&&dept)weather.addEventListener('change',()=>{dept.value=weather.value;renderSky();});
  const refresh=$('renou-aircraft-refresh');if(refresh)refresh.addEventListener('click',()=>loadAircraft(true));
- initAircraftMap();renderSky();loadAircraft();
+ initAircraftMap();renderSky();loadAircraft(true);\n window.setInterval(()=>loadAircraft(),20_000);
  window.addEventListener('resize',()=>{renderSky();if(aircraftMap)aircraftMap.invalidateSize();});
 }
 window.renouCollectObservationContext=async function(lat,lon,dateText,timeText,hasExactGps,timeCertainty){
