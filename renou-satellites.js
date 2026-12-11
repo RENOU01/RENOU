@@ -73,7 +73,9 @@ async function loadData(){
  if(status)status.textContent='Elementos orbitales cargados: '+records.length.toLocaleString('es-UY')+'. Calculando posiciones…';
 }
 function calculate(){
- if(!records.length) return [];\n if(!window.satellite) throw new Error('No se pudo cargar la biblioteca orbital SGP4. Comprobá la conexión y actualizá la página.');\n const sat=window.satellite;
+ if(!records.length) return [];
+ if(!window.satellite) throw new Error('No se pudo cargar la biblioteca orbital SGP4. Comprobá la conexión y actualizá la página.');
+ const sat=window.satellite;
  const coords=observerCoords(),lat=coords[0],lon=coords[1],now=new Date();
  const observer=sat.geodeticToEcf({latitude:sat.degreesToRadians(lat),longitude:sat.degreesToRadians(lon),height:0});
  const gmst=sat.gstime(now),visible=[];
