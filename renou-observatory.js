@@ -102,34 +102,38 @@ function skyPositions(date,lat,lon){
 }
 function drawSky(items){
  const c=$('renou-sky-canvas');if(!c)return;
- const w=Math.max(280,c.clientWidth||600),h=Math.max(280,Math.min(420,w*.82)),dpr=window.devicePixelRatio||1;
+ const w=Math.max(280,c.clientWidth||600),h=Math.max(300,Math.min(420,w*.78)),dpr=window.devicePixelRatio||1;
  c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px';
  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
- const cx=w/2,cy=h/2,r=Math.min(w,h)*.39;
+ const cx=w/2,cy=h/2,r=Math.min(w*.36,h*.37);
  ctx.clearRect(0,0,w,h);
- ctx.strokeStyle='rgba(57,255,20,.42)';ctx.lineWidth=1;
- [1,.66,.33].forEach(k=>{ctx.beginPath();ctx.arc(cx,cy,r*k,0,Math.PI*2);ctx.stroke();});
+ const ring=(ratio,color,dash=[])=>{ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=1;ctx.arc(cx,cy,r*ratio,0,Math.PI*2);ctx.stroke();};
+ ring(1,'rgba(130,190,220,.7)');ring(.66,'rgba(130,190,220,.28)',[4,4]);ring(.33,'rgba(130,190,220,.22)',[3,5]);ctx.setLineDash([]);
+ ctx.strokeStyle='rgba(130,190,220,.3)';ctx.lineWidth=1;
  ctx.beginPath();ctx.moveTo(cx-r-12,cy);ctx.lineTo(cx+r+12,cy);ctx.moveTo(cx,cy-r-12);ctx.lineTo(cx,cy+r+12);ctx.stroke();
- ctx.fillStyle='#9ab1c4';ctx.font='11px Inter';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText('N',cx,cy-r-16);ctx.fillText('E',cx+r+16,cy);ctx.fillText('S',cx,cy+r+16);ctx.fillText('O',cx-r-16,cy);
+ ctx.fillStyle='#e8f4fd';ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText('N',cx,cy-r-19);ctx.fillText('E',cx+r+19,cy);ctx.fillText('S',cx,cy+r+19);ctx.fillText('O',cx-r-19,cy);
+ ctx.fillStyle='#8ba3bc';ctx.font='10px Inter';ctx.fillText('30°',cx+5,cy-r*.66-8);ctx.fillText('60°',cx+5,cy-r*.33-8);
  const names={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
  items.filter(x=>Number.isFinite(x.alt)&&x.alt>=0).forEach(x=>{
   const az=x.az*Math.PI/180,rr=r*(90-x.alt)/90,px=cx+rr*Math.sin(az),py=cy-rr*Math.cos(az);
-  ctx.beginPath();ctx.fillStyle=x.body==='Sun'?'#ffc94d':x.body==='Moon'?'#e7edf4':'#65d8ff';
-  ctx.arc(px,py,x.body==='Sun'||x.body==='Moon'?5:3.5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#e8f4fd';ctx.font='10px Inter';ctx.textAlign='left';ctx.textBaseline='bottom';
-  ctx.fillText(names[x.body]||x.body,px+7,py-4);
+  const color=x.body==='Sun'?'#ffc94d':x.body==='Moon'?'#e7edf4':'#65d8ff';
+  ctx.beginPath();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=9;
+  ctx.arc(px,py,x.body==='Sun'||x.body==='Moon'?6:4.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#f3f8fc';ctx.font='bold 10px Inter';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(names[x.body]||x.body,px+8,py-5);
  });
- ctx.fillStyle='#8ba3bc';ctx.font='10px Inter';ctx.textAlign='center';ctx.textBaseline='top';
- ctx.fillText('Cenit al centro · horizonte en el círculo · azimut desde el norte',cx,h-13);
+ ctx.fillStyle='#a9bfd0';ctx.font='10px Inter';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('Centro = arriba (cenit) · borde = horizonte',cx,h-17);
 }
 function renderSky(){
  const {name,coords}=observer(),date=new Date(),out=$('renou-sky-status'),list=$('renou-sky-list');
  try{
   const items=skyPositions(date,coords[0],coords[1]);drawSky(items);
-  const fmt=x=>x.alt.toFixed(1)+'° alt. · '+x.az.toFixed(1)+'° az.';
-  if(list)list.innerHTML=items.map(x=>'<div class="renou-ob-row"><strong>'+({Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'}[x.body])+'</strong><small>'+fmt(x)+(x.phase!==null?' · fase iluminada '+x.phase.toFixed(0)+'%':'')+'</small></div>').join('');
-  if(out)out.textContent='Cielo calculado para '+name+' · '+date.toLocaleString('es-UY')+'.';
+  const names={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
+  if(list)list.innerHTML=items.map(x=>{
+   const above=x.alt>=0,altitude=Math.abs(x.alt).toFixed(1)+'°';
+   return '<div class="renou-sky-item"><span class="renou-sky-dot '+x.body.toLowerCase()+'"></span><div class="renou-sky-copy"><strong>'+names[x.body]+'</strong><small>'+(above?'Sobre el horizonte':'Bajo el horizonte')+' · '+(above?'Altitud ':'Bajo horizonte ')+altitude+' · Azimut '+x.az.toFixed(0)+'°'+(x.phase!==null?' · Iluminación '+x.phase.toFixed(0)+'%':'')+'</small></div><span class="renou-sky-state '+(above?'is-up':'is-down')+'">'+(above?'SOBRE HORIZONTE':'BAJO HORIZONTE')+'</span></div>';
+  }).join('');
+  if(out)out.textContent='Ubicación: '+name+' · '+date.toLocaleString('es-UY')+' · Se recalcula cada minuto.';
  }catch(e){if(out)out.textContent=e.message;}
 }
 function init(){
@@ -138,7 +142,10 @@ function init(){
  if(dept)dept.addEventListener('change',()=>{renderSky();});
  if(weather&&dept)weather.addEventListener('change',()=>{dept.value=weather.value;renderSky();});
  const refresh=$('renou-aircraft-refresh');if(refresh)refresh.addEventListener('click',()=>loadAircraft(true));
- initAircraftMap();renderSky();loadAircraft(true);\n window.setInterval(()=>loadAircraft(),20_000);
+ initAircraftMap();renderSky();loadAircraft(true);
+ window.setInterval(()=>loadAircraft(true),20_000);
+ window.setInterval(renderSky,60_000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-lastAircraftAt>=20_000)loadAircraft(true);renderSky();}});
  window.addEventListener('resize',()=>{renderSky();if(aircraftMap)aircraftMap.invalidateSize();});
 }
 window.renouCollectObservationContext=async function(lat,lon,dateText,timeText,hasExactGps,timeCertainty){
