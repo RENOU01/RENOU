@@ -785,6 +785,8 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 #mod-title{font-size:clamp(14px,2vw,19px);line-height:1.4;padding-right:38px;color:#edf6fc}
 #mod-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
 #mod-body .dr{min-width:0;display:grid;grid-template-columns:minmax(100px,.36fr) minmax(0,1fr);gap:10px}
+#mod-body .dr-description{grid-column:1/-1;grid-template-columns:130px minmax(0,1fr)}
+#mod-body .dr-description .dv{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
 #mod-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 #mod-media .mm-item{min-width:0;overflow:hidden;border:1px solid rgba(122,184,245,.24);border-radius:9px;background:#071a2a}
 #mod-media .mm-item img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#061522}
@@ -3107,7 +3109,7 @@ function openMod(id){
     ['IE', esc(d.ie||'Pendiente')],
     ['Confidencialidad', esc({público:'Público',reservado:'Reservado',anónimo:'Anónimo'}[d.J1||'anónimo'])]
   ];
-  document.getElementById('mod-body').innerHTML=rows.map(([k,v])=>'<div class="dr"><div class="dk">'+k+'</div><div class="dv">'+v+'</div></div>').join('');
+  document.getElementById('mod-body').innerHTML=rows.map(([k,v])=>'<div class="dr'+(k==='Descripción'?' dr-description':'')+'"><div class="dk">'+k+'</div><div class="dv">'+v+'</div></div>').join('');
   const mm=document.getElementById('mod-media');
   if(d.media_urls&&d.media_urls.length){mm.innerHTML=d.media_urls.map(u=>{const su=escUrl(u);return u.match(/\.(mp4|webm|mov|avi|mkv)/i)?'<div class="mm-item"><video src="'+su+'" controls></video></div>':u.match(/\.(mp3|wav|m4a)/i)?'<div class="mm-item" style="padding:1rem;text-align:center"><audio src="'+su+'" controls style="width:100%"></audio></div>':u.match(/\.pdf/i)?'<div class="mm-item" style="padding:1rem;text-align:center;font-size:28px">&#128196;<div style="font-size:10px;color:#7AB8F5;margin-top:5px"><a href="'+su+'" target="_blank" rel="noopener noreferrer">Ver PDF</a></div></div>':'<div class="mm-item"><img src="'+su+'" alt="Evidencia" loading="lazy"></div>';}).join('');}
   else{mm.innerHTML='<p style="font-size:12px;color:#8BA3BC;margin-top:.75rem;grid-column:1/-1">Sin archivos adjuntos.</p>';}
