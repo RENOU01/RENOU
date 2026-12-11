@@ -1829,6 +1829,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <button class="tab" onclick="openTab('t-proc',this)">Procedimiento</button>
       <button class="tab" onclick="openTab('t-est',this)">Estatuto</button>
       <button class="tab" onclick="openTab('t-priv',this)">Privacidad</button>
+      <button class="tab" onclick="openTab('t-grupos',this)">Grupos y personal</button>
     </div>
     <div class="tab-panel on" id="t-renou">
       <div class="about-grid">
@@ -1937,6 +1938,16 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div class="info-box blue"><h3>Politica de Privacidad - RENOU v2.0</h3><p><strong style="color:#E8F4FD">Marco normativo:</strong> Ley N.o 18.331 de Protección de Datos Personales y Accion de Habeas Data de la Republica Oriental del Uruguay.</p></div>
       <div class="info-box green" style="margin-top:1rem"><h3>Derechos del titular (Habeas Data)</h3><p>Conforme a la Ley 18.331, toda persona puede ejercer su derecho de habeas data: acceso, rectificación, actualización, inclusión o supresión de sus datos personales. Dirigite a <a href="mailto:renoucentral@gmail.com">renoucentral@gmail.com</a> — respondemos en hasta 15 dias habiles. Podes tambien reclamar ante la URCDP (<a href="https://www.gub.uy/urcdp" target="_blank" rel="noopener noreferrer" style="color:#39FF14">www.gub.uy/urcdp</a>). En caso de brecha de seguridad que afecte tus datos, RENOU lo notificara a los titulares afectados y a la URCDP segun lo exige el Art. 16 de la misma ley.</p></div>
       <div class="info-box blue" style="margin-top:1rem"><h3>Cesion a terceros</h3><p>RENOU <strong style="color:#E8F4FD">no comercializara</strong> los datos personales. Solo se comparten con consentimiento del titular, por requerimiento de autoridad competente, o para investigaciónes internas de RENOU.</p></div>
+    </div>
+    <div class="tab-panel" id="t-grupos">
+      <div class="info-box blue"><h3>Agrupaciones que forman parte de RENOU</h3><p>Organizaciones que integran y colaboran con el proyecto. Este listado se actualiza desde el panel de gestión.</p></div>
+      <div id="about-agrup-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1rem 0 2rem">
+        <div style="text-align:center;padding:1.5rem;color:#8BA3BC">Cargando agrupaciones...</div>
+      </div>
+      <div class="info-box blue"><h3>Personal de RENOU</h3><p>Investigadores activos, presentados según el orden asignado desde el panel.</p></div>
+      <div id="about-invest-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-top:1rem">
+        <div style="text-align:center;padding:1.5rem;color:#8BA3BC">Cargando personal...</div>
+      </div>
     </div>
   </div>
 </section>
@@ -4003,10 +4014,11 @@ async function saveRenouAIConfig(){
 
 // Carga investigadores para la página publica de Agrupaciones
 async function loadInvestigadoresPúblicos(){
-  const grid=document.getElementById('invest-pub-grid');
-  if(!grid)return;
+  const grids=['invest-pub-grid','about-invest-grid'].map(id=>document.getElementById(id)).filter(Boolean);
+  if(!grids.length)return;
+  const grid=grids[0];
   if(!isCfg){
-    grid.innerHTML='<div style="color:#8BA3BC;font-size:13px;grid-column:1/-1;text-align:center">Conectate a la base de datos para ver el equipo.</div>';
+    grids.forEach(g=>g.innerHTML='<div style="color:#8BA3BC;font-size:13px;grid-column:1/-1;text-align:center">Directorio público no disponible.</div>');
     return;
   }
   try{
@@ -4018,10 +4030,10 @@ async function loadInvestigadoresPúblicos(){
       .order('nombre',{ascending:true});
     if(error)throw error;
     if(!data||!data.length){
-      grid.innerHTML='<div style="color:#8BA3BC;font-size:13px;grid-column:1/-1;text-align:center">Sin investigadores registrados.</div>';
+      grids.forEach(g=>g.innerHTML='<div style="color:#8BA3BC;font-size:13px;grid-column:1/-1;text-align:center">Sin investigadores registrados.</div>');
       return;
     }
-    grid.innerHTML=data.map(d=>`
+    const html=data.map(d=>`
       <div style="background:#16314A;border:1px solid rgba(57,255,20,.12);border-radius:8px;padding:1.25rem;text-align:center">
         <div style="width:72px;height:72px;border-radius:50%;background:rgba(57,255,20,.12);border:2px solid rgba(57,255,20,.2);display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:28px;overflow:hidden">
           ${d.foto_url?`<img src="${escUrl(d.foto_url)}" style="width:100%;height:100%;object-fit:cover" alt="${esc(d.nombre)}">`:'&#128100;'}
@@ -4031,8 +4043,9 @@ async function loadInvestigadoresPúblicos(){
         <div style="font-size:11px;color:#8BA3BC">${esc(d.grupo||'Independiente')}</div>
         ${d.email_contacto?`<a href="mailto:${esc(d.email_contacto)}" style="font-size:11px;color:#7AB8F5;display:block;margin-top:6px">${esc(d.email_contacto)}</a>`:''}
       </div>`).join('');
+    grids.forEach(g=>g.innerHTML=html);
   }catch(e){
-    grid.innerHTML='<div style="color:#FF4136;font-size:13px;grid-column:1/-1;text-align:center">Error: '+esc(e.message)+'</div>';
+    grids.forEach(g=>g.innerHTML='<div style="color:#FF4136;font-size:13px;grid-column:1/-1;text-align:center">Error: '+esc(e.message)+'</div>');
   }
 }
 
@@ -4258,14 +4271,16 @@ async function confirmarEliminarAgrup(id, nombre){
 
 async function loadAgrupacionesPublicas(){
   // Recarga la página publica de agrupaciones si esta visible
-  const grid=document.getElementById('agrup-grid');
-  if(!grid||!isCfg)return;
+  const grids=['agrup-grid','about-agrup-grid'].map(id=>document.getElementById(id)).filter(Boolean);
+  if(!grids.length)return;
+  const grid=grids[0];
+  if(!isCfg){grids.forEach(g=>g.innerHTML='<div style="text-align:center;padding:1.5rem;color:#8BA3BC">Directorio público no disponible.</div>');return;}
   try{
     const directorioClient=sbPublic||sb;
      const{data,error}=await directorioClient.from('agrupaciones').select('*').eq('activa',true).order('orden');
     if(error)throw error;
-    if(!data||!data.length){grid.innerHTML='<div style="text-align:center;padding:2rem;color:#8BA3BC;grid-column:1/-1">No hay agrupaciones publicadas actualmente.</div>';return;}
-    grid.innerHTML=data.map(a=>{
+    if(!data||!data.length){grids.forEach(g=>g.innerHTML='<div style="text-align:center;padding:2rem;color:#8BA3BC;grid-column:1/-1">No hay agrupaciones publicadas actualmente.</div>');return;}
+    const html=data.map(a=>{
       const descripcion=agrupCampo(a,'descripcion','descripción','descripcion_publica','detalle');
       const telefono=agrupCampo(a,'telefono','teléfono','telefono_contacto','numero_contacto','numero_telefono','celular','movil');
       const email=agrupCampo(a,'email','correo','correo_contacto');
@@ -4286,9 +4301,10 @@ async function loadAgrupacionesPublicas(){
         </div>
       </div>`;
     }).join('');
+    grids.forEach(g=>g.innerHTML=html);
   }catch(e){
     console.error('RENOU: no se pudieron cargar las agrupaciones públicas:',e);
-    grid.innerHTML='<div style="color:#FF4136;font-size:13px;grid-column:1/-1;text-align:center;padding:1.5rem">No se pudieron cargar las asociaciones. Detalle: '+esc(e.message||'error de conexión')+'</div>';
+    grids.forEach(g=>g.innerHTML='<div style="color:#FF4136;font-size:13px;grid-column:1/-1;text-align:center;padding:1.5rem">No se pudieron cargar las asociaciones. Detalle: '+esc(e.message||'error de conexión')+'</div>');
   }
 }
 
