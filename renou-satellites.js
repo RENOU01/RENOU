@@ -37,7 +37,7 @@ function makeSatrec(o){
  const omm={
   OBJECT_NAME:o.OBJECT_NAME||'STARLINK',
   OBJECT_ID:o.OBJECT_ID||'',
-  EPOCH:(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(o.EPOCH)?o.EPOCH:o.EPOCH+'Z'),
+  EPOCH:(/[zZ]|[+-]\d{2}:?\d{2}$/.test(o.EPOCH)?o.EPOCH:o.EPOCH+'Z'),
   MEAN_MOTION:num(o,'MEAN_MOTION'),
   ECCENTRICITY:num(o,'ECCENTRICITY'),
   INCLINATION:num(o,'INCLINATION'),
