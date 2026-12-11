@@ -1376,12 +1376,12 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div class="renou-sat-controls">
         <label for="renou-sat-dept" class="sr-only">Punto de observación</label>
         <select id="renou-sat-dept" aria-label="Punto de observación"><option>Montevideo</option></select>
-         <select id="renou-sat-filter" aria-label="Filtrar satélites"><option value="all">Todos los satélites activos</option><option value="starlink">Starlink</option><option value="iss">Estación Espacial Internacional (ISS)</option><option value="other">Otros satélites activos</option></select>
+         <select id="renou-sat-filter" aria-label="Filtrar satélites"><option value="all">Todos los satélites activos</option><option value="naked_eye">Visibles a simple vista (estimación)</option><option value="stations">ISS y estaciones espaciales</option><option value="starlink">Starlink</option><option value="science">Científicos y meteorológicos</option><option value="other">Otros satélites activos</option></select>
         <button type="button" id="renou-sat-refresh">Actualizar ahora</button>
       </div>
     </div>
     <div class="renou-sat-summary">
-      <div class="renou-sat-stat"><strong id="renou-sat-count">—</strong><span>Satélites sobre 10° de elevación</span></div>
+      <div class="renou-sat-stat"><strong id="renou-sat-count">—</strong><span id="renou-sat-count-label">Satélites sobre 10° de elevación</span></div>
       <div class="renou-sat-stat"><strong id="renou-sat-total">—</strong><span>Satélites activos en el catálogo orbital</span></div>
       <div class="renou-sat-stat"><strong id="renou-sat-now">—</strong><span>Hora local del cálculo</span></div>
     </div>
@@ -1389,7 +1389,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div id="renou-sat-map" role="img" aria-label="Mapa con la posición calculada de satélites activos sobre Uruguay y la región"></div>
       <div id="renou-sat-list" class="renou-sat-list" aria-live="polite"><div class="renou-sat-empty">Cargando catálogo orbital…</div></div>
     </div>
-    <p class="renou-sat-note">El mapa muestra la proyección terrestre de satélites activos de Starlink, la ISS y otras misiones. La elevación se calcula desde el departamento seleccionado; estar sobre el horizonte no garantiza visibilidad a simple vista. Las posiciones son estimaciones orbitales SGP4, no telemetría GPS.</p>
+    <p class="renou-sat-note">El mapa muestra la proyección terrestre de satélites activos de Starlink, la ISS y otras misiones. La opción “Visibles a simple vista” es una estimación geométrica: exige cielo suficientemente oscuro, satélite iluminado por el Sol y elevación mínima de 10°. No estima magnitud aparente ni contaminación lumínica, por lo que no garantiza que el objeto pueda verse. Las posiciones son estimaciones orbitales SGP4, no telemetría GPS.</p>
     <div class="renou-sat-foot"><span id="renou-sat-status" role="status" aria-live="polite">Preparando cálculo orbital…</span><span>Órbitas: <a href="https://celestrak.org/" target="_blank" rel="noopener noreferrer">CelesTrak</a> · Propagación SGP4</span></div>
   </section>
 
