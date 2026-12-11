@@ -1,8 +1,9 @@
 /* RENOU · Rastreador Starlink con OMM + SGP4 */
 (function(){
 'use strict';
-const DATA_URL='data/starlink.csv';
-const META_URL='data/starlink-meta.json';
+const DATA_URL='data/active-satellites.csv';
+const META_URL='data/active-satellites-meta.json';
+let categoryFilter='all';
 const OBS_FALLBACK={Montevideo:[-34.90,-56.19]};
 let records=[],map=null,markers=null,observerName='Montevideo',timer=null,busy=false,lastMeta=null;
 const $=id=>document.getElementById(id);
@@ -63,14 +64,16 @@ async function loadData(){
  const csv=await response.text(),raw=parseCSV(csv);
  const next=[];
  for(const o of raw){
-  if(!/^STARLINK/i.test(o.OBJECT_NAME||''))continue;
   if(!o.EPOCH||!Number(o.MEAN_MOTION)||!Number(o.NORAD_CAT_ID))continue;
-  const satrec=makeSatrec(o);if(satrec)next.push({name:o.OBJECT_NAME,id:o.NORAD_CAT_ID,epoch:o.EPOCH,satrec});
+  const name=o.OBJECT_NAME||'SATÉLITE ACTIVO',id=String(o.NORAD_CAT_ID);
+  const category=(id==='25544'||/\bISS\b|ZARYA/i.test(name))?'iss':(/^STARLINK/i.test(name)?'starlink':'other');
+  const satrec=makeSatrec(o);if(satrec)next.push({name,id,category,epoch:o.EPOCH,satrec});
  }
- if(next.length<100)throw new Error('El conjunto orbital recibido no superó la validación mínima.');
+ if(next.length<100)throw new Error('El catálogo de satélites activos no superó la validación mínima.');
+ if(!next.some(r=>r.category==='iss'))throw new Error('El catálogo recibido no incluye la ISS (NORAD 25544).');
  records=next;
  try{const m=await fetch(META_URL+'?v='+Date.now(),{cache:'no-store'});if(m.ok)lastMeta=await m.json();}catch(_){}
- if(status)status.textContent='Elementos orbitales cargados: '+records.length.toLocaleString('es-UY')+'. Calculando posiciones…';
+ if(status)status.textContent='Catálogo activo cargado: '+records.length.toLocaleString('es-UY')+' objetos · Starlink '+records.filter(r=>r.category==='starlink').length.toLocaleString('es-UY')+' · ISS '+records.filter(r=>r.category==='iss').length+'. Calculando posiciones…';
 }
 function calculate(){
  if(!records.length)return {visible:[],regional:[],ok:0,failed:0,firstError:''};
@@ -87,7 +90,7 @@ function calculate(){
    const look=sat.ecfToLookAngles(observerGd,ecf);
    const elevation=sat.radiansToDegrees(look.elevation);
    const geo=sat.eciToGeodetic(pv.position,gmst);
-   const satItem={name:r.name,id:r.id,lat:sat.radiansToDegrees(geo.latitude),lon:sat.radiansToDegrees(geo.longitude),height:geo.height,az:sat.radiansToDegrees(look.azimuth),el:elevation,speed:Math.sqrt(pv.velocity.x**2+pv.velocity.y**2+pv.velocity.z**2)};
+   const satItem={name:r.name,id:r.id,category:r.category,lat:sat.radiansToDegrees(geo.latitude),lon:sat.radiansToDegrees(geo.longitude),height:geo.height,az:sat.radiansToDegrees(look.azimuth),el:elevation,speed:Math.sqrt(pv.velocity.x**2+pv.velocity.y**2+pv.velocity.z**2)};
    if(Number.isFinite(satItem.lat)&&Number.isFinite(satItem.lon)&&satItem.lat>=-42&&satItem.lat<=-24&&satItem.lon>=-66&&satItem.lon<=-47)regional.push(satItem);
    if(Number.isFinite(elevation)&&elevation>=10)visible.push(satItem);
   }catch(e){failed++;if(!firstError)firstError=e&&e.message?e.message:String(e);}
@@ -95,34 +98,36 @@ function calculate(){
  return {visible:visible.sort((a,b)=>b.el-a.el),regional:regional.sort((a,b)=>b.el-a.el),ok,failed,firstError};
 }
 function render(){
- const result=calculate(),visible=result.visible,regional=result.regional;
+ const result=calculate(),visible=result.visible,allRegional=result.regional;
+ const regional=categoryFilter==='all'?allRegional:allRegional.filter(s=>s.category===categoryFilter);
  const count=$('renou-sat-count'),total=$('renou-sat-total'),stamp=$('renou-sat-now'),list=$('renou-sat-list'),status=$('renou-sat-status');
  if(count)count.textContent=visible.length.toLocaleString('es-UY');
  if(total)total.textContent=records.length.toLocaleString('es-UY');
  if(stamp)stamp.textContent=new Date().toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  if(markers){
   markers.clearLayers();
-  regional.slice(0,120).forEach(s=>{
-   const marker=L.circleMarker([s.lat,s.lon],{radius:s.el>=10?6:4,weight:1,color:'#d7f7ff',fillColor:s.el>=10?'#39FF14':'#55b8ff',fillOpacity:.92});
+  regional.slice(0,500).forEach(s=>{
+   const markerColor=s.category==='iss'?'#ffcf40':(s.category==='starlink'?'#39FF14':'#55b8ff');
+   const marker=L.circleMarker([s.lat,s.lon],{radius:s.category==='iss'?8:(s.el>=10?6:4),weight:1,color:'#d7f7ff',fillColor:markerColor,fillOpacity:.92});
    marker.bindPopup('<strong>'+esc(s.name)+'</strong><br>NORAD: '+esc(s.id)+'<br>Altitud: '+s.height.toFixed(1)+' km<br>Elevación desde '+esc(observerName)+': '+s.el.toFixed(1)+'°');
    marker.addTo(markers);
   });
  }
  if(list){
-  if(regional.length)list.innerHTML=regional.slice(0,24).map(s=>'<div class="renou-sat-row"><div><strong>'+esc(s.name)+'</strong><small>NORAD '+esc(s.id)+' · Alt. '+s.height.toFixed(0)+' km<br>Az. '+s.az.toFixed(0)+'° · Vel. '+s.speed.toFixed(2)+' km/s</small></div><div class="renou-sat-elev">'+s.el.toFixed(1)+'°<small style="display:block;font:400 9px Inter,sans-serif;color:#91aabd">'+(s.el>=10?'sobre horizonte':'bajo horizonte')+'</small></div></div>').join('');
-  else list.innerHTML='<div class="renou-sat-empty">No hay Starlink dentro de la región cartográfica ampliada de Uruguay en este instante. El catálogo completo sigue activo.</div>';
+  if(regional.length)list.innerHTML=regional.slice(0,40).map(s=>'<div class="renou-sat-row"><div><strong>'+esc(s.category==='iss'?'★ ESTACIÓN ESPACIAL INTERNACIONAL · ISS':s.name)+'</strong><small>NORAD '+esc(s.id)+' · '+(s.category==='starlink'?'Starlink':(s.category==='iss'?'Estación espacial':'Satélite activo'))+' · Alt. '+s.height.toFixed(0)+' km<br>Az. '+s.az.toFixed(0)+'° · Vel. '+s.speed.toFixed(2)+' km/s</small></div><div class="renou-sat-elev">'+s.el.toFixed(1)+'°<small style="display:block;font:400 9px Inter,sans-serif;color:#91aabd">'+(s.el>=10?'sobre horizonte':'bajo horizonte')+'</small></div></div>').join('');
+  else list.innerHTML='<div class="renou-sat-empty">No hay satélites de esta categoría dentro de la región cartográfica en este instante. El catálogo sigue activo.</div>';
  }
  const downloaded=lastMeta&&lastMeta.downloaded_at?new Date(lastMeta.downloaded_at).toLocaleString('es-UY',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'}):'fecha no disponible';
  if(status){
   if(!result.ok)status.textContent='Error de propagación SGP4: 0/'+records.length+' posiciones válidas. '+(result.firstError||'Verificá la carga de elementos orbitales.');
-  else status.textContent='SGP4: '+result.ok.toLocaleString('es-UY')+' posiciones calculadas · '+visible.length+' sobre horizonte de '+observerName+' · '+regional.length+' en región Uruguay · datos orbitales '+downloaded+' UTC'+(result.failed?' · '+result.failed+' sin propagar':'')+'.';
+  else status.textContent='SGP4: '+result.ok.toLocaleString('es-UY')+' posiciones calculadas · '+visible.length+' sobre 10° desde '+observerName+' · '+allRegional.length+' en región Uruguay ('+regional.length+' en filtro actual) · Starlink '+records.filter(r=>r.category==='starlink').length.toLocaleString('es-UY')+' · ISS incluida · catálogo actualizado '+downloaded+' UTC'+(result.failed?' · '+result.failed+' sin propagar':'')+'.';
  }
 }
 async function refresh(){
  if(busy)return;busy=true;
  const btn=$('renou-sat-refresh');if(btn)btn.disabled=true;
  try{if(!window.satellite)throw new Error('No se cargó el motor SGP4. Revisá la conexión con el CDN y volvé a intentar.');if(!records.length)await loadData();render();}
- catch(e){console.error('RENOU satélites:',e);const status=$('renou-sat-status');if(status)status.textContent=e.message||'No se pudo calcular la posición de los satélites.';const list=$('renou-sat-list');if(list)list.innerHTML='<div class="renou-sat-empty">No fue posible cargar los datos orbitales. Se volverá a intentar al actualizar manualmente.</div>';}
+ catch(e){console.error('RENOU satélites:',e);const status=$('renou-sat-status');if(status)status.textContent=e.message||'No se pudo calcular la posición de los satélites.';const list=$('renou-sat-list');if(list)list.innerHTML='<div class="renou-sat-empty">No fue posible cargar el catálogo orbital de satélites activos. Se volverá a intentar al actualizar manualmente.</div>';}
  finally{busy=false;if(btn)btn.disabled=false;}
 }
 function init(){
@@ -132,6 +137,7 @@ function init(){
  const depts=Object.keys(typeof DEPTO_COORDS!=='undefined'?DEPTO_COORDS:OBS_FALLBACK).sort((a,b)=>a.localeCompare(b,'es'));
  if(select){select.innerHTML=depts.map(d=>'<option value="'+esc(d)+'"'+(d==='Montevideo'?' selected':'')+'>'+esc(d)+'</option>').join('');select.addEventListener('change',()=>{observerName=select.value;render();});}
  initMap();
+ const filter=$('renou-sat-filter');if(filter)filter.addEventListener('change',()=>{categoryFilter=filter.value;render();});
  const btn=$('renou-sat-refresh');if(btn)btn.addEventListener('click',refresh);
  refresh();
  timer=window.setInterval(()=>{if(document.visibilityState==='visible'){try{render();}catch(e){const status=$('renou-sat-status');if(status)status.textContent=e.message||'Error al calcular órbitas.';}}},10000);
