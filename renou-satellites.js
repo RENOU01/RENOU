@@ -26,11 +26,11 @@ function num(o,k,d=0){const v=Number(o[k]);return Number.isFinite(v)?v:d;}
 function initMap(){
  if(!window.L||map)return;
  map=L.map('renou-sat-map',{scrollWheelZoom:false,preferCanvas:true}).setView([-32.7,-56.0],5);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
  markers=L.layerGroup().addTo(map);
 }
 function observerCoords(){
- const known=window.DEPTO_COORDS||OBS_FALLBACK;
+ const known=typeof DEPTO_COORDS!=='undefined'?DEPTO_COORDS:OBS_FALLBACK;
  return known[observerName]||known.Montevideo||[-34.90,-56.19];
 }
 function makeSatrec(o){
@@ -53,11 +53,11 @@ function makeSatrec(o){
   MEAN_MOTION_DOT:num(o,'MEAN_MOTION_DOT'),
   MEAN_MOTION_DDOT:num(o,'MEAN_MOTION_DDOT')
  };
- try{return satellite.json2satrec(omm);}catch(_){return null;}
+ try{return window.satellite.json2satrec(omm);}catch(_){return null;}
 }
 async function loadData(){
  const status=$('renou-sat-status');
- if(status)status.textContent='Cargando elementos orbitales…';
+ if(status)status.textContent='Cargando elementos orbitales y motor SGP4…';
  const response=await fetch(DATA_URL+'?v='+Date.now(),{cache:'no-store'});
  if(!response.ok)throw new Error('No está disponible la última descarga orbital (HTTP '+response.status+').');
  const csv=await response.text(),raw=parseCSV(csv);
@@ -73,21 +73,21 @@ async function loadData(){
  if(status)status.textContent='Elementos orbitales cargados: '+records.length.toLocaleString('es-UY')+'. Calculando posiciones…';
 }
 function calculate(){
- if(!records.length||!window.satellite)return [];
+ if(!records.length) return [];\n if(!window.satellite) throw new Error('No se pudo cargar la biblioteca orbital SGP4. Comprobá la conexión y actualizá la página.');\n const sat=window.satellite;
  const coords=observerCoords(),lat=coords[0],lon=coords[1],now=new Date();
- const observer=satellite.geodeticToEcf({latitude:satellite.degreesToRadians(lat),longitude:satellite.degreesToRadians(lon),height:0});
- const gmst=satellite.gstime(now),visible=[];
+ const observer=sat.geodeticToEcf({latitude:sat.degreesToRadians(lat),longitude:sat.degreesToRadians(lon),height:0});
+ const gmst=sat.gstime(now),visible=[];
  for(const r of records){
   try{
-   const pv=satellite.propagate(r.satrec,now);
+   const pv=sat.propagate(r.satrec,now);
    if(!pv||!pv.position||!pv.velocity||r.satrec.error)continue;
-   const ecf=satellite.eciToEcf(pv.position,gmst);
-   const look=satellite.ecfToLookAngles({latitude:satellite.degreesToRadians(lat),longitude:satellite.degreesToRadians(lon),height:0},ecf);
-   const elevation=satellite.radiansToDegrees(look.elevation);
+   const ecf=sat.eciToEcf(pv.position,gmst);
+   const look=sat.ecfToLookAngles({latitude:sat.degreesToRadians(lat),longitude:sat.degreesToRadians(lon),height:0},ecf);
+   const elevation=sat.radiansToDegrees(look.elevation);
    if(!Number.isFinite(elevation)||elevation<10)continue;
-   const geo=satellite.eciToGeodetic(pv.position,gmst);
+   const geo=sat.eciToGeodetic(pv.position,gmst);
    const speed=Math.sqrt(pv.velocity.x**2+pv.velocity.y**2+pv.velocity.z**2);
-   visible.push({name:r.name,id:r.id,lat:satellite.radiansToDegrees(geo.latitude),lon:satellite.radiansToDegrees(geo.longitude),height:geo.height,az:satellite.radiansToDegrees(look.azimuth),el:elevation,speed});
+   visible.push({name:r.name,id:r.id,lat:sat.radiansToDegrees(geo.latitude),lon:sat.radiansToDegrees(geo.longitude),height:geo.height,az:sat.radiansToDegrees(look.azimuth),el:elevation,speed});
   }catch(_){}
  }
  return visible.sort((a,b)=>b.el-a.el);
@@ -114,7 +114,7 @@ function render(){
 async function refresh(){
  if(busy)return;busy=true;
  const btn=$('renou-sat-refresh');if(btn)btn.disabled=true;
- try{if(!records.length)await loadData();render();}
+ try{if(!window.satellite)throw new Error('No se cargó el motor SGP4. Revisá la conexión con el CDN y volvé a intentar.');if(!records.length)await loadData();render();}
  catch(e){console.error('RENOU satélites:',e);const status=$('renou-sat-status');if(status)status.textContent=e.message||'No se pudo calcular la posición de los satélites.';const list=$('renou-sat-list');if(list)list.innerHTML='<div class="renou-sat-empty">No fue posible cargar los datos orbitales. Se volverá a intentar al actualizar manualmente.</div>';}
  finally{busy=false;if(btn)btn.disabled=false;}
 }
@@ -122,12 +122,12 @@ function init(){
  const root=$('renou-satellites');if(!root||root.dataset.ready==='1')return;
  root.dataset.ready='1';
  const select=$('renou-sat-dept');
- const depts=Object.keys(window.DEPTO_COORDS||OBS_FALLBACK).sort((a,b)=>a.localeCompare(b,'es'));
+ const depts=Object.keys(typeof DEPTO_COORDS!=='undefined'?DEPTO_COORDS:OBS_FALLBACK).sort((a,b)=>a.localeCompare(b,'es'));
  if(select){select.innerHTML=depts.map(d=>'<option value="'+esc(d)+'"'+(d==='Montevideo'?' selected':'')+'>'+esc(d)+'</option>').join('');select.addEventListener('change',()=>{observerName=select.value;render();});}
  initMap();
  const btn=$('renou-sat-refresh');if(btn)btn.addEventListener('click',refresh);
  refresh();
- timer=window.setInterval(()=>{if(document.visibilityState==='visible')render();},10000);
+ timer=window.setInterval(()=>{if(document.visibilityState==='visible'){try{render();}catch(e){const status=$('renou-sat-status');if(status)status.textContent=e.message||'Error al calcular órbitas.';}}},10000);
 }
 window.addEventListener('load',init,{once:true});
 })();
