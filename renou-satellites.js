@@ -37,7 +37,7 @@ function makeSatrec(o){
  const omm={
   OBJECT_NAME:o.OBJECT_NAME||'STARLINK',
   OBJECT_ID:o.OBJECT_ID||'',
-  EPOCH:o.EPOCH,
+  EPOCH:(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(o.EPOCH)?o.EPOCH:o.EPOCH+'Z'),
   MEAN_MOTION:num(o,'MEAN_MOTION'),
   ECCENTRICITY:num(o,'ECCENTRICITY'),
   INCLINATION:num(o,'INCLINATION'),
@@ -109,7 +109,7 @@ function render(){
   if(!visible.length)list.innerHTML='<div class="renou-sat-empty">No hay Starlink a 10° o más sobre el horizonte de '+esc(observerName)+' en este instante. La búsqueda continúa actualizándose.</div>';
   else list.innerHTML=visible.slice(0,18).map(s=>'<div class="renou-sat-row"><div><strong>'+esc(s.name)+'</strong><small>NORAD '+esc(s.id)+' · Alt. '+s.height.toFixed(0)+' km<br>Az. '+s.az.toFixed(0)+'° · Vel. '+s.speed.toFixed(2)+' km/s</small></div><div class="renou-sat-elev">'+s.el.toFixed(1)+'°<small style="display:block;font:400 9px Inter,sans-serif;color:#91aabd">elevación</small></div></div>').join('');
  }
- if(status)status.textContent='Posiciones calculadas con SGP4 · '+visible.length+' sobre el horizonte útil de '+observerName+'.';
+ if(status){const downloaded=lastMeta&&lastMeta.downloaded_at?new Date(lastMeta.downloaded_at).toLocaleString('es-UY',{dateStyle:'short',timeStyle:'short'}):'fecha no disponible';status.textContent='SGP4 · '+visible.length+' sobre horizonte de '+observerName+' · órbitas descargadas: '+downloaded+' UTC.';}
 }
 async function refresh(){
  if(busy)return;busy=true;
