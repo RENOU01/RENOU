@@ -1,0 +1,7 @@
+{
+  "source": "CelesTrak GP / OMM CSV",
+  "group": "STARLINK",
+  "downloaded_at": "2026-12-11T18:35:14.025302+00:00",
+  "records": 11156,
+  "refresh_interval_hours": 3
+}
