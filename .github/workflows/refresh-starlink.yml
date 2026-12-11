@@ -1,0 +1,62 @@
+name: Refresh Starlink orbital elements
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-starlink.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */3 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: refresh-starlink-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download current CelesTrak OMM CSV
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 \
+            'https://celestrak.org/NORAD/elements/gp.php?GROUP=STARLINK&FORMAT=CSV' \
+            -o data/starlink.csv.tmp
+          python3 - <<'PY'
+          import csv, os, sys
+          path='data/starlink.csv.tmp'
+          with open(path, newline='', encoding='utf-8-sig') as f:
+              rows=list(csv.DictReader(f))
+          if not rows or len(rows) < 100:
+              raise SystemExit(f'Conjunto orbital insuficiente: {len(rows)} filas')
+          required={'OBJECT_NAME','EPOCH','MEAN_MOTION','ECCENTRICITY','INCLINATION','RA_OF_ASC_NODE','ARG_OF_PERICENTER','MEAN_ANOMALY','NORAD_CAT_ID'}
+          missing=required-set(rows[0].keys())
+          if missing:
+              raise SystemExit('Faltan campos OMM: '+', '.join(sorted(missing)))
+          starlink=[r for r in rows if (r.get('OBJECT_NAME') or '').upper().startswith('STARLINK')]
+          if len(starlink) < 100:
+              raise SystemExit(f'Cantidad Starlink insuficiente: {len(starlink)}')
+          os.replace(path,'data/starlink.csv')
+          with open('data/starlink-meta.json','w',encoding='utf-8') as f:
+              import json, datetime
+              json.dump({'source':'CelesTrak GP / OMM CSV','group':'STARLINK','downloaded_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'records':len(starlink),'refresh_interval_hours':3},f,ensure_ascii=False,indent=2)
+          print(f'Validado: {len(starlink)} objetos Starlink')
+          PY
+      - name: Commit updated orbital snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/starlink.csv data/starlink-meta.json
+          if git diff --cached --quiet; then
+            echo 'No hay cambios orbitales nuevos.'
+          else
+            git commit -m 'chore: refresh Starlink orbital elements'
+            git push
+          fi
