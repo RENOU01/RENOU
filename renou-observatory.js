@@ -78,16 +78,41 @@ async function loadAircraft(force=false){
   aircraftBusy=false;if(button)button.disabled=false;
  }
 }
+function solarPositionNOAA(date,lat,lon){
+ const rad=Math.PI/180,deg=180/Math.PI;
+ const jd=date.getTime()/86400000+2440587.5,T=(jd-2451545)/36525;
+ const norm=x=>((x%360)+360)%360;
+ const L0=norm(280.46646+T*(36000.76983+0.0003032*T));
+ const M=norm(357.52911+T*(35999.05029-0.0001537*T));
+ const e=0.016708634-T*(0.000042037+0.0000001267*T);
+ const C=Math.sin(M*rad)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*M*rad)*(0.019993-0.000101*T)+Math.sin(3*M*rad)*0.000289;
+ const omega=125.04-1934.136*T,lambda=(L0+C-0.00569-0.00478*Math.sin(omega*rad))*rad;
+ const eps0=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60;
+ const eps=(eps0+0.00256*Math.cos(omega*rad))*rad;
+ const decl=Math.asin(Math.sin(eps)*Math.sin(lambda));
+ const y=Math.tan(eps/2)**2;
+ const eq=4*deg*(y*Math.sin(2*L0*rad)-2*e*Math.sin(M*rad)+4*e*y*Math.sin(M*rad)*Math.cos(2*L0*rad)-0.5*y*y*Math.sin(4*L0*rad)-1.25*e*e*Math.sin(2*M*rad));
+ const utcMinutes=date.getUTCHours()*60+date.getUTCMinutes()+date.getUTCSeconds()/60;
+ const solarMinutes=((utcMinutes+eq+4*lon)%1440+1440)%1440;
+ let ha=solarMinutes/4-180;if(ha<-180)ha+=360;
+ const h=ha*rad,phi=lat*rad;
+ const sinAlt=Math.sin(phi)*Math.sin(decl)+Math.cos(phi)*Math.cos(decl)*Math.cos(h);
+ const alt=Math.asin(Math.max(-1,Math.min(1,sinAlt)))*deg;
+ const az=norm(Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(phi)-Math.tan(decl)*Math.cos(phi))*deg+180);
+ return {body:'Sun',az,alt,phase:null,method:'NOAA solar equations'};
+}
 function skyPositions(date,lat,lon){
  if(!window.Astronomy)throw new Error('No se cargó el motor astronómico.');
- const obs=new Astronomy.Observer(lat,lon,0),bodies=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'];
- return bodies.map(body=>{
+ const obs=new Astronomy.Observer(lat,lon,0),bodies=['Moon','Mercury','Venus','Mars','Jupiter','Saturn'];
+ const sun=solarPositionNOAA(date,lat,lon);
+ const others=bodies.map(body=>{
   const eq=Astronomy.Equator(body,date,obs,true,true);
   const hor=Astronomy.Horizon(date,obs,eq.ra,eq.dec,'normal');
   let phase=null;
   if(body==='Moon'){try{phase=Astronomy.Illumination('Moon',date).phase_fraction*100;}catch(_){}}
-  return {body,az:hor.azimuth,alt:hor.altitude,phase};
+  return {body,az:((hor.azimuth%360)+360)%360,alt:hor.altitude,phase,method:'Astronomy Engine'};
  });
+ return [sun,...others];
 }
 function drawSky(items){
  const c=$('renou-sky-canvas');if(!c)return;
@@ -130,8 +155,8 @@ function init(){
  initAircraftMap();renderSky();loadAircraft();
  window.addEventListener('resize',()=>{renderSky();if(aircraftMap)aircraftMap.invalidateSize();});
 }
-window.renouCollectObservationContext=async function(lat,lon,dateText,timeText){
- const result={generated_at:new Date().toISOString(),latitude:lat,longitude:lon,event_date:dateText,event_time:timeText||null,sources:[]},lines=[];
+window.renouCollectObservationContext=async function(lat,lon,dateText,timeText,hasExactGps,timeCertainty){
+ const result={generated_at:new Date().toISOString(),latitude:lat,longitude:lon,location_precision:hasExactGps?'GPS exacto':'Coordenadas aproximadas del departamento',event_date:dateText,event_time:timeText||null,time_certainty:timeCertainty||'no informado',sources:[]},lines=[];
  const when=timeText?new Date(dateText+'T'+timeText+':00-03:00'):null;
  if(timeText&&(!when||!Number.isFinite(when.getTime())))throw new Error('Fecha u hora del evento inválida.');
  const validCoords=lat!==null&&lat!==undefined&&lon!==null&&lon!==undefined&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lon))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lon))<=180;
@@ -141,7 +166,7 @@ window.renouCollectObservationContext=async function(lat,lon,dateText,timeText){
   const names={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
   lines.push('ASTRONOMÍA (cálculo para la fecha y ubicación del evento):');
   items.forEach(x=>lines.push('- '+names[x.body]+': altitud '+x.alt.toFixed(1)+'°, azimut '+x.az.toFixed(1)+'°'+(x.phase!==null?', fase lunar iluminada '+x.phase.toFixed(0)+'%':'')));
-  result.astronomy=items;result.sources.push('Astronomy Engine');
+  result.astronomy=items;result.sources.push('NOAA solar equations + Astronomy Engine');
  }else lines.push('Astronomía histórica: no calculada porque falta hora del evento, coordenadas válidas o motor astronómico.');
  if(timeText&&validCoords){
   try{
