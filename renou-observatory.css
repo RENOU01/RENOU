@@ -7,7 +7,7 @@
 .renou-sky-key.sun,.renou-sky-dot.sun{background:#ffc94d;box-shadow:0 0 8px rgba(255,201,77,.45)}
 .renou-sky-key.moon,.renou-sky-dot.moon{background:#e7edf4}
 .renou-sky-key.planet,.renou-sky-dot.mercury,.renou-sky-dot.venus,.renou-sky-dot.mars,.renou-sky-dot.jupiter,.renou-sky-dot.saturn{background:#65d8ff;box-shadow:0 0 8px rgba(101,216,255,.35)}
-.renou-sky-canvas{height:340px!important;max-height:380px}
+.renou-sky-canvas{height:auto!important;max-height:420px}
 .renou-sky-scale{display:flex;justify-content:space-between;gap:8px;color:#8faabe;font-size:10px;margin-top:-2px}
 .renou-sky-list{grid-template-columns:1fr 1fr;gap:7px}
 .renou-sky-item{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;background:rgba(22,49,74,.65);border:1px solid rgba(130,190,220,.12);border-radius:6px}
@@ -17,4 +17,4 @@
 .renou-sky-copy small{font-size:10px;line-height:1.4;color:#a9bfd0;margin-top:3px}
 .renou-sky-state{font-size:8px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
 .renou-sky-state.is-up{color:#83e5a1}.renou-sky-state.is-down{color:#93a5b5}
-@media(max-width:760px){.renou-sky-list{grid-template-columns:1fr}.renou-sky-canvas{height:300px!important}}
+@media(max-width:760px){.renou-sky-list{grid-template-columns:1fr}.renou-sky-canvas{max-height:360px}}
