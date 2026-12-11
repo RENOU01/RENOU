@@ -1294,7 +1294,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 @media(max-width:760px){.renou-weather{margin:1rem;padding:1rem}.renou-weather-main{grid-template-columns:1fr}.renou-weather-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.renou-weather-temp{font-size:32px}}
 </style>
 <link rel="stylesheet" href="renou-satellites.css?v=6">
-<link rel="stylesheet" href="renou-observatory.css?v=1">
+<link rel="stylesheet" href="renou-observatory.css?v=2">
 <script type="module" src="renou-satellite-lib.js?v=4"></script>
 </head>
 <body>
@@ -3146,7 +3146,7 @@ async function submitForm(){
   const contextConsent=document.getElementById('consent-observation-context')?.checked===true;
   if(contextConsent){
     try{
-      const context=await window.renouCollectObservationContext(payload.lat,payload.lon,payload.C1,payload.C2,hasGps);
+      const context=await window.renouCollectObservationContext(payload.lat,payload.lon,payload.C1,payload.C2,hasGps,F.C3);
       const prefix=payload.extra?payload.extra+'\n\n':'';
       payload.extra=prefix+context.text;
     }catch(contextError){
@@ -4769,7 +4769,7 @@ Escribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.`);
 window.addEventListener('load',initApp);
 </script>
 <script src="renou-satellites.js?v=8"></script>
-<script src="renou-observatory.js?v=1"></script>
+<script src="renou-observatory.js?v=2"></script>
 <script src="renou-ai-panel.js"></script>
 <script src="renou-ai-chat.js"></script>
 </body>
