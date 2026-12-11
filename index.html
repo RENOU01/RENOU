@@ -2368,10 +2368,9 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     <div class="field"><label>Email de contacto</label><input type="email" id="inv-email-c" placeholder="Para contacto interno (puede diferir del login)"></div>
     <div id="inv-nuevo-fields">
       <div style="background:rgba(57,255,20,.06);border:1px solid rgba(57,255,20,.2);border-radius:6px;padding:.85rem 1rem;margin-bottom:1rem;font-size:12px;color:#8BA3BC">
-        <b style="color:#39FF14">Paso 1:</b> Crea primero el usuario en <b>Supabase → Authentication → Add user</b> con el email y contraseña que elijas.<br>
-        <b style="color:#39FF14">Paso 2:</b> Ingresa ese mismo email abajo para vincular el perfil.
+        <b style="color:#39FF14">Alta directa desde RENOU.</b> Se enviará una invitación al correo indicado. El investigador podrá establecer su contraseña desde el enlace recibido.
       </div>
-      <div class="field"><label>Email de login (ya creado en Supabase) <span class="req">*</span></label><input type="email" id="inv-email" placeholder="El email que usaste en Authentication"></div>
+      <div class="field"><label>Email de acceso <span class="req">*</span></label><input type="email" id="inv-email" placeholder="nombre@correo.com" autocomplete="email"></div>
     </div>
     <div class="field inv-toggle-row">
       <input type="checkbox" id="inv-admin" aria-label="Permiso de administrador" onchange="updateInvToggleStates()">
@@ -4039,20 +4038,28 @@ async function saveInvestigador(){
       msg.style.color='#39FF14';msg.textContent='Perfil actualizado.';
     }else{
       const email=document.getElementById('inv-email').value.trim();
-      if(!email){msg.style.color='#FF4136';msg.textContent='Ingresa el email del usuario ya creado en Supabase.';btn.disabled=false;btn.textContent='Guardar';return;}
-      const{error}=await sb.rpc('admin_registrar_investigador',{
-        p_email:email,
-        p_nombre:nombre,
-        p_rol:document.getElementById('inv-rol').value,
-        p_telefono:document.getElementById('inv-tel').value||null,
-        p_email_contacto:document.getElementById('inv-email-c').value||null,
-        p_es_admin:document.getElementById('inv-admin').checked,
-        p_grupo:getInvGrupo(),
-        p_orden:orden,
-        p_foto_url:fotoUrl
+      if(!email){msg.style.color='#FF4136';msg.textContent='Ingresá el correo electrónico del investigador.';btn.disabled=false;btn.textContent='Guardar';return;}
+      btn.textContent='Enviando invitación...';
+      const{data,error}=await sb.functions.invoke('renou-create-investigator',{
+        body:{
+          email,
+          nombre,
+          rol:document.getElementById('inv-rol').value,
+          telefono:document.getElementById('inv-tel').value||null,
+          email_contacto:document.getElementById('inv-email-c').value||null,
+          es_admin:document.getElementById('inv-admin').checked,
+          grupo:getInvGrupo(),
+          orden,
+          foto_url:fotoUrl
+        }
       });
       if(error)throw error;
-      msg.style.color='#39FF14';msg.textContent='Investigador registrado correctamente.';
+      if(!data||data.ok!==true)throw new Error(data?.error||'No se pudo crear el investigador.');
+      msg.style.color='#39FF14';
+      msg.textContent='Investigador creado. Se envió la invitación a '+email+'.';
+      await loadInvestigadores();
+      btn.disabled=false;btn.textContent='Guardar';
+      return;
     }
     await loadInvestigadores();
     setTimeout(()=>closeInvestModal(),1200);
