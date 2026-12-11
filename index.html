@@ -2345,7 +2345,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     <h2 id="invest-modal-title">Nuevo Investigador</h2>
     <div class="field"><label>Nombre completo <span class="req">*</span></label><input type="text" id="inv-nombre" placeholder="Ej: María García"></div>
     <div class="field"><label>Rol</label>
-      <select id="inv-rol">
+      <select id="inv-rol" onchange="if(this.value==='Administrador'){document.getElementById('inv-admin').checked=true;updateInvToggleStates();}">
         <option value="Investigador">Investigador</option>
         <option value="Investigador Senior">Investigador Senior</option>
         <option value="Analista">Analista</option>
@@ -3932,7 +3932,7 @@ function renderInvestTable(){
       <td>${esc(d.grupo||'Independiente')}</td>
       <td>${esc(d.email_contacto||'--')}</td>
       <td>${esc(d.teléfono||'--')}</td>
-      <td>${d.es_admin?'<span class="pub-yes">Si</span>':'No'}</td>
+      <td>${(d.es_admin===true||d.rol==='Administrador')?'<span class="pub-yes">Si</span>':'<span class="pub-no">No</span>'}</td>
       <td>${d.activo?'<span class="pub-yes">Si</span>':'<span class="pub-no">No</span>'}</td>
       ${panelIsAdmin?'<td><button class="act-btn act-publish" style="min-width:0;padding:6px 12px;font-size:9px" onclick="openInvestModal(\''+esc(d.id)+'\')">Editar</button></td>':''}
     </tr>`).join('');
@@ -3950,7 +3950,7 @@ function openInvestModal(id){
   if(id){
     const d=investData.find(x=>x.id===id);
     if(!d)return;
-    const editandoPropioPerfilAdmin=panelSession&&id===panelSession.user.id&&d.es_admin;
+    const editandoPropioPerfilAdmin=panelSession&&id===panelSession.user.id&&(d.es_admin===true||d.rol==='Administrador');
     document.getElementById('inv-nombre').value=d.nombre||'';
     document.getElementById('inv-rol').value=d.rol||'Investigador';
     document.getElementById('inv-tel').value=d.teléfono||'';
@@ -3961,7 +3961,7 @@ function openInvestModal(id){
     prev.innerHTML=d.foto_url?`<img src="${escUrl(d.foto_url)}" style="width:100%;height:100%;object-fit:cover">`:'&#128100;';
     document.getElementById('inv-foto-url').value=d.foto_url||'';
     document.getElementById('inv-foto-file').value='';
-    document.getElementById('inv-admin').checked=d.es_admin===true;
+    document.getElementById('inv-admin').checked=d.es_admin===true||d.rol==='Administrador';
     document.getElementById('inv-admin').disabled=editandoPropioPerfilAdmin;
     if(editandoPropioPerfilAdmin){
       document.getElementById('inv-admin').title='No puedes quitarte el rol de Administrador';
