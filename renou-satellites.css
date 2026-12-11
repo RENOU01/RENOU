@@ -1,0 +1,29 @@
+/* RENOU · Tránsito satelital */
+.renou-satellites{margin:18px 0 20px;padding:clamp(14px,2vw,22px);border:1px solid rgba(122,184,245,.28);border-radius:12px;background:linear-gradient(145deg,#0b263a,#071b2d);box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.renou-sat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.renou-sat-title{font-size:clamp(16px,2vw,21px);font-weight:750;color:#edf6fc;letter-spacing:.1px}
+.renou-sat-title span{color:#39FF14;margin-right:8px}
+.renou-sat-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.renou-sat-controls select,.renou-sat-controls button{min-height:38px;border:1px solid rgba(122,184,245,.3);border-radius:7px;background:#081f32;color:#edf6fc;padding:8px 11px;font:inherit;font-size:11px}
+.renou-sat-controls button{background:rgba(57,255,20,.1);border-color:rgba(57,255,20,.42);color:#39FF14;font-weight:700}
+.renou-sat-controls button:disabled{opacity:.5;cursor:wait}
+.renou-sat-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.renou-sat-stat{padding:11px 13px;border:1px solid rgba(122,184,245,.18);border-radius:8px;background:rgba(5,22,36,.55)}
+.renou-sat-stat strong{display:block;color:#39FF14;font:700 22px 'Orbitron',monospace}
+.renou-sat-stat span{display:block;color:#a9bfd0;font-size:10px;line-height:1.4}
+.renou-sat-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.85fr);gap:12px}
+#renou-sat-map{height:340px;min-height:280px;border:1px solid rgba(122,184,245,.25);border-radius:8px;overflow:hidden;background:#102b40}
+.renou-sat-list{max-height:340px;overflow:auto;border:1px solid rgba(122,184,245,.18);border-radius:8px;background:rgba(5,22,36,.5)}
+.renou-sat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 11px;border-bottom:1px solid rgba(122,184,245,.12);font-size:11px}
+.renou-sat-row:last-child{border-bottom:0}
+.renou-sat-row strong{display:block;color:#eaf4fb;font-size:11px;overflow-wrap:anywhere}
+.renou-sat-row small{display:block;color:#91aabd;margin-top:3px;line-height:1.45}
+.renou-sat-elev{color:#39FF14;font:700 13px 'Orbitron',monospace;white-space:nowrap;text-align:right}
+.renou-sat-note,.renou-sat-foot{color:#91aabd;font-size:10px;line-height:1.6}
+.renou-sat-note{margin:10px 0 0}
+.renou-sat-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(122,184,245,.14)}
+.renou-sat-foot a{color:#7AB8F5;text-decoration:underline}
+.renou-sat-empty{padding:22px 14px;text-align:center;color:#a9bfd0;font-size:11px;line-height:1.6}
+.renou-sat-map-marker{background:#39FF14;border:2px solid #eaffea;border-radius:50%;box-shadow:0 0 9px rgba(57,255,20,.65)}
+@media(max-width:760px){.renou-sat-layout{grid-template-columns:1fr}.renou-sat-list{max-height:260px}#renou-sat-map{height:290px}.renou-sat-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.renou-sat-stat{padding:9px}.renou-sat-stat strong{font-size:18px}.renou-sat-stat span{font-size:9px}}
+@media(max-width:420px){.renou-sat-head{align-items:flex-start}.renou-sat-controls{width:100%}.renou-sat-controls select{flex:1;min-width:0}.renou-sat-summary{grid-template-columns:1fr 1fr}.renou-sat-summary .renou-sat-stat:last-child{grid-column:1/-1}}
