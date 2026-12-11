@@ -2491,6 +2491,11 @@ async function initApp(){
     sbPublic=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
     setDBStatus('Conectando con la base de datos de RENOU…','loading');
     await loadDB();
+    // Cargar los directorios públicos al iniciar, no depender de que el usuario abra la sección.
+    await Promise.all([
+      loadInvestigadoresPúblicos(),
+      loadAgrupacionesPublicas()
+    ]);
     initKeepAlive();
   }
   document.getElementById('C1').value=new Date().toISOString().split('T')[0];
@@ -4255,7 +4260,8 @@ async function loadAgrupacionesPublicas(){
   const grid=document.getElementById('agrup-grid');
   if(!grid||!isCfg)return;
   try{
-    const{data,error}=await sb.from('agrupaciones').select('*').eq('activa',true).order('orden');
+    const directorioClient=sbPublic||sb;
+     const{data,error}=await directorioClient.from('agrupaciones').select('*').eq('activa',true).order('orden');
     if(error)throw error;
     if(!data||!data.length){grid.innerHTML='<div style="text-align:center;padding:2rem;color:#8BA3BC;grid-column:1/-1">No hay agrupaciones publicadas actualmente.</div>';return;}
     grid.innerHTML=data.map(a=>{
