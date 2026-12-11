@@ -98,7 +98,8 @@ function calculate(){
  return {visible:visible.sort((a,b)=>b.el-a.el),regional:regional.sort((a,b)=>b.el-a.el),ok,failed,firstError};
 }
 function render(){
- const result=calculate(),visible=result.visible,allRegional=result.regional;
+ const result=calculate(),allVisible=result.visible,allRegional=result.regional;
+ const visible=categoryFilter==='all'?allVisible:allVisible.filter(s=>s.category===categoryFilter);
  const regional=categoryFilter==='all'?allRegional:allRegional.filter(s=>s.category===categoryFilter);
  const count=$('renou-sat-count'),total=$('renou-sat-total'),stamp=$('renou-sat-now'),list=$('renou-sat-list'),status=$('renou-sat-status');
  if(count)count.textContent=visible.length.toLocaleString('es-UY');
