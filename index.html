@@ -1292,7 +1292,9 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 .renou-weather-foot a{color:#39FF14}
 @media(max-width:760px){.renou-weather{margin:1rem;padding:1rem}.renou-weather-main{grid-template-columns:1fr}.renou-weather-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.renou-weather-temp{font-size:32px}}
 </style>
-<link rel="stylesheet" href="renou-satellites.css?v=1">\n<script src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js" crossorigin="anonymous"></script>\n</head>
+<link rel="stylesheet" href="renou-satellites.css?v=1">
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js" crossorigin="anonymous"></script>
+</head>
 <body>
 <div id="cfg-banner">DEMO LOCAL activo. Para activar la base de datos real, abrí este archivo en el Bloc de Notas y reemplazá <strong>TU_SUPABASE_URL</strong> y <strong>TU_SUPABASE_ANON_KEY</strong>. <a href="https://supabase.com" target="_blank" style="color:#FFB347">Ver guia de instalacion en INSTRUCCIONES.md</a></div>
 <div id="db-status" role="status" aria-live="polite"></div>
@@ -4529,7 +4531,8 @@ async function descargarBackup(formato){
       const columnas=Array.from(conjunto);
       filas.push(columnas.map(valorCSV).join(','));
       for(const [nombre,registros] of Object.entries(tablas))for(const r of registros)filas.push(columnas.map(k=>k==='__tabla'?valorCSV(nombre):valorCSV(r[k])).join(','));
-      const contenido='\\uFEFF'+filas.join('\\r\\n');
+      const contenido='\\uFEFF'+filas.join('\\r\
+');
       const blob=new Blob([contenido],{type:'text/csv;charset=utf-8;'});
       const filename='renou-export-tablas-'+new Date().toISOString().slice(0,10)+'.csv';
       const url=URL.createObjectURL(blob);const a=document.createElement('a');
@@ -4651,9 +4654,20 @@ async function restaurarBackup(){
   try{
     const info=await leerYValidarBackup(fileEl.files[0]);
     const resumenPrevio=info.disponibles.map(n=>n+': '+info.conteos[n]).join(' · ');
-    const binarios=info.esV4?'\n\nEl V4 incluye dos snapshots de vistas (avistamientos_publicos y avistamientos_audip), seis tablas y archivos de Storage. Las vistas no se escriben: se regeneran desde avistamientos. Esta restauración reingresa las cuatro tablas base; los binarios de Storage quedan preservados en el archivo y deben recuperarse por separado.':'\n\nLos formatos anteriores restauran únicamente la tabla avistamientos.';
-    const avisoParcial='\n\nLa restauración se ejecuta registro por registro. Si ocurre un error, algunos registros podrían quedar restaurados y otros no. No se eliminan registros ausentes del archivo.';
-    if(!confirm('Archivo validado. Se intentarán restaurar estos registros:\n'+resumenPrevio+'\n\nTotal: '+info.totalRestaurable+'. Los IDs existentes serán actualizados y los nuevos insertados.'+binarios+avisoParcial+'\n\n¿Continuar?')){msg.textContent='Restauración cancelada. No se modificó la base de datos.';return;}
+    const binarios=info.esV4?'
+
+El V4 incluye dos snapshots de vistas (avistamientos_publicos y avistamientos_audip), seis tablas y archivos de Storage. Las vistas no se escriben: se regeneran desde avistamientos. Esta restauración reingresa las cuatro tablas base; los binarios de Storage quedan preservados en el archivo y deben recuperarse por separado.':'
+
+Los formatos anteriores restauran únicamente la tabla avistamientos.';
+    const avisoParcial='
+
+La restauración se ejecuta registro por registro. Si ocurre un error, algunos registros podrían quedar restaurados y otros no. No se eliminan registros ausentes del archivo.';
+    if(!confirm('Archivo validado. Se intentarán restaurar estos registros:
+'+resumenPrevio+'
+
+Total: '+info.totalRestaurable+'. Los IDs existentes serán actualizados y los nuevos insertados.'+binarios+avisoParcial+'
+
+¿Continuar?')){msg.textContent='Restauración cancelada. No se modificó la base de datos.';return;}
     restauracionEnCurso=true;
     const boton=document.querySelector('#tab-backup button[onclick="restaurarBackup()"]');if(boton){boton.disabled=true;boton.textContent='Restaurando...';}
     let ok=0,err=0;const errores=[];const resumen=[];
@@ -4693,9 +4707,13 @@ async function restaurarBackup(){
 // VACIAR BASE DE DATOS
 async function vaciarBaseDatos(){
   const msg=document.getElementById('vaciar-msg');
-  const confirm1=confirm('ATENCION: Esta accion eliminara TODOS los casos de la base de datos permanentemente.\n\n¿Estas seguro que queres continuar?');
+  const confirm1=confirm('ATENCION: Esta accion eliminara TODOS los casos de la base de datos permanentemente.
+
+¿Estas seguro que queres continuar?');
   if(!confirm1)return;
-  const confirm2=confirm('SEGUNDA CONFIRMACION requerida.\n\nEscribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.');
+  const confirm2=confirm('SEGUNDA CONFIRMACION requerida.
+
+Escribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.');
   if(!confirm2)return;
   const palabra=window.prompt('Escribe CONFIRMAR para continuar:');
   if(palabra!=='CONFIRMAR'){msg.style.color='#FF4136';msg.textContent='Operación cancelada.';return;}
@@ -4712,7 +4730,8 @@ async function vaciarBaseDatos(){
 }
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-satellites.js?v=1"></script>\n<script src="renou-ai-panel.js"></script>
+<script src="renou-satellites.js?v=1"></script>
+<script src="renou-ai-panel.js"></script>
 <script src="renou-ai-chat.js"></script>
 </body>
 </html>
