@@ -4654,14 +4654,14 @@ async function restaurarBackup(){
   try{
     const info=await leerYValidarBackup(fileEl.files[0]);
     const resumenPrevio=info.disponibles.map(n=>n+': '+info.conteos[n]).join(' · ');
-    const binarios=info.esV4?'
+    const binarios=info.esV4?`
 
-El V4 incluye dos snapshots de vistas (avistamientos_publicos y avistamientos_audip), seis tablas y archivos de Storage. Las vistas no se escriben: se regeneran desde avistamientos. Esta restauración reingresa las cuatro tablas base; los binarios de Storage quedan preservados en el archivo y deben recuperarse por separado.':'
+El V4 incluye dos snapshots de vistas (avistamientos_publicos y avistamientos_audip), seis tablas y archivos de Storage. Las vistas no se escriben: se regeneran desde avistamientos. Esta restauración reingresa las cuatro tablas base; los binarios de Storage quedan preservados en el archivo y deben recuperarse por separado.`:`
 
-Los formatos anteriores restauran únicamente la tabla avistamientos.';
-    const avisoParcial='
+Los formatos anteriores restauran únicamente la tabla avistamientos.`;
+    const avisoParcial=`
 
-La restauración se ejecuta registro por registro. Si ocurre un error, algunos registros podrían quedar restaurados y otros no. No se eliminan registros ausentes del archivo.';
+La restauración se ejecuta registro por registro. Si ocurre un error, algunos registros podrían quedar restaurados y otros no. No se eliminan registros ausentes del archivo.`;
     if(!confirm('Archivo validado. Se intentarán restaurar estos registros:
 '+resumenPrevio+'
 
