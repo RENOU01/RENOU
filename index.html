@@ -1941,7 +1941,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     </div>
     <div class="tab-panel" id="t-grupos">
       <div class="info-box blue"><h3>Agrupaciones que forman parte de RENOU</h3><p>Organizaciones que integran y colaboran con el proyecto. Este listado se actualiza desde el panel de gestión.</p></div>
-      <div id="about-agrup-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1rem 0 2rem">
+      <div id="about-agrup-grid" style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:stretch;justify-content:flex-start;gap:1rem;margin:1rem 0 2rem">
         <div style="text-align:center;padding:1.5rem;color:#8BA3BC">Cargando agrupaciones...</div>
       </div>
       <div class="info-box blue"><h3>Personal de RENOU</h3><p>Investigadores activos, presentados según el orden asignado desde el panel.</p></div>
@@ -4286,7 +4286,7 @@ async function loadAgrupacionesPublicas(){
       const email=agrupCampo(a,'email','correo','correo_contacto');
       const website=agrupCampo(a,'website','sitio_web','web','url');
       return `
-      <div class="info-box" style="padding:2rem">
+      <div class="info-box" style="padding:1.5rem;flex:1 1 320px;max-width:480px;min-width:260px">
         <div style="display:flex;gap:1.25rem;align-items:flex-start">
           ${a.logo_url?`<img src="${escUrl(a.logo_url)}" alt="${esc(a.nombre)}" style="width:80px;height:80px;object-fit:contain;flex-shrink:0;border-radius:6px;background:rgba(255,255,255,.05);padding:4px">`:''}
           <div style="flex:1;min-width:0">
