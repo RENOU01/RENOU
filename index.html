@@ -1292,7 +1292,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 .renou-weather-foot a{color:#39FF14}
 @media(max-width:760px){.renou-weather{margin:1rem;padding:1rem}.renou-weather-main{grid-template-columns:1fr}.renou-weather-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.renou-weather-temp{font-size:32px}}
 </style>
-<link rel="stylesheet" href="renou-satellites.css?v=3">
+<link rel="stylesheet" href="renou-satellites.css?v=6">
 <script type="module" src="renou-satellite-lib.js?v=4"></script>
 </head>
 <body>
@@ -1372,23 +1372,24 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 
   <section id="renou-satellites" class="renou-satellites" aria-labelledby="renou-sat-title">
     <div class="renou-sat-head">
-      <h2 id="renou-sat-title" class="renou-sat-title"><span aria-hidden="true">✦</span> Tránsito satelital · Starlink</h2>
+      <h2 id="renou-sat-title" class="renou-sat-title"><span aria-hidden="true">✦</span> Observatorio satelital · Uruguay</h2>
       <div class="renou-sat-controls">
         <label for="renou-sat-dept" class="sr-only">Punto de observación</label>
-        <select id="renou-sat-dept" aria-label="Departamento de observación"><option>Montevideo</option></select>
+        <select id="renou-sat-dept" aria-label="Punto de observación"><option>Montevideo</option></select>
+         <select id="renou-sat-filter" aria-label="Filtrar satélites"><option value="all">Todos los satélites activos</option><option value="starlink">Starlink</option><option value="iss">Estación Espacial Internacional (ISS)</option><option value="other">Otros satélites activos</option></select>
         <button type="button" id="renou-sat-refresh">Actualizar ahora</button>
       </div>
     </div>
     <div class="renou-sat-summary">
-      <div class="renou-sat-stat"><strong id="renou-sat-count">—</strong><span>Starlink sobre 10° de elevación</span></div>
-      <div class="renou-sat-stat"><strong id="renou-sat-total">—</strong><span>Objetos Starlink en el catálogo orbital</span></div>
+      <div class="renou-sat-stat"><strong id="renou-sat-count">—</strong><span>Satélites sobre 10° de elevación</span></div>
+      <div class="renou-sat-stat"><strong id="renou-sat-total">—</strong><span>Satélites activos en el catálogo orbital</span></div>
       <div class="renou-sat-stat"><strong id="renou-sat-now">—</strong><span>Hora local del cálculo</span></div>
     </div>
     <div class="renou-sat-layout">
-      <div id="renou-sat-map" role="img" aria-label="Mapa con la posición calculada de los satélites Starlink sobre Uruguay y la región"></div>
+      <div id="renou-sat-map" role="img" aria-label="Mapa con la posición calculada de satélites activos sobre Uruguay y la región"></div>
       <div id="renou-sat-list" class="renou-sat-list" aria-live="polite"><div class="renou-sat-empty">Cargando catálogo orbital…</div></div>
     </div>
-    <p class="renou-sat-note">El mapa muestra la proyección terrestre de los satélites que están al menos a 10° sobre el horizonte del departamento seleccionado. La elevación ayuda a estimar si el objeto puede observarse; no garantiza visibilidad a simple vista.</p>
+    <p class="renou-sat-note">El mapa muestra la proyección terrestre de satélites activos de Starlink, la ISS y otras misiones. La elevación se calcula desde el departamento seleccionado; estar sobre el horizonte no garantiza visibilidad a simple vista. Las posiciones son estimaciones orbitales SGP4, no telemetría GPS.</p>
     <div class="renou-sat-foot"><span id="renou-sat-status" role="status" aria-live="polite">Preparando cálculo orbital…</span><span>Órbitas: <a href="https://celestrak.org/" target="_blank" rel="noopener noreferrer">CelesTrak</a> · Propagación SGP4</span></div>
   </section>
 
@@ -4730,7 +4731,7 @@ Escribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.`);
 }
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-satellites.js?v=4"></script>
+<script src="renou-satellites.js?v=6"></script>
 <script src="renou-ai-panel.js"></script>
 <script src="renou-ai-chat.js"></script>
 </body>
