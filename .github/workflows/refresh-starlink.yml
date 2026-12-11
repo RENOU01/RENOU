@@ -1,4 +1,4 @@
-name: Refresh Starlink orbital elements
+name: Refresh active satellite orbital elements
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: refresh-starlink-data
+  group: refresh-active-satellite-data
   cancel-in-progress: false
 jobs:
   refresh:
@@ -25,11 +25,11 @@ jobs:
           set -euo pipefail
           mkdir -p data
           curl --fail --location --silent --show-error --connect-timeout 20 --max-time 240 \
-            'https://celestrak.org/NORAD/elements/gp.php?GROUP=STARLINK&FORMAT=CSV' \
-            -o data/starlink.csv.tmp
+            'https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=CSV' \
+            -o data/active-satellites.csv.tmp
           python3 - <<'PY'
           import csv, os, sys
-          path='data/starlink.csv.tmp'
+          path='data/active-satellites.csv.tmp'
           with open(path, newline='', encoding='utf-8-sig') as f:
               rows=list(csv.DictReader(f))
           if not rows or len(rows) < 100:
@@ -38,14 +38,18 @@ jobs:
           missing=required-set(rows[0].keys())
           if missing:
               raise SystemExit('Faltan campos OMM: '+', '.join(sorted(missing)))
-          starlink=[r for r in rows if (r.get('OBJECT_NAME') or '').upper().startswith('STARLINK')]
-          if len(starlink) < 100:
-              raise SystemExit(f'Cantidad Starlink insuficiente: {len(starlink)}')
-          os.replace(path,'data/starlink.csv')
-          with open('data/starlink-meta.json','w',encoding='utf-8') as f:
+          active=[r for r in rows if (r.get('OBJECT_NAME') or '').strip() and (r.get('EPOCH') or '').strip()]
+          if len(active) < 100:
+              raise SystemExit(f'Catálogo de satélites activos insuficiente: {len(active)}')
+          iss=[r for r in active if str(r.get('NORAD_CAT_ID','')).strip()=='25544']
+          starlink=[r for r in active if (r.get('OBJECT_NAME') or '').upper().startswith('STARLINK')]
+          if not iss:
+              raise SystemExit('El catálogo activo no contiene la ISS (NORAD 25544); se cancela la publicación.')
+          os.replace(path,'data/active-satellites.csv')
+          with open('data/active-satellites-meta.json','w',encoding='utf-8') as f:
               import json, datetime
-              json.dump({'source':'CelesTrak GP / OMM CSV','group':'STARLINK','downloaded_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'records':len(starlink),'refresh_interval_hours':3},f,ensure_ascii=False,indent=2)
-          print(f'Validado: {len(starlink)} objetos Starlink')
+              json.dump({'source':'CelesTrak GP / OMM CSV','group':'ACTIVE','downloaded_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'records':len(active),'starlink':len(starlink),'iss':len(iss),'refresh_interval_hours':3},f,ensure_ascii=False,indent=2)
+          print(f'Validado: {len(active)} satélites activos; Starlink={len(starlink)}; ISS={len(iss)}')
           PY
       - name: Commit updated orbital snapshot
         shell: bash
@@ -53,7 +57,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/starlink.csv data/starlink-meta.json
+          git add data/active-satellites.csv data/active-satellites-meta.json
           if git diff --cached --quiet; then
             echo 'No hay cambios orbitales nuevos.'
           else
