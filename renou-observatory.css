@@ -1,1 +1,20 @@
 .renou-observatory{margin:1.25rem 1.5rem 1.5rem;padding:1.2rem;background:linear-gradient(135deg,#122b42,#0d2032);border:1px solid rgba(57,255,20,.2);border-radius:10px}.renou-ob-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.renou-ob-title{font:12px Orbitron,monospace;letter-spacing:1.5px;color:#39FF14;text-transform:uppercase}.renou-ob-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.renou-ob-controls select,.renou-ob-controls button{background:#0D1F30;border:1px solid rgba(57,255,20,.28);border-radius:5px;color:#E8F4FD;padding:8px 11px;font:12px Inter,sans-serif}.renou-ob-controls button{color:#39FF14}.renou-ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.renou-ob-panel{min-width:0;background:rgba(7,21,34,.55);border:1px solid rgba(57,255,20,.1);border-radius:8px;padding:12px}.renou-ob-panel h3{font:11px Orbitron,monospace;color:#9bdcff;letter-spacing:1px;margin-bottom:9px}.renou-ob-map{height:280px;border-radius:6px;overflow:hidden}.renou-sky-canvas{display:block;width:100%;height:300px}.renou-ob-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.renou-ob-row{background:rgba(22,49,74,.65);padding:8px;border-radius:5px;min-width:0}.renou-ob-row strong,.renou-ob-row small{display:block;overflow-wrap:anywhere}.renou-ob-row strong{font-size:11px;color:#e8f4fd}.renou-ob-row small{font-size:10px;color:#8ba3bc;margin-top:3px}.renou-ob-status,.renou-ob-note{font-size:10px;color:#8ba3bc;line-height:1.5;margin-top:9px}.renou-ob-empty{font-size:11px;color:#8ba3bc;padding:12px}.renou-context-consent{display:flex;gap:9px;align-items:flex-start;background:rgba(57,255,20,.04);border:1px solid rgba(57,255,20,.18);border-radius:6px;padding:10px;margin:12px 0;font-size:11px;color:#b7c9d8}.renou-context-consent input{margin-top:3px;accent-color:#39FF14}@media(max-width:760px){.renou-observatory{margin:1rem;padding:1rem}.renou-ob-grid{grid-template-columns:1fr}.renou-ob-list{grid-template-columns:1fr 1fr}.renou-ob-map{height:250px}}
+/* RENOU Observatory: lectura clara de carta celeste */
+.renou-sky-intro{font-size:12px;line-height:1.55;color:#c0d2df;margin:0 0 10px}
+.renou-sky-legend{display:flex;gap:16px;flex-wrap:wrap;padding:8px 10px;background:rgba(3,15,27,.55);border-radius:6px;color:#d8e7f0;font-size:11px}
+.renou-sky-legend span{display:flex;align-items:center;gap:6px}
+.renou-sky-key,.renou-sky-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+.renou-sky-key.sun,.renou-sky-dot.sun{background:#ffc94d;box-shadow:0 0 8px rgba(255,201,77,.45)}
+.renou-sky-key.moon,.renou-sky-dot.moon{background:#e7edf4}
+.renou-sky-key.planet,.renou-sky-dot.mercury,.renou-sky-dot.venus,.renou-sky-dot.mars,.renou-sky-dot.jupiter,.renou-sky-dot.saturn{background:#65d8ff;box-shadow:0 0 8px rgba(101,216,255,.35)}
+.renou-sky-canvas{height:340px!important;max-height:380px}
+.renou-sky-scale{display:flex;justify-content:space-between;gap:8px;color:#8faabe;font-size:10px;margin-top:-2px}
+.renou-sky-list{grid-template-columns:1fr 1fr;gap:7px}
+.renou-sky-item{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;background:rgba(22,49,74,.65);border:1px solid rgba(130,190,220,.12);border-radius:6px}
+.renou-sky-copy{min-width:0;flex:1}
+.renou-sky-copy strong,.renou-sky-copy small{display:block}
+.renou-sky-copy strong{font-size:11px;color:#f0f6fa}
+.renou-sky-copy small{font-size:10px;line-height:1.4;color:#a9bfd0;margin-top:3px}
+.renou-sky-state{font-size:8px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.renou-sky-state.is-up{color:#83e5a1}.renou-sky-state.is-down{color:#93a5b5}
+@media(max-width:760px){.renou-sky-list{grid-template-columns:1fr}.renou-sky-canvas{height:300px!important}}
