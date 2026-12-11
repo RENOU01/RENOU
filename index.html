@@ -2528,6 +2528,17 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 </div>
 <div class="toast" id="toast"></div>
 
+<div class="modal-ov" id="renou-invite-ov" style="z-index:5000">
+  <div class="modal" style="max-width:440px">
+    <h2>ACTIVAR CUENTA RENOU</h2>
+    <p style="font-size:12px;color:#8BA3BC;margin-bottom:1rem">Tu invitación fue validada. Establecé una contraseña para ingresar al Panel de Investigadores.</p>
+    <div class="field"><label>Nueva contraseña</label><input type="password" id="renou-invite-password" autocomplete="new-password" minlength="8"></div>
+    <div class="field"><label>Confirmar contraseña</label><input type="password" id="renou-invite-confirm" autocomplete="new-password" minlength="8"></div>
+    <button class="act-btn act-save" id="renou-invite-save" onclick="saveRenouInvitePassword()" style="width:100%">Establecer contraseña</button>
+    <div id="renou-invite-status" role="status" aria-live="polite" style="font-size:12px;color:#FF8478;margin-top:.75rem"></div>
+  </div>
+</div>
+
 <footer class="site-footer">
   <div class="footer-brand">
     <span class="footer-mark">RENOU</span>
@@ -2675,6 +2686,7 @@ async function initApp(){
   }
   document.getElementById('C1').value=new Date().toISOString().split('T')[0];
 }
+let renouInviteSession=null;
 async function completeRenouInviteIfPresent(){
   const url=new URL(window.location.href);
   if(url.searchParams.get('renou_invite')!=='1')return;
@@ -2685,25 +2697,33 @@ async function completeRenouInviteIfPresent(){
     alert('No se pudo validar la invitación. Abrí nuevamente el enlace recibido por correo o solicitá una nueva invitación a RENOU.');
     return;
   }
-  const password=prompt('Invitación RENOU: ingresá una contraseña nueva (mínimo 8 caracteres).');
-  if(password===null)return;
-  if(password.length<8){
-    alert('La contraseña debe tener al menos 8 caracteres. Volvé a abrir el enlace de invitación.');
-    return;
+  renouInviteSession=session;
+  document.getElementById('renou-invite-ov').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+async function saveRenouInvitePassword(){
+  const password=document.getElementById('renou-invite-password').value;
+  const confirmation=document.getElementById('renou-invite-confirm').value;
+  const status=document.getElementById('renou-invite-status');
+  const button=document.getElementById('renou-invite-save');
+  status.textContent='';
+  if(!renouInviteSession){status.textContent='La sesión de invitación no está disponible. Abrí nuevamente el enlace recibido.';return;}
+  if(password.length<8){status.textContent='La contraseña debe tener al menos 8 caracteres.';return;}
+  if(password!==confirmation){status.textContent='Las contraseñas no coinciden.';return;}
+  button.disabled=true;button.textContent='Guardando...';
+  try{
+    const{error}=await sb.auth.updateUser({password});
+    if(error)throw error;
+    await sb.auth.signOut();
+    renouInviteSession=null;
+    document.getElementById('renou-invite-ov').classList.remove('open');
+    document.body.style.overflow='';
+    alert('Contraseña establecida correctamente. Ya podés ingresar al Panel RENOU con tu correo y contraseña.');
+  }catch(e){
+    status.textContent='No se pudo establecer la contraseña: '+(e.message||'error desconocido');
+  }finally{
+    button.disabled=false;button.textContent='Establecer contraseña';
   }
-  const confirmation=prompt('Confirmá la nueva contraseña.');
-  if(confirmation===null)return;
-  if(password!==confirmation){
-    alert('Las contraseñas no coinciden. Volvé a abrir el enlace de invitación.');
-    return;
-  }
-  const{error:updateError}=await sb.auth.updateUser({password});
-  if(updateError){
-    alert('No se pudo establecer la contraseña: '+updateError.message);
-    return;
-  }
-  await sb.auth.signOut();
-  alert('Contraseña establecida correctamente. Ya podés ingresar al Panel RENOU con tu correo y contraseña.');
 }
 
 async function loadDB(){
