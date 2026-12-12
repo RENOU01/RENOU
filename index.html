@@ -2694,7 +2694,7 @@ function initRenouWeather(){
   window.setInterval(loadRenouWeather,15*60*1000);
 }
 
-async let renouSourceMonitorTimer=null;
+let renouSourceMonitorTimer=null;
 function syncRenouSourceMonitor(){
  const get=id=>document.getElementById(id);
  const put=(id,value)=>{const el=get(id);if(el)el.textContent=value||'Sin información disponible';};
