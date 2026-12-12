@@ -2760,7 +2760,7 @@ async function loadDB(){
     console.error('RENOU: no se pudo cargar avistamientos_publicos:',e);
     DB=[];
     setDBStatus('No se pudo consultar la base de datos. No se muestran datos de demostración para evitar confundirlos con casos reales. Detalle: '+(e.message||'error de conexión'), 'error');
-    renderStats();renderHome();refreshMap();renderCasos(DB,'todos');
+    renderStats();renderHome();refreshMap();refreshConcentrationMap();renderCasos(DB,'todos');
     return false;
   }
 }
