@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "renou-observatory.js"
+      - "renou-satellites.js"
       - "renou-ai-panel.js"
       - ".github/workflows/renou-html-syntax.yml"
   pull_request:
@@ -13,6 +14,8 @@ on:
     paths:
       - "index.html"
       - "renou-ai-panel.js"
+      - "renou-observatory.js"
+      - "renou-satellites.js"
       - ".github/workflows/renou-html-syntax.yml"
 
 permissions:
@@ -50,6 +53,7 @@ jobs:
             node --check "$file"
           done
           node --check renou-observatory.js
+          node --check renou-satellites.js
           node --check renou-ai-panel.js
       - name: Check form privacy and GPS regression guards
         run: |
