@@ -1309,6 +1309,14 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 .inv-toggle-copy label{margin:0!important;color:#E8F4FD!important;font-size:13px!important;font-weight:650;cursor:pointer}
 .inv-toggle-state{font-size:10px;letter-spacing:.35px;color:#FF777D;font-weight:700}
 .inv-toggle-state.is-on{color:#39FF14}
+
+/* RENOU 2.1 · monitor de fuentes, comparación y análisis */
+.renou-source-monitor,.renou-case-tools{margin:18px clamp(12px,3vw,40px);padding:16px;border:1px solid rgba(122,184,245,.24);border-radius:10px;background:linear-gradient(145deg,rgba(12,39,59,.96),rgba(7,27,44,.98))}
+.renou-source-monitor-head,.renou-tools-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}.renou-source-monitor-head strong,.renou-tools-head h2{font:700 12px Orbitron,monospace;letter-spacing:1px;color:#39FF14}.renou-source-monitor-head span,.renou-tools-head p{font-size:11px;color:#a9bfd0;margin-top:4px}.renou-source-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.renou-source-grid article{min-width:0;padding:11px;background:rgba(4,21,35,.72);border:1px solid rgba(122,184,245,.16);border-radius:7px}.renou-source-grid b,.renou-source-grid span,.renou-source-grid small{display:block}.renou-source-grid b{font-size:11px;color:#e8f4fd}.renou-source-grid span{font-size:11px;color:#39FF14;margin-top:6px;overflow-wrap:anywhere}.renou-source-grid small{font-size:10px;color:#9db4c5;margin-top:4px;line-height:1.4}
+.renou-case-tools{margin:18px 0}.renou-tools-head h2{font-size:14px}.renou-tools-head>span{font-size:11px;color:#39FF14}.compare-selection{font-size:12px;color:#b7c9d7;padding:10px;background:rgba(4,21,35,.6);border-radius:6px}.renou-tools-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.renou-analysis-result{margin-top:12px;font-size:12px;color:#dceaf4;line-height:1.65}.renou-analysis-card{padding:12px;margin-top:8px;border:1px solid rgba(122,184,245,.2);border-radius:7px;background:rgba(4,21,35,.58)}.renou-analysis-card strong{color:#39FF14}.renou-compare-toggle{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:10px;color:#b9cddd;white-space:nowrap}.renou-compare-toggle input{accent-color:#39FF14}.renou-report-actions{display:flex;justify-content:flex-end;margin:-4px 0 12px}.renou-report-actions button{font-size:10px}
+@media(max-width:760px){.renou-source-grid{grid-template-columns:1fr 1fr}.renou-source-monitor{margin:14px 10px;padding:12px}.renou-case-tools{margin:14px 0;padding:12px}}
+@media(max-width:420px){.renou-source-grid{grid-template-columns:1fr}}
+@media print{body.renou-printing>*{display:none!important} }
 </style>
 <link rel="stylesheet" href="renou-satellites.css?v=6">
 <link rel="stylesheet" href="renou-observatory.css?v=3">
@@ -1437,6 +1445,16 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       </div>
     </div>
     <p class="renou-ob-note">Fuentes: OpenSky Network (ADS-B) y Astronomy Engine. No todas las aeronaves transmiten o son recibidas.</p>
+  </section>
+
+  <section class="renou-source-monitor" aria-label="Estado de actualización de fuentes">
+    <div class="renou-source-monitor-head"><strong>ESTADO DE FUENTES EN TIEMPO REAL</strong><span>La hora indica la última actualización observada por esta página.</span></div>
+    <div class="renou-source-grid">
+      <article><b>Tráfico aéreo ADS-B</b><span id="src-aircraft-state">Esperando datos…</span><small id="src-aircraft-time">Sin actualización registrada</small></article>
+      <article><b>Satélites</b><span id="src-satellite-state">Esperando cálculo…</span><small id="src-satellite-time">Posiciones orbitales</small></article>
+      <article><b>Clima</b><span id="src-weather-state">Esperando datos…</span><small id="src-weather-time">Sin actualización registrada</small></article>
+      <article><b>Carta astronómica</b><span id="src-sky-state">Esperando cálculo…</span><small id="src-sky-time">Sin actualización registrada</small></article>
+    </div>
   </section>
 
   <div class="observatory-dashboard">
@@ -1939,6 +1957,12 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <button class="filt" onclick="casosFilt('FO',this)">Formacion</button>
       <button class="filt" onclick="casosFilt('DX',this)">No determinado</button>
     </div>
+    <section id="renou-case-tools" class="renou-case-tools">
+      <div class="renou-tools-head"><div><h2>Comparador de avistamientos</h2><p>Seleccioná dos casos públicos en la lista para contrastarlos.</p></div><span id="compare-counter">0 / 2 seleccionados</span></div>
+      <div id="compare-selection" class="compare-selection">Todavía no seleccionaste casos.</div>
+      <div class="renou-tools-actions"><button type="button" class="filt" onclick="compareSelectedCases()">Comparar seleccionados</button><button type="button" class="filt" onclick="runRenouCorrelation()">Buscar coincidencias en casos públicos</button><button type="button" class="filt" onclick="clearCaseCompare()">Limpiar selección</button></div>
+      <div id="compare-result" class="renou-analysis-result" aria-live="polite"></div>
+    </section>
     <div class="cases-grid" id="cgrid">
       <div style="padding:2rem;text-align:center;color:#8BA3BC;font-size:13px;background:#16314A"><span class="spin"></span>Cargando casos...</div>
     </div>
@@ -2535,6 +2559,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
   <div class="modal" id="modal-box">
     <button class="modal-close" onclick="closeMod()">X</button>
     <h2 id="mod-title"></h2>
+    <div class="renou-report-actions"><button type="button" class="filt" id="mod-report-btn" onclick="printRenouCaseReport()">Imprimir / Guardar ficha PDF</button></div>
     <div id="mod-body"></div>
     <div class="modal-media" id="mod-media"></div>
   </div>
@@ -4882,8 +4907,8 @@ Escribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.`);
 }
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-satellites.js?v=9"></script>
-<script src="renou-observatory.js?v=7"></script>
+<script src="renou-satellites.js?v=10"></script>
+<script src="renou-observatory.js?v=8"></script>
 <script src="renou-ai-panel.js?v=2"></script>
 <script src="renou-ai-chat.js"></script>
 </body>
