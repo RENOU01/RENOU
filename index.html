@@ -3647,7 +3647,8 @@ function switchPanelTab(tab){
   if(tab==='backup'&&!panelIsAdmin){alert('Acceso restringido: el backup integral solo está disponible para cuentas con permiso de Administrador. Solicitá que se habilite es_admin en tu registro de investigadores.');return;}
   if(tab==='invest'&&!(panelIsAdmin||panelRol==='Coordinador')){alert('El directorio completo de investigadores está reservado a coordinadores y administradores.');return;}
   if(['agrup','log','ai','backup'].includes(tab)&&!panelIsAdmin){alert('Esta sección está disponible únicamente para administradores.');return;}
-  ['casos','ai-research','invest','agrup','log','backup','ai'].forEach(t=>{
+  if(tab==='noticias'&&!canManageNews()){alert('La gestión de noticias está reservada a administradores y coordinadores activos.');return;}
+  ['casos','ai-research','invest','agrup','log','backup','ai','noticias'].forEach(t=>{
     const el=document.getElementById('tab-'+t);
     if(el)el.style.display=tab===t?'block':'none';
     const btn=document.getElementById('tab-'+t+'-btn');
@@ -3657,6 +3658,7 @@ function switchPanelTab(tab){
   if(tab==='agrup')loadAgrupacionesPanel();
   if(tab==='log')loadLog();
   if(tab==='ai')loadRenouAIConfig();
+  if(tab==='noticias')loadNewsAdmin();
 }
 
 async function doLogin(){
@@ -3708,6 +3710,7 @@ function onLoginSuccess(){
         document.getElementById('panel-email').textContent=data.nombre+' ('+data.rol+')';
         const badge=document.getElementById('panel-rol-badge');
         if(badge)badge.textContent=data.rol||'Investigador';
+        const newsBtn=document.getElementById('tab-noticias-btn');if(newsBtn)newsBtn.style.display=(panelIsAdmin||data.rol==='Coordinador')?'inline-block':'none';
         const investBtn=document.getElementById('tab-invest-btn');
         if(investBtn)investBtn.style.display=(panelIsAdmin||data.rol==='Coordinador')?'inline-block':'none';
         const investAddBtn=document.getElementById('invest-add-btn');
@@ -5028,6 +5031,74 @@ Escribi "CONFIRMAR" en el siguiente dialogo para vaciar la base de datos.`);
     msg.style.color='#FF4136';msg.textContent='Error: '+e.message;
   }
 }
+
+/* RENOU NOTICIAS */
+let newsRegionFilter='all',newsTypeFilter='all',editingNewsId=null,newsPublicCache=[];
+function canManageNews(){return !!(panelSession&&panelIsActiveInvestigator&&(panelIsAdmin||panelRol==='Coordinador'));}
+function setNewsFilter(kind,value){
+ if(kind==='region')newsRegionFilter=value;else newsTypeFilter=value;
+ ['all','uruguay','mundo'].forEach(v=>{const e=document.getElementById('news-region-'+v);if(e)e.classList.toggle('on',newsRegionFilter===v);});
+ ['all','youtube','prensa'].forEach(v=>{const e=document.getElementById('news-type-'+v);if(e)e.classList.toggle('on',newsTypeFilter===v);});
+ renderPublicNews();
+}
+function newsDate(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('es-UY',{year:'numeric',month:'short',day:'numeric'});}
+function renderPublicNews(){
+ const host=document.getElementById('news-public-list'),empty=document.getElementById('news-public-empty');if(!host)return;
+ const rows=newsPublicCache.filter(n=>(newsRegionFilter==='all'||n.region===newsRegionFilter)&&(newsTypeFilter==='all'||n.tipo===newsTypeFilter));
+ if(!rows.length){host.innerHTML='';if(empty)empty.style.display='block';return;}if(empty)empty.style.display='none';
+ host.innerHTML=rows.map(n=>{
+  const yt=n.tipo==='youtube'?obtenerIdYouTube(n.url):null;
+  const media=yt?'<div class="news-card-media"><iframe src="https://www.youtube-nocookie.com/embed/'+yt+'" title="'+esc(n.titulo)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>':'';
+  return '<article class="news-card">'+media+'<div class="news-card-body"><div class="news-card-kicker"><span class="news-chip '+(n.region==='mundo'?'world':'')+'">'+(n.region==='uruguay'?'Uruguay':'Mundo')+'</span><span class="news-chip">'+(n.tipo==='youtube'?'YouTube':'Prensa')+'</span></div><h3>'+esc(n.titulo)+'</h3>'+(n.resumen?'<p>'+esc(n.resumen)+'</p>':'')+'<div class="news-card-meta">'+esc(n.fuente||'Fuente externa')+(newsDate(n.created_at)?' · '+newsDate(n.created_at):'')+'</div><a class="news-open" href="'+escUrl(n.url)+'" target="_blank" rel="noopener noreferrer">'+(yt?'Ver en YouTube':'Abrir publicación')+' ↗</a></div></article>';
+ }).join('');
+}
+async function loadPublicNews(){
+ const host=document.getElementById('news-public-list');if(!host)return;
+ if(!isCfg){host.innerHTML='<div class="news-empty">La sección estará disponible cuando RENOU esté conectado a la base de datos.</div>';return;}
+ host.innerHTML='<div class="news-empty">Cargando noticias…</div>';
+ try{const{data,error}=await sb.from('renou_noticias').select('id,titulo,resumen,url,tipo,region,fuente,created_at').eq('publicado',true).order('created_at',{ascending:false}).limit(100);if(error)throw error;newsPublicCache=data||[];renderPublicNews();}
+ catch(e){host.innerHTML='<div class="news-empty">No se pudieron cargar las noticias. '+esc(e.message||'Error de conexión')+'</div>';}
+}
+async function loadNewsAdmin(){
+ const host=document.getElementById('news-admin-list');if(!host)return;
+ if(!canManageNews()){host.innerHTML='<div class="news-empty">Acceso reservado a administradores y coordinadores activos.</div>';return;}
+ host.innerHTML='<div class="news-empty">Cargando publicaciones…</div>';
+ try{
+  const{data,error}=await sb.from('renou_noticias').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;
+  if(!data||!data.length){host.innerHTML='<div class="news-empty">Todavía no se agregaron noticias.</div>';return;}
+  host.innerHTML=data.map(n=>'<div class="news-admin-row"><div><strong>'+esc(n.titulo)+'</strong><small>'+(n.publicado?'PUBLICADA':'BORRADOR')+' · '+(n.region==='uruguay'?'Uruguay':'Mundo')+' · '+(n.tipo==='youtube'?'YouTube':'Prensa')+' · '+esc(n.fuente||'Sin fuente')+'</small></div><div class="news-admin-row-actions"><button class="btn-back" onclick="editNewsItem(\''+n.id+'\')">EDITAR</button><button class="btn-back" onclick="toggleNewsPublished(\''+n.id+'\','+(!n.publicado)+')">'+(n.publicado?'RETIRAR':'PUBLICAR')+'</button><button class="btn-back" style="color:#FF8478;border-color:rgba(255,65,54,.3)" onclick="deleteNewsItem(\''+n.id+'\')">ELIMINAR</button></div></div>').join('');
+ }catch(e){host.innerHTML='<div class="news-empty">Error al cargar la gestión: '+esc(e.message||'')+'</div>';}
+}
+function resetNewsForm(){
+ editingNewsId=null;
+ ['news-admin-title','news-admin-source','news-admin-url','news-admin-summary'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+ document.getElementById('news-admin-type').value='prensa';document.getElementById('news-admin-region').value='uruguay';document.getElementById('news-admin-published').checked=false;document.getElementById('news-admin-save').textContent='GUARDAR PUBLICACIÓN';
+}
+async function saveNewsItem(){
+ const msg=document.getElementById('news-admin-msg'),btn=document.getElementById('news-admin-save');
+ if(!canManageNews()){msg.textContent='No tenés permisos para administrar noticias.';return;}
+ const titulo=document.getElementById('news-admin-title').value.trim(),fuente=document.getElementById('news-admin-source').value.trim(),url=document.getElementById('news-admin-url').value.trim(),tipo=document.getElementById('news-admin-type').value,region=document.getElementById('news-admin-region').value,resumen=document.getElementById('news-admin-summary').value.trim(),publicado=document.getElementById('news-admin-published').checked;
+ if(titulo.length<3){msg.textContent='Ingresá un título de al menos 3 caracteres.';return;}
+ try{const u=new URL(url);if(u.protocol!=='https:')throw new Error('El enlace debe comenzar con https://');}catch(e){msg.textContent=e.message||'Ingresá un enlace válido.';return;}
+ if(tipo==='youtube'&&!obtenerIdYouTube(url)){msg.textContent='El enlace no parece ser un video válido de YouTube.';return;}
+ const payload={titulo,fuente,url,tipo,region,resumen,publicado,updated_at:new Date().toISOString()};btn.disabled=true;msg.textContent='Guardando…';
+ try{
+  let result;if(editingNewsId)result=await sb.from('renou_noticias').update(payload).eq('id',editingNewsId);else result=await sb.from('renou_noticias').insert({...payload,creado_por:panelSession.user.id});
+  if(result.error)throw result.error;resetNewsForm();msg.textContent='Publicación guardada correctamente.';await loadNewsAdmin();await loadPublicNews();
+ }catch(e){msg.textContent='Error: '+(e.message||'No se pudo guardar.');}finally{btn.disabled=false;}
+}
+async function editNewsItem(id){
+ if(!canManageNews())return;const{data,error}=await sb.from('renou_noticias').select('*').eq('id',id).single();if(error){toast('No se pudo abrir la publicación: '+error.message,true);return;}
+ editingNewsId=id;document.getElementById('news-admin-title').value=data.titulo||'';document.getElementById('news-admin-source').value=data.fuente||'';document.getElementById('news-admin-url').value=data.url||'';document.getElementById('news-admin-type').value=data.tipo||'prensa';document.getElementById('news-admin-region').value=data.region||'mundo';document.getElementById('news-admin-summary').value=data.resumen||'';document.getElementById('news-admin-published').checked=data.publicado===true;document.getElementById('news-admin-save').textContent='ACTUALIZAR PUBLICACIÓN';document.getElementById('news-admin-msg').textContent='Editando: '+data.titulo;document.getElementById('news-admin-title').focus();
+}
+async function toggleNewsPublished(id,published){
+ if(!canManageNews())return;const{error}=await sb.from('renou_noticias').update({publicado,updated_at:new Date().toISOString()}).eq('id',id);if(error){toast('No se pudo cambiar el estado: '+error.message,true);return;}await loadNewsAdmin();await loadPublicNews();
+}
+async function deleteNewsItem(id){
+ if(!canManageNews()||!confirm('¿Eliminar esta publicación de Noticias?'))return;const{error}=await sb.from('renou_noticias').delete().eq('id',id);if(error){toast('No se pudo eliminar: '+error.message,true);return;}toast('Publicación eliminada.');await loadNewsAdmin();await loadPublicNews();
+}
+/* FIN RENOU NOTICIAS */
+
 window.addEventListener('load',initApp);
 </script>
 <script src="renou-satellites.js?v=10"></script>
