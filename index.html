@@ -2718,7 +2718,7 @@ function initRenouSourceMonitor(){
  syncRenouSourceMonitor();
  renouSourceMonitorTimer=window.setInterval(()=>{if(document.visibilityState==='visible')syncRenouSourceMonitor();},3000);
 }
-function initApp(){
+async function initApp(){
   try{initRenouWeather();}catch(weatherError){console.error('RENOU: no se pudo iniciar el widget del clima:',weatherError);}
   try{initRenouSourceMonitor();}catch(sourceError){console.error('RENOU: no se pudo iniciar el monitor de fuentes:',sourceError);}
   // Evitar que clicks dentro de los modales los cierren
@@ -3486,7 +3486,7 @@ function obtenerIdYouTube(url){
 function printRenouCaseReport(){
  const title=document.getElementById('mod-title')?.textContent||'Ficha RENOU';
  const id=title.split(' - ')[0],d=pub(DB).find(x=>x.id===id);
- if(!d){showToast('No se encontró el caso público para generar el informe.');return;}
+ if(!d){toast('No se encontró el caso público para generar el informe.');return;}
  const date=String(d.C1||d.fecha||'No informada'),place=[d.C4c||d.ciudad,d.C4d||d.depto,d.C4p].filter(Boolean).join(', ')||'No informado';
  const rows=[['Fecha y hora',date+(d.C2?' · '+d.C2:'')],['Ubicación',place],['Tipo',tLabel(d.tipo)],['Qué observó',(d.D1||[]).join(', ')||'No informado'],['Color',(d.D2||[]).join(', ')||'No informado'],['Movimiento',(d.D4||[]).join(', ')||'No informado'],['Duración',d.E3||d.duración||'No informada'],['Condiciones del cielo',d.E1||'No informadas'],['Visibilidad',d.E2||'No informada'],['Testigos',witnessLabel(d.F1)],['Descripción',d.descripción||d.descripcion||'Sin descripción'],['Estado',d.estado||'No informado'],['Calidad de evidencia',d.ce||'Pendiente'],['Índice de extrañeza',d.ie||'Pendiente']];
  const escHtml=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
