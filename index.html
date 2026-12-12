@@ -77,6 +77,15 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
 .filt{background:transparent;border:1px solid rgba(57,255,20,.2);color:#8BA3BC;font-size:11px;letter-spacing:1px;padding:5px 13px;border-radius:3px;text-transform:uppercase;font-family:'Inter',sans-serif;transition:all .15s}
 .filt:hover,.filt.on{background:rgba(57,255,20,.1);color:#39FF14;border-color:rgba(57,255,20,.4)}
 #map{height:420px;border-radius:8px;border:1px solid rgba(57,255,20,.2);margin-bottom:1rem}
+#map-concentracion{height:390px;border-radius:8px;border:1px solid rgba(57,255,20,.2);margin:.75rem 0 0}
+.concentration-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:1.3rem}
+.concentration-head .page-title{margin-bottom:.45rem}
+.concentration-note{font-size:11px;color:#8BA3BC;line-height:1.6}
+.concentration-total{font:700 10px 'Orbitron',monospace;color:#39FF14;letter-spacing:1px;padding:7px 10px;border:1px solid rgba(57,255,20,.2);border-radius:4px}
+.concentration-legend{display:flex;gap:16px;flex-wrap:wrap;margin:.75rem 0;font-size:11px;color:#C5D4E0}
+.concentration-legend span{display:flex;align-items:center;gap:6px}
+.concentration-legend i{display:inline-block;width:11px;height:11px;border-radius:50%}
+@media(max-width:760px){#map-concentracion{height:min(58vh,390px);min-height:290px}}
 .leaflet-container{background:#16314A!important}
 .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(57,255,20,.22)!important}
 .marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{background:#16314A!important;color:#39FF14!important;border:1px solid #39FF14!important;font-weight:700}
@@ -1499,6 +1508,10 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:50%;background:#FF9632;display:inline-block"></span>Atmosferico</span>
       <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:50%;background:#8BA3BC;display:inline-block"></span>No determinado</span>
     </div>
+    <div class="concentration-head"><div><div class="page-title" style="margin-top:1.5rem">MAPA NACIONAL DE CONCENTRACIÓN</div><p class="concentration-note">Distribución de avistamientos públicos por departamento. Los círculos representan concentración relativa, no límites territoriales ni ubicaciones exactas.</p></div><div id="concentration-total" class="concentration-total">Calculando…</div></div>
+    <div id="map-concentracion" role="img" aria-label="Mapa de concentración de avistamientos por departamento de Uruguay"></div>
+    <div class="concentration-legend"><span><i style="background:#ef4444"></i> Alta concentración</span><span><i style="background:#facc15"></i> Concentración media</span><span><i style="background:#22c55e"></i> Baja concentración</span></div>
+    <p id="concentration-footnote" class="concentration-note">Se consideran únicamente casos públicos con departamento identificado.</p>
     
   </div>
 </section>
@@ -2741,7 +2754,7 @@ async function loadDB(){
     DB=filas.map(normalizarCaso);
     setDBStatus('Conectado a la base de datos de RENOU · '+DB.length+' casos públicos cargados.', 'ok');
     console.info('RENOU: casos públicos cargados:',DB.length);
-    renderStats();renderHome();refreshMap();renderCasos(DB,'todos');
+    renderStats();renderHome();refreshMap();refreshConcentrationMap();renderCasos(DB,'todos');
     return true;
   }catch(e){
     console.error('RENOU: no se pudo cargar avistamientos_publicos:',e);
@@ -2943,6 +2956,22 @@ function refreshHomeMap(){
     marker.addTo(homeMapMarkers);
   });
   setTimeout(()=>homeMap&&homeMap.invalidateSize(),80);
+}
+let lmap=null,markers=[],markerClusters=null;
+let concentrationMap=null,concentrationLayer=null;
+function initConcentrationMap(){
+ const node=document.getElementById('map-concentracion');if(concentrationMap||!node||typeof L==='undefined')return;
+ concentrationMap=L.map(node,{center:[-32.7,-56],zoom:6,attributionControl:true,scrollWheelZoom:false});
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,opacity:.88,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}).addTo(concentrationMap);
+ concentrationLayer=L.layerGroup().addTo(concentrationMap);concentrationMap.fitBounds([[-35.05,-58.5],[-30,-53]],{padding:[8,8]});refreshConcentrationMap();setTimeout(()=>concentrationMap&&concentrationMap.invalidateSize(),180);
+}
+function refreshConcentrationMap(){
+ const totalEl=document.getElementById('concentration-total'),noteEl=document.getElementById('concentration-footnote');if(!concentrationLayer){if(totalEl)totalEl.textContent='Mapa pendiente';return;}
+ concentrationLayer.clearLayers();const counts=new Map();let eligible=0,withoutDepto=0;
+ pub(DB).forEach(d=>{const pais=String(d.C4p||d.pais||'Uruguay').trim().toLowerCase();if(pais&&pais!=='uruguay')return;const depto=String(d.C4d||d.depto||'').trim();if(!depto){withoutDepto++;return;}const key=depto.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();const row=counts.get(key)||{name:depto,count:0};row.count++;counts.set(key,row);eligible++;});
+ const rows=[...counts.values()].sort((a,b)=>b.count-a.count),max=Math.max(1,...rows.map(x=>x.count));
+ rows.forEach(item=>{const coords=coordsForDepto(item.name,'Uruguay');if(!coords||!Number.isFinite(coords[0])||!Number.isFinite(coords[1]))return;const ratio=item.count/max,color=ratio>=.66?'#ef4444':ratio>=.33?'#facc15':'#22c55e',radius=10+Math.sqrt(item.count/max)*19;const circle=L.circleMarker(coords,{radius,color,weight:2,opacity:.95,fillColor:color,fillOpacity:.42});circle.bindTooltip('<b>'+esc(item.name)+'</b><br>'+item.count+' avistamiento(s)<br><span style="font-size:10px">Concentración '+(ratio>=.66?'alta':ratio>=.33?'media':'baja')+'</span>',{direction:'top',className:'rtip'});circle.bindPopup('<b>'+esc(item.name)+'</b><br>'+item.count+' avistamiento(s) público(s).');circle.addTo(concentrationLayer);});
+ if(totalEl)totalEl.textContent=eligible+' CASOS · '+rows.length+' DEPARTAMENTOS';if(noteEl)noteEl.textContent='Conteo por departamento: '+eligible+' casos incluidos.'+(withoutDepto?' '+withoutDepto+' casos públicos sin departamento no se pudieron asignar.':'')+' Los círculos se ubican en centros departamentales aproximados.';setTimeout(()=>concentrationMap&&concentrationMap.invalidateSize(),80);
 }
 let lmap=null,markers=[],markerClusters=null;
 function initMap(){
@@ -3410,7 +3439,7 @@ function goto(name){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('sec-'+name).classList.add('active');const idx=['home','mapa','form','casos','sobre','agrupaciones','ai','panel'].indexOf(name);if(idx>=0)document.querySelectorAll('.nav-btn')[idx].classList.add('active');
   if(name==='ai')initRenouAIChat();
-  if(name==='mapa')setTimeout(()=>{if(lmap)lmap.invalidateSize();refreshMap();},100);
+  if(name==='mapa')setTimeout(()=>{if(lmap)lmap.invalidateSize();refreshMap();initConcentrationMap();refreshConcentrationMap();},100);
   if(name==='casos')renderCasos(DB,cfilt);
   if(name==='agrupaciones'){loadInvestigadoresPúblicos();loadAgrupacionesPublicas();}
   window.scrollTo({top:0,behavior:'smooth'});
