@@ -3344,6 +3344,80 @@ function resetAdvFilter(){
   advFilters={desde:'',hasta:'',depto:'',ciudad:'',tipo:'',ce:'',ie:'',media:''};
   renderCasos(DB,cfilt);
 }
+const renouCompareSelection=new Set();
+function toggleCaseCompare(event,id){
+  if(event){event.preventDefault();event.stopPropagation();}
+  if(renouCompareSelection.has(id))renouCompareSelection.delete(id);
+  else if(renouCompareSelection.size<2)renouCompareSelection.add(id);
+  else{showToast('Podés seleccionar como máximo dos casos.');return;}
+  updateCompareSelection();
+  const box=document.querySelector('[data-compare-id="'+CSS.escape(id)+'"]');
+  if(box)box.checked=renouCompareSelection.has(id);
+}
+function updateCompareSelection(){
+  const ids=[...renouCompareSelection],label=document.getElementById('compare-selection'),counter=document.getElementById('compare-counter');
+  if(counter)counter.textContent=ids.length+' / 2 seleccionados';
+  if(label)label.textContent=ids.length?ids.map(id=>{const d=DB.find(x=>x.id===id);return d?d.id+' · '+(d.C4c||d.ciudad||d.C4d||'Ubicación no informada'):id;}).join('  |  '):'Todavía no seleccionaste casos.';
+}
+function clearCaseCompare(){
+  renouCompareSelection.clear();updateCompareSelection();
+  const out=document.getElementById('compare-result');if(out)out.innerHTML='';
+  document.querySelectorAll('[data-compare-id]').forEach(x=>x.checked=false);
+}
+function caseDate(d){const v=d.C1||d.fecha||d.created_at||'';const t=d.C2||'';return v?new Date(String(v).slice(0,10)+'T'+(t||'12:00')+':00'):null;}
+function haversineKm(a,b){
+  const lat1=Number(a.lat??a.C5la),lon1=Number(a.lon??a.C5lo),lat2=Number(b.lat??b.C5la),lon2=Number(b.lon??b.C5lo);
+  if(![lat1,lon1,lat2,lon2].every(Number.isFinite)||Math.abs(lat1)>90||Math.abs(lat2)>90||Math.abs(lon1)>180||Math.abs(lon2)>180)return null;
+  const rad=x=>x*Math.PI/180,dl=rad(lat2-lat1),dn=rad(lon2-lon1),q=Math.sin(dl/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dn/2)**2;
+  return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
+}
+function tokenSimilarity(a,b){
+  const stop=new Set(['para','como','desde','hasta','sobre','entre','donde','cuando','esto','esta','este','habia','hacia','fue','una','uno','con','sin','por','que','del','las','los','the']);
+  const words=x=>new Set(String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]{4,}/g)?.filter(w=>!stop.has(w))||[]);
+  const A=words(a),B=words(b);if(!A.size||!B.size)return null;
+  let common=0;A.forEach(w=>{if(B.has(w))common++;});
+  return common/(A.size+B.size-common);
+}
+function compareSelectedCases(){
+  const out=document.getElementById('compare-result'),ids=[...renouCompareSelection];
+  if(ids.length!==2){if(out)out.textContent='Seleccioná exactamente dos casos.';return;}
+  const [a,b]=ids.map(id=>pub(DB).find(x=>x.id===id));
+  if(!a||!b){out.textContent='Uno de los casos ya no está disponible públicamente. Actualizá la lista.';return;}
+  const da=caseDate(a),db=caseDate(b),days=da&&db?Math.abs(da-db)/86400000:null,km=haversineKm(a,b),sim=tokenSimilarity(a.descripción||a.descripcion,b.descripción||b.descripcion);
+  const rows=[
+    ['Fecha',String(a.C1||a.fecha||'--')+' / '+String(b.C1||b.fecha||'--')],
+    ['Hora',String(a.C2||'No informada')+' / '+String(b.C2||'No informada')],
+    ['Lugar',[a.C4c||a.ciudad||'--',a.C4d||a.depto||'--'].join(', ')+' / '+[b.C4c||b.ciudad||'--',b.C4d||b.depto||'--'].join(', ')],
+    ['Tipo',tLabel(a.tipo)+' / '+tLabel(b.tipo)],
+    ['Distancia GPS',km===null?'No calculable: faltan coordenadas precisas':km.toFixed(1)+' km'],
+    ['Separación temporal',days===null?'No calculable':days.toFixed(1)+' días'],
+    ['Similitud textual',sim===null?'No calculable':Math.round(sim*100)+'% (coincidencia de palabras, no análisis semántico)'],
+    ['Movimiento',String((a.D4||[]).join(', ')||'No informado')+' / '+String((b.D4||[]).join(', ')||'No informado')],
+    ['Color',String((a.D2||[]).join(', ')||'No informado')+' / '+String((b.D2||[]).join(', ')||'No informado')]
+  ];
+  const flags=[];if(km!==null&&km<=25)flags.push('Ubicaciones GPS a menos de 25 km');if(days!==null&&days<=30)flags.push('Fechas separadas por 30 días o menos');if(tBadge(a.tipo)===tBadge(b.tipo))flags.push('Mismo tipo de clasificación');if(sim!==null&&sim>=.18)flags.push('Coincidencia parcial en palabras descriptivas');
+  out.innerHTML='<div class="renou-analysis-card"><strong>Comparación: '+esc(a.id)+' ↔ '+esc(b.id)+'</strong><div style="margin-top:8px">'+rows.map(([k,v])=>'<div><b>'+esc(k)+':</b> '+esc(v)+'</div>').join('')+'</div><p style="margin-top:9px;color:#f0c979">'+(flags.length?'Coincidencias observadas: '+flags.join('; ')+'.':'No se detectaron coincidencias claras con los campos disponibles.')+'</p><small style="color:#9db4c5">Resultado orientativo. La proximidad temporal, geográfica o textual no demuestra que los eventos tengan una causa común.</small></div>';
+}
+function runRenouCorrelation(){
+  const out=document.getElementById('compare-result');if(!out)return;
+  const cases=pub(DB).filter(d=>caseDate(d));if(cases.length<2){out.textContent='Se necesitan al menos dos casos públicos con fecha.';return;}
+  const pairs=[];
+  for(let i=0;i<cases.length;i++)for(let j=i+1;j<cases.length;j++){
+    const a=cases[i],b=cases[j],days=Math.abs(caseDate(a)-caseDate(b))/86400000;
+    const km=haversineKm(a,b),sameDept=!!(a.C4d&&b.C4d&&String(a.C4d).toLowerCase()===String(b.C4d).toLowerCase());
+    const sameType=tBadge(a.tipo)===tBadge(b.tipo),sim=tokenSimilarity(a.descripción||a.descripcion,b.descripción||b.descripcion);
+    let score=0,why=[];
+    if(km!==null&&km<=25){score+=3;why.push('GPS ≤25 km ('+km.toFixed(1)+' km)');}
+    else if(sameDept){score+=2;why.push('mismo departamento');}
+    if(days<=30){score+=2;why.push('≤30 días');}else if(days<=90){score+=1;why.push('≤90 días');}
+    if(sameType){score++;why.push('mismo tipo');}
+    if(sim!==null&&sim>=.18){score++;why.push('descripción con términos coincidentes');}
+    if(score>=4)pairs.push({a,b,score,days,why});
+  }
+  pairs.sort((x,y)=>y.score-x.score||x.days-y.days);
+  const top=pairs.slice(0,12);
+  out.innerHTML='<div class="renou-analysis-card"><strong>Análisis de coincidencias</strong><p>Se revisaron '+cases.length+' casos públicos y '+(cases.length*(cases.length-1)/2).toLocaleString('es-UY')+' pares posibles. '+top.length+' pares superaron el umbral orientativo.</p>'+(top.length?top.map(p=>'<div style="padding:9px 0;border-top:1px solid rgba(122,184,245,.15)"><b>'+esc(p.a.id)+' ↔ '+esc(p.b.id)+'</b><br><span style="color:#b7c9d7">'+esc(p.why.join(' · '))+'</span><br><small>'+p.days.toFixed(1)+' días de diferencia · puntuación heurística '+p.score+'</small></div>').join(''):'<p>No se detectaron pares con coincidencias suficientes según los criterios actuales.</p>')+'<small style="display:block;margin-top:9px;color:#f0c979">No es una conclusión investigativa ni una probabilidad estadística. Solo prioriza expedientes para revisión humana; depende de la calidad y completitud de los datos públicos.</small></div>';
+}
 function renderCasos(data,filter){
   cfilt=filter;
   const el=document.getElementById('cgrid');
@@ -3360,8 +3434,9 @@ function renderCasos(data,filter){
   if(advFilters.media==='no')base=base.filter(x=>!x.media_urls||x.media_urls.length===0);
   const countEl=document.getElementById('adv-result-count');
   if(countEl)countEl.textContent=base.length+' caso'+(base.length!==1?'s':'')+' encontrado'+(base.length!==1?'s':'');
-  if(!base.length){el.innerHTML='<div style="padding:2rem;text-align:center;color:#8BA3BC;font-size:13px;background:#16314A">Sin casos que coincidan con los filtros.</div>';return;}
-  el.innerHTML=base.map(x=>'<div class="cc" onclick="openMod(\''+esc(x.id)+'\')"><div class="cc-top"><span class="cc-id">'+esc(x.id)+'</span><span class="badge b-'+tBadge(x.tipo)+'">'+tLabel(x.tipo)+'</span>'+(x.ce?'<span class="cc-cls">'+esc(x.ce)+'</span>':'')+(x.ie?'<span class="cc-cls">'+esc(x.ie)+'</span>':'')+(x.media_urls&&x.media_urls.length?'<span class="has-media">media '+x.media_urls.length+'</span>':'')+'</div><div class="cc-desc">'+(x.anónimo||x.A1==='anónimo'?'&#128274; ':'')+'<span style="font-size:12px">'+esc((x.descripción||'Sin descripción').substring(0,130))+((x.descripción||'').length>130?'...':'')+'</span></div><div class="cc-meta"><span>'+((x.C1||x.fecha||x.created_at||'').substring(0,10))+'</span><span>'+esc(x.C4c||x.ciudad||'Ubicación no especificada')+'</span>'+(x.E3?'<span>'+esc(x.E3)+'</span>':'')+'<span>'+esc(x.estado||'EI-1 Recibido')+'</span></div></div>').join('');
+  if(!base.length){el.innerHTML='<div style="padding:2rem;text-align:center;color:#8BA3BC;font-size:13px;background:#16314A">Sin casos que coincidan con los filtros.</div>';updateCompareSelection();return;}
+  el.innerHTML=base.map(x=>'<div class="cc" onclick="openMod(\''+esc(x.id)+'\')"><div class="cc-top"><span class="cc-id">'+esc(x.id)+'</span><span class="badge b-'+tBadge(x.tipo)+'">'+tLabel(x.tipo)+'</span>'+(x.ce?'<span class="cc-cls">'+esc(x.ce)+'</span>':'')+(x.ie?'<span class="cc-cls">'+esc(x.ie)+'</span>':'')+(x.media_urls&&x.media_urls.length?'<span class="has-media">media '+x.media_urls.length+'</span>':'')+'<label class="renou-compare-toggle" onclick="event.stopPropagation()"><input type="checkbox" data-compare-id="'+esc(x.id)+'" '+(renouCompareSelection.has(x.id)?'checked':'')+' onchange="toggleCaseCompare(event,\''+esc(x.id)+'\')"> Comparar</label></div><div class="cc-desc">'+(x.anónimo||x.A1==='anónimo'?'&#128274; ':'')+'<span style="font-size:12px">'+esc((x.descripción||'Sin descripción').substring(0,130))+((x.descripción||'').length>130?'...':'')+'</span></div><div class="cc-meta"><span>'+((x.C1||x.fecha||x.created_at||'').substring(0,10))+'</span><span>'+esc(x.C4c||x.ciudad||'Ubicación no especificada')+'</span>'+(x.E3?'<span>'+esc(x.E3)+'</span>':'')+'<span>'+esc(x.estado||'EI-1 Recibido')+'</span></div></div>').join('');
+  updateCompareSelection();
 }
 function casosFilt(f,btn){document.querySelectorAll('#cfb .filt').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderCasos(DB,f);}
 function obtenerIdYouTube(url){
@@ -3380,6 +3455,20 @@ function obtenerIdYouTube(url){
     }else return null;
     return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
   }catch(e){return null;}
+}
+
+
+function printRenouCaseReport(){
+ const title=document.getElementById('mod-title')?.textContent||'Ficha RENOU';
+ const id=title.split(' - ')[0],d=pub(DB).find(x=>x.id===id);
+ if(!d){showToast('No se encontró el caso público para generar el informe.');return;}
+ const date=String(d.C1||d.fecha||'No informada'),place=[d.C4c||d.ciudad,d.C4d||d.depto,d.C4p].filter(Boolean).join(', ')||'No informado';
+ const rows=[['Fecha y hora',date+(d.C2?' · '+d.C2:'')],['Ubicación',place],['Tipo',tLabel(d.tipo)],['Qué observó',(d.D1||[]).join(', ')||'No informado'],['Color',(d.D2||[]).join(', ')||'No informado'],['Movimiento',(d.D4||[]).join(', ')||'No informado'],['Duración',d.E3||d.duración||'No informada'],['Condiciones del cielo',d.E1||'No informadas'],['Visibilidad',d.E2||'No informada'],['Testigos',witnessLabel(d.F1)],['Descripción',d.descripción||d.descripcion||'Sin descripción'],['Estado',d.estado||'No informado'],['Calidad de evidencia',d.ce||'Pendiente'],['Índice de extrañeza',d.ie||'Pendiente']];
+ const escHtml=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const w=window.open('','_blank','noopener,noreferrer,width=900,height=750');
+ if(!w){showToast('El navegador bloqueó la ventana del informe. Permití ventanas emergentes para RENOU.');return;}
+ w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+escHtml(title)+'</title><style>body{font:14px Arial,sans-serif;color:#172534;max-width:850px;margin:35px auto;padding:0 24px}h1{font-size:21px;color:#16314a;border-bottom:3px solid #39a927;padding-bottom:12px}h2{font-size:12px;color:#39734b;letter-spacing:1px;margin-top:24px}.row{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:9px 0;border-bottom:1px solid #dce4e9;break-inside:avoid}.key{font-weight:bold;color:#526474}.val{white-space:pre-wrap;overflow-wrap:anywhere}.foot{margin-top:30px;padding-top:12px;border-top:1px solid #ccd5dc;color:#647687;font-size:10px}@media print{body{margin:15mm auto;padding:0}}</style></head><body><h1>RENOU · Informe de avistamiento</h1><p><b>'+escHtml(d.id)+'</b> · Generado: '+escHtml(new Date().toLocaleString('es-UY'))+'</p><h2>DATOS DEL CASO</h2>'+rows.map(([k,v])=>'<div class="row"><div class="key">'+escHtml(k)+'</div><div class="val">'+escHtml(v)+'</div></div>').join('')+'<div class="foot">Documento generado desde la ficha pública de RENOU. Este informe reproduce los datos disponibles en el registro al momento de su emisión; no constituye una conclusión sobre la naturaleza del fenómeno.</div><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>');
+ w.document.close();
 }
 
 function openMod(id){
