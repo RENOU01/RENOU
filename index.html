@@ -2694,8 +2694,33 @@ function initRenouWeather(){
   window.setInterval(loadRenouWeather,15*60*1000);
 }
 
-async function initApp(){
+async let renouSourceMonitorTimer=null;
+function syncRenouSourceMonitor(){
+ const get=id=>document.getElementById(id);
+ const put=(id,value)=>{const el=get(id);if(el)el.textContent=value||'Sin información disponible';};
+ const aircraft=get('renou-aircraft-status')?.textContent||'Esperando datos ADS-B…';
+ const satellite=get('renou-sat-status')?.textContent||'Esperando catálogo orbital…';
+ const weather=get('renou-weather-status')?.textContent||'Esperando pronóstico…';
+ const sky=get('renou-sky-status')?.textContent||'Esperando cálculo astronómico…';
+ const now=new Date().toLocaleTimeString('es-UY');
+ put('src-aircraft-state',aircraft.slice(0,170));
+ put('src-aircraft-time',/última consulta/i.test(aircraft)?aircraft.match(/última consulta[^.]+/i)?.[0]||'Consulta ADS-B registrada':'Estado consultado por la página: '+now);
+ const satClock=get('renou-sat-now')?.textContent;
+ put('src-satellite-state',get('renou-sat-count')?.textContent&&get('renou-sat-total')?.textContent?get('renou-sat-count').textContent+' sobre 10° · '+get('renou-sat-total').textContent+' en catálogo':satellite.slice(0,150));
+ put('src-satellite-time',satClock&&satClock!=='—'?'Último cálculo local: '+satClock:'Catálogo: '+satellite.slice(0,120));
+ put('src-weather-state',(get('renou-weather-temp')?.textContent||'')+' · '+(get('renou-weather-desc')?.textContent||weather.slice(0,100)));
+ put('src-weather-time',weather.slice(0,170));
+ put('src-sky-state',sky.includes('Ubicación:')?'Cálculo astronómico actualizado':'Estado: '+sky.slice(0,120));
+ put('src-sky-time',sky.includes('·')?sky.slice(0,170):'Última consulta de estado: '+now);
+}
+function initRenouSourceMonitor(){
+ if(renouSourceMonitorTimer)return;
+ syncRenouSourceMonitor();
+ renouSourceMonitorTimer=window.setInterval(()=>{if(document.visibilityState==='visible')syncRenouSourceMonitor();},3000);
+}
+function initApp(){
   try{initRenouWeather();}catch(weatherError){console.error('RENOU: no se pudo iniciar el widget del clima:',weatherError);}
+  try{initRenouSourceMonitor();}catch(sourceError){console.error('RENOU: no se pudo iniciar el monitor de fuentes:',sourceError);}
   // Evitar que clicks dentro de los modales los cierren
   try{document.getElementById('edit-box').addEventListener('click',e=>e.stopPropagation());}catch(e){}
   try{document.getElementById('invest-box').addEventListener('click',e=>e.stopPropagation());}catch(e){}
@@ -3346,10 +3371,10 @@ function resetAdvFilter(){
 }
 const renouCompareSelection=new Set();
 function toggleCaseCompare(event,id){
-  if(event){event.preventDefault();event.stopPropagation();}
+  if(event)event.stopPropagation();
   if(renouCompareSelection.has(id))renouCompareSelection.delete(id);
   else if(renouCompareSelection.size<2)renouCompareSelection.add(id);
-  else{showToast('Podés seleccionar como máximo dos casos.');return;}
+  else{toast('Podés seleccionar como máximo dos casos.');return;}
   updateCompareSelection();
   const box=document.querySelector('[data-compare-id="'+CSS.escape(id)+'"]');
   if(box)box.checked=renouCompareSelection.has(id);
