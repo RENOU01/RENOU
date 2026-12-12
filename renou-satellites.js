@@ -151,7 +151,7 @@ function init(){
  const filter=$('renou-sat-filter');if(filter)filter.addEventListener('change',()=>{categoryFilter=filter.value;render();});
  const btn=$('renou-sat-refresh');if(btn)btn.addEventListener('click',refresh);
  refresh();
- timer=window.setInterval(()=>{if(document.visibilityState==='visible'){try{render();}catch(e){const status=$('renou-sat-status');if(status)status.textContent=e.message||'Error al calcular órbitas.';}}},10000);
+ timer=window.setInterval(()=>{if(document.visibilityState==='visible'){try{render();}catch(e){const status=$('renou-sat-status');if(status)status.textContent=e.message||'Error al calcular órbitas.';}}},3000);
 }
 window.addEventListener('load',init,{once:true});
 })();
