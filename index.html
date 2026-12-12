@@ -4116,7 +4116,16 @@ async function saveInvestigador(){
     await loadInvestigadores();
     setTimeout(()=>closeInvestModal(),1200);
   }catch(e){
-    msg.style.color='#FF4136';msg.textContent='Error: '+(e.message||'no se pudo guardar');
+    let detalle=e.message||'no se pudo guardar';
+    // Supabase FunctionsHttpError guarda el cuerpo de respuesta en context.
+    // Mostrar el mensaje real de la Edge Function en lugar del genérico non-2xx.
+    try{
+      if(e.context&&typeof e.context.clone==='function'){
+        const respuesta=await e.context.clone().json();
+        if(respuesta&&respuesta.error)detalle=respuesta.error;
+      }
+    }catch(parseError){}
+    msg.style.color='#FF4136';msg.textContent='Error: '+detalle;
   }
   btn.disabled=false;btn.textContent='Guardar';
 }
