@@ -3389,7 +3389,7 @@ function clearCaseCompare(){
   const out=document.getElementById('compare-result');if(out)out.innerHTML='';
   document.querySelectorAll('[data-compare-id]').forEach(x=>x.checked=false);
 }
-function caseDate(d){const v=d.C1||d.fecha||d.created_at||'';if(!v)return null;const t=String(d.C2||'').match(/^([0-2]\\d):([0-5]\\d)/);const date=String(v).slice(0,10),dt=new Date(date+'T'+(t?t[1]+':'+t[2]:'12:00')+':00');return Number.isFinite(dt.getTime())?dt:null;}
+function caseDate(d){const v=d.C1||d.fecha||d.created_at||'';if(!v)return null;const t=String(d.C2||'').match(/^([0-2]\d):([0-5]\d)/);const date=String(v).slice(0,10),dt=new Date(date+'T'+(t?t[1]+':'+t[2]:'12:00')+':00');return Number.isFinite(dt.getTime())?dt:null;}
 function haversineKm(a,b){
   const raw=[a.lat??a.C5la,a.lon??a.C5lo,b.lat??b.C5la,b.lon??b.C5lo];if(raw.some(v=>v===null||v===undefined||String(v).trim()===''))return null;
   const [lat1,lon1,lat2,lon2]=raw.map(Number);
