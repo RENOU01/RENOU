@@ -119,7 +119,9 @@ function render(){
   markers.clearLayers();
   regional.slice(0,500).forEach(s=>{
    const markerColor=s.category==='stations'?'#ffcf40':(s.category==='starlink'?'#39FF14':(s.category==='science'?'#c484f7':'#55b8ff'));
-   const marker=L.circleMarker([s.lat,s.lon],{radius:s.category==='stations'?8:(s.el>=10?6:4),weight:1,color:'#d7f7ff',fillColor:markerColor,fillOpacity:.92});
+   const satelliteSvg='<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g transform="rotate(-35 17 17)"><rect x="12" y="12" width="10" height="10" rx="2" fill="'+markerColor+'" stroke="#071827" stroke-width="1.2"/><path d="M2 12h8v10H2zM24 12h8v10h-8z" fill="'+markerColor+'" stroke="#071827" stroke-width="1.2"/><path d="M17 7v5m0 10v5M14 7h6M14 27h6" stroke="#eaf6ff" stroke-width="1.5" stroke-linecap="round"/><path d="M15 15l4 4m0-4l-4 4" stroke="#071827" stroke-width="1" opacity=".75"/></g></svg>';
+   const icon=L.divIcon({html:satelliteSvg,className:'renou-sat-satellite-icon',iconSize:[34,34],iconAnchor:[17,17]});
+   const marker=L.marker([s.lat,s.lon],{icon,keyboard:true,title:s.name+' · '+(s.category==='stations'?'ISS / estación':s.category==='starlink'?'Starlink':s.category==='science'?'Científico / meteorológico':'Otro satélite')});
    marker.bindPopup('<strong>'+esc(s.name)+'</strong><br>NORAD: '+esc(s.id)+'<br>Altitud: '+s.height.toFixed(1)+' km<br>Elevación desde '+esc(observerName)+': '+s.el.toFixed(1)+'°<br>'+ (s.eyeCandidate?'Condiciones geométricas favorables para observación':'Iluminación u oscuridad no favorables'));
    marker.addTo(markers);
   });
