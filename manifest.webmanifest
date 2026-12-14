@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "RENOU — Registro Nacional de OVNIs y UAPs",
+  "short_name": "RENOU",
+  "description": "Observatorio y registro de fenómenos aéreos no identificados.",
+  "lang": "es-UY",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#0D1F30",
+  "theme_color": "#0D1F30",
+  "categories": ["education", "science", "news"],
+  "icons": [
+    {
+      "src": "./renou-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
