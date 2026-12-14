@@ -1,4 +1,8 @@
 /* RENOU · Observatorio complementario: ADS-B + carta celeste + contexto histórico */
+/* Marcadores de aeronaves ADS-B: siluetas orientadas por rumbo */
+.renou-aircraft-plane-icon{background:transparent!important;border:0!important;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9));}
+.renou-aircraft-plane-icon svg{display:block;overflow:visible;}
+
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
@@ -28,6 +32,16 @@ function initAircraftMap(){
  L.polygon(URUGUAY_BORDER.map(([lon,lat])=>[lat,lon]),{color:'#55c8ff',weight:2,opacity:.8,fill:false,interactive:false}).addTo(aircraftMap);
  aircraftLayer=L.layerGroup().addTo(aircraftMap);
 }
+function aircraftVisual(a){
+ const type=String(a.aircraft_type||'').toUpperCase();
+ const callsign=String(a.callsign||'').toUpperCase();
+ if(/HELI|ROTOR|H[0-9A-Z]{2,3}/.test(type))return {color:'#c084fc',label:'Helicóptero'};
+ if(/MIL|F-\d|A-\d|C-130|T-\d/.test(type)||/^(FAU|FAD|ARM)/.test(callsign))return {color:'#f87171',label:'Militar'};
+ if(/CARGO|FREIGHT|B77L|B763F|A306|A332F|A333F/.test(type)||/^(FDX|UPS|GTI|ABR|CLX|DHK)/.test(callsign))return {color:'#fb923c',label:'Carga'};
+ if(/B7|A3|E[17]|CRJ|MD-|DC-|AT[47] /.test(type)||/^(UAL|AAL|DAL|AMX|ARG|AVA|CMP|LAN|TAM|JBU|IBE|AZU|GLO|SKR)/.test(callsign))return {color:'#38bdf8',label:'Comercial'};
+ if(/C[12]?[0-9]{2}|PA[0-9]{2}|BE[0-9]{2}|SR[0-9]{2}|DA[0-9]{2}/.test(type))return {color:'#4ade80',label:'Privada / liviana'};
+ return {color:'#facc15',label:'Sin clasificar'};
+}
 function renderAircraft(){
  const list=$('renou-aircraft-list'),count=$('renou-aircraft-count');
  if(aircraftMap)aircraftMap.setView(URUGUAY_CENTER,6);
@@ -39,9 +53,14 @@ function renderAircraft(){
  if(count)count.textContent=national.length+' aeronaves detectadas sobre territorio uruguayo · refresco de pantalla cada 3 s';
  national.forEach(a=>{
   if(!aircraftLayer)return;
-  const marker=L.circleMarker([a.lat,a.lon],{radius:5,color:'#b8e7ff',weight:1,fillColor:'#39a9ff',fillOpacity:.9});
+  const visual=aircraftVisual(a);
+  const heading=Number.isFinite(a.heading)?a.heading:0;
+  const planeSvg='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate('+heading+' 16 16)"><path d="M16 2.5c-.9 0-1.5.8-1.7 1.8l-1.5 10.1-8.2 4.5v2.2l8.7-2.2-.7 6.2-2.8 2v1.5l6.2-1.5 6.2 1.5v-1.5l-2.8-2-.7-6.2 8.7 2.2v-2.2l-8.2-4.5-1.5-10.1c-.2-1-.8-1.8-1.7-1.8z" fill="'+visual.color+'" stroke="#071827" stroke-width="1.2" stroke-linejoin="round"/></g></svg>';
+  const icon=L.divIcon({html:planeSvg,className:'renou-aircraft-plane-icon',iconSize:[32,32],iconAnchor:[16,16]});
+  const marker=L.marker([a.lat,a.lon],{icon,keyboard:true,title:(a.callsign||a.icao)+' · '+visual.label});
   const ago=Number.isFinite(a.seen_seconds)?'Última posición: '+Math.round(a.seen_seconds)+' s':'Antigüedad de posición no informada';
   marker.bindPopup('<b>'+esc(a.callsign||a.icao)+'</b><br>'+esc(a.registration||a.aircraft_type||'Identificación parcial')+
+   '<br>Tipo visual: '+visual.label+
    '<br>Altitud: '+(a.altitude_m===null?'--':Math.round(a.altitude_m)+' m')+
    '<br>Velocidad: '+(a.speed_kmh===null?'--':Math.round(a.speed_kmh)+' km/h')+
    '<br>Rumbo: '+(a.heading===null?'--':Math.round(a.heading)+'°')+
