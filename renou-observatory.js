@@ -27,6 +27,18 @@ function initAircraftMap(){
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{subdomains:['a','b','c'],maxZoom:13,attribution:'© OpenStreetMap'}).addTo(aircraftMap);
  L.polygon(URUGUAY_BORDER.map(([lon,lat])=>[lat,lon]),{color:'#55c8ff',weight:2,opacity:.8,fill:false,interactive:false}).addTo(aircraftMap);
  aircraftLayer=L.layerGroup().addTo(aircraftMap);
+ const legend=L.control({position:'bottomleft'});
+ legend.onAdd=function(){
+  const box=L.DomUtil.create('div','renou-map-legend-aircraft');
+  box.innerHTML='<strong style="display:block;margin-bottom:6px;color:#fff;font-size:11px">CLASIFICACIÓN DE AERONAVES</strong>'+
+   '<div style="display:flex;flex-wrap:wrap;gap:6px 12px">'+[
+    ['#38bdf8','Comercial'],['#4ade80','Privada / liviana'],['#fb923c','Carga'],
+    ['#f87171','Militar'],['#c084fc','Helicóptero'],['#facc15','Sin clasificar']
+   ].map(([c,t])=>'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c+';box-shadow:0 0 5px '+c+'"></i>'+t+'</span>').join('')+'</div>';
+  box.style.cssText='background:rgba(4,17,30,.94);color:#eaf4fb;padding:8px 10px;border:1px solid rgba(130,190,220,.55);border-radius:7px;box-shadow:0 2px 10px #0009;font:10px/1.4 Arial,sans-serif;max-width:280px';
+  L.DomEvent.disableClickPropagation(box);return box;
+ };
+ legend.addTo(aircraftMap);
 }
 function aircraftVisual(a){
  const type=String(a.aircraft_type||'').toUpperCase();
