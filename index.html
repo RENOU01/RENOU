@@ -5168,7 +5168,7 @@ window.addEventListener('load',()=>{
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('RENOU offline app:',err));
  if(!isRenouStandalone()&&/iphone|ipad|ipod/i.test(navigator.userAgent))showRenouInstallCard();
 });
-\nwindow.addEventListener('load',initApp);
+window.addEventListener('load',initApp);
 </script>
 <script src="renou-satellites.js?v=10"></script>
 <script src="renou-observatory.js?v=8"></script>
