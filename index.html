@@ -1359,6 +1359,17 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 .mobile-install-btn{border:0;border-radius:6px;background:#39FF14;color:#0D1F30;padding:9px 11px;font:700 10px 'Inter',sans-serif;white-space:nowrap}
 .mobile-install-close{border:0;background:transparent;color:#8BA3BC;font-size:20px;padding:4px 6px}
 @media(min-width:761px){.mobile-install-card{left:auto;right:20px;bottom:20px;width:360px}}
+
+/* Botón principal de ingreso de casos */
+.observatory-stat.report-stat{width:100%;font:inherit;color:#fff;text-align:left;cursor:pointer;position:relative;overflow:hidden;gap:16px;background:linear-gradient(110deg,#087b4d 0%,#075b48 48%,#063b50 100%);border:2px solid #52ff9a;box-shadow:0 0 0 2px rgba(57,255,154,.13),0 0 22px rgba(25,255,130,.32),inset 0 0 22px rgba(57,255,154,.12);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.observatory-stat.report-stat:hover{transform:translateY(-2px);filter:brightness(1.16);box-shadow:0 0 0 3px rgba(57,255,154,.2),0 0 30px rgba(25,255,130,.48)}
+.observatory-stat.report-stat:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.observatory-stat.report-stat .report-stat-icon{flex:0 0 58px;width:58px;height:58px;display:grid;place-items:center;border-radius:15px;background:#b7ffcf;color:#06442e;box-shadow:0 0 18px rgba(183,255,207,.42)}
+.report-stat-icon svg{width:36px;height:36px}
+.observatory-stat.report-stat strong.open-label{font-size:clamp(20px,2vw,26px);font-weight:900;letter-spacing:1.3px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.28)}
+.observatory-stat.report-stat .report-stat-caption{display:block;margin-top:4px;font-size:11px;font-weight:800;letter-spacing:1.25px;color:#c7ffdc}
+.observatory-stat.report-stat .observatory-stat-arrow{color:#063b2b;border:0;background:#b7ffcf;font-weight:900}
+@media(max-width:760px){.observatory-stat.report-stat{min-height:78px;padding:10px 14px;gap:13px}.observatory-stat.report-stat .report-stat-icon{flex-basis:48px;width:48px;height:48px}.report-stat-icon svg{width:30px;height:30px}.observatory-stat.report-stat strong.open-label{font-size:20px}.observatory-stat.report-stat .report-stat-caption{font-size:10px}}
 </style>
 <link rel="stylesheet" href="renou-satellites.css?v=6">
 <link rel="stylesheet" href="renou-observatory.css?v=3">
@@ -1412,9 +1423,9 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <span class="observatory-stat-icon pin" aria-hidden="true"><svg class="stat-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="3"/><circle cx="16" cy="19" r="3"/><path d="m7 34 11-10 8 7 6-6 9 9"/></svg></span>
       <div><strong id="hn-uy">—</strong><span>Cantidad de Evidencias</span></div><span class="observatory-stat-arrow">›</span>
     </article>
-    <button type="button" class="observatory-stat" style="width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer" onclick="goto('form')" aria-label="Reportar un caso">
-      <span class="observatory-stat-icon bars" aria-hidden="true"><svg class="stat-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="21" width="32" height="22" rx="4"/><path d="M15 21v-7a9 9 0 0 1 17-4"/></svg></span>
-      <div><strong class="open-label">REPORTAR</strong></div><span class="observatory-stat-arrow" aria-hidden="true">›</span>
+    <button type="button" class="observatory-stat report-stat" onclick="goto('form')" aria-label="Reportar un caso">
+      <span class="observatory-stat-icon report-stat-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M27 7H12a4 4 0 0 0-4 4v27a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4V20Z"/><path d="M27 7v13h13M16 29h16M16 36h10"/><path d="m30 27 7-7 4 4-7 7-6 2Z"/></svg></span>
+      <div><strong class="open-label">REPORTAR</strong><span class="report-stat-caption">INGRESAR UN CASO</span></div><span class="observatory-stat-arrow" aria-hidden="true">›</span>
     </button>
   </div>
 
