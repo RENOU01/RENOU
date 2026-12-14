@@ -29,17 +29,10 @@ function initMap(){
  map=L.map('renou-sat-map',{scrollWheelZoom:false,preferCanvas:true}).setView([-32.7,-56.0],5);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{subdomains:['a','b','c'],maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}).addTo(map);
  markers=L.layerGroup().addTo(map);
- const legend=L.control({position:'bottomleft'});
- legend.onAdd=function(){
-  const box=L.DomUtil.create('div','renou-map-legend-satellites');
-  box.innerHTML='<strong style="display:block;margin-bottom:6px;color:#fff;font-size:11px">TIPOS DE SATÉLITES</strong>'+
-   '<div style="display:flex;flex-wrap:wrap;gap:6px 12px">'+[
-    ['#ffcf40','ISS y estaciones'],['#39FF14','Starlink'],['#c484f7','Científicos / meteo'],['#55b8ff','Otros satélites']
-   ].map(([c,t])=>'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c+';box-shadow:0 0 5px '+c+'"></i>'+t+'</span>').join('')+'</div>';
-  box.style.cssText='background:rgba(4,17,30,.94);color:#eaf4fb;padding:8px 10px;border:1px solid rgba(122,184,245,.6);border-radius:7px;box-shadow:0 2px 10px #0009;font:10px/1.4 Arial,sans-serif;max-width:260px';
-  L.DomEvent.disableClickPropagation(box);return box;
- };
- legend.addTo(map);
+ const legendBox=document.getElementById('renou-sat-legend');
+ if(legendBox)legendBox.innerHTML='<strong>LEYENDA:</strong>'+[
+  ['#ffcf40','ISS y estaciones'],['#39FF14','Starlink'],['#c484f7','Científicos / meteo'],['#55b8ff','Otros satélites']
+ ].map(([c,t])=>'<span><i style="background:'+c+';box-shadow:0 0 5px '+c+'"></i>'+t+'</span>').join('');
 }
 function observerCoords(){
  const known=typeof DEPTO_COORDS!=='undefined'?DEPTO_COORDS:OBS_FALLBACK;
