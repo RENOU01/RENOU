@@ -1477,8 +1477,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     </div>
     <div class="renou-sat-layout">
       <div><div id="renou-sat-map" role="img" aria-label="Mapa con la posición calculada de satélites activos sobre Uruguay y la región"></div>
-        <div class="renou-sat-legend" aria-label="Leyenda de satélites"><span><i class="renou-sat-key stations"> </i>ISS y estaciones espaciales</span><span><i class="renou-sat-key starlink"> </i>Starlink</span><span><i class="renou-sat-key science"> </i>Científicos y meteorológicos</span><span><i class="renou-sat-key other"> </i>Otros satélites</span></div>
-      </div>
+        </div>
       <div id="renou-sat-list" class="renou-sat-list" aria-live="polite"><div class="renou-sat-empty">Cargando catálogo orbital…</div></div>
     </div>
     <p class="renou-sat-note">El mapa muestra la proyección terrestre de satélites activos de Starlink, la ISS y otras misiones. La opción “Visibles a simple vista” es una estimación geométrica: exige cielo suficientemente oscuro, satélite iluminado por el Sol y elevación mínima de 10°. No estima magnitud aparente ni contaminación lumínica, por lo que no garantiza que el objeto pueda verse. Las posiciones son estimaciones orbitales SGP4, no telemetría GPS.</p>
@@ -1493,7 +1492,6 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     <div class="renou-ob-grid">
       <div class="renou-ob-panel"><h3>TRÁFICO AÉREO ADS-B EN TIEMPO REAL</h3>
         <div id="renou-aircraft-map" class="renou-ob-map" role="img" aria-label="Mapa de aeronaves detectadas por ADS-B"></div>
-        <div class="renou-aircraft-legend" aria-label="Leyenda de colores de aeronaves"><span><i style="--aircraft-color:#38bdf8"></i>Comercial</span><span><i style="--aircraft-color:#4ade80"></i>Privada / liviana</span><span><i style="--aircraft-color:#fb923c"></i>Carga</span><span><i style="--aircraft-color:#f87171"></i>Militar</span><span><i style="--aircraft-color:#c084fc"></i>Helicóptero</span><span><i style="--aircraft-color:#facc15"></i>Sin clasificar</span></div>
         <div id="renou-aircraft-count" class="renou-ob-status">Consultando aeronaves…</div>
         <div id="renou-aircraft-list" class="renou-ob-list"><div class="renou-ob-empty">Cargando datos…</div></div>
         <div class="renou-ob-controls" style="margin-top:10px"><button type="button" id="renou-aircraft-refresh">Actualizar aeronaves</button></div>
@@ -5185,8 +5183,8 @@ window.addEventListener('load',()=>{
 });
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-satellites.js?v=11"></script>
-<script src="renou-observatory.js?v=10"></script>
+<script src="renou-satellites.js?v=12"></script>
+<script src="renou-observatory.js?v=11"></script>
 <script src="renou-ai-panel.js?v=2"></script>
 <script src="renou-ai-chat.js"></script>
 </body>
