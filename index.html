@@ -1371,6 +1371,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 .observatory-stat.report-stat .report-stat-caption{display:block;margin-top:4px;font-size:11px;font-weight:800;letter-spacing:1.25px;color:#c7ffdc}
 .observatory-stat.report-stat .observatory-stat-arrow{color:#063b2b;border:0;background:#b7ffcf;font-weight:900}
 @media(max-width:760px){.observatory-stat.report-stat{min-height:78px;padding:10px 14px;gap:13px}.observatory-stat.report-stat .report-stat-icon{flex-basis:48px;width:48px;height:48px}.report-stat-icon svg{width:30px;height:30px}.observatory-stat.report-stat strong.open-label{font-size:20px}.observatory-stat.report-stat .report-stat-caption{font-size:10px}}
+ .renou-map-legend-inline{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;overflow-x:auto;white-space:nowrap;padding:8px 10px;margin:6px 0 10px;background:rgba(4,17,30,.72);border:1px solid rgba(122,184,245,.28);border-radius:7px;color:#eaf4fb;font:10px/1.4 Arial,sans-serif;scrollbar-width:thin}.renou-map-legend-inline strong{font-size:10px;letter-spacing:.5px;color:#a9c7dc;flex:0 0 auto}.renou-map-legend-inline span{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}.renou-map-legend-inline i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 </style>
 <link rel="stylesheet" href="renou-satellites.css?v=7">
 <link rel="stylesheet" href="renou-observatory.css?v=5">
@@ -1476,7 +1477,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div class="renou-sat-stat"><strong id="renou-sat-now">—</strong><span>Hora local del cálculo</span></div>
     </div>
     <div class="renou-sat-layout">
-      <div><div id="renou-sat-map" role="img" aria-label="Mapa con la posición calculada de satélites activos sobre Uruguay y la región"></div>
+      <div><div id="renou-sat-map" role="img" aria-label="Mapa con la posición calculada de satélites activos sobre Uruguay y la región"></div><div id="renou-sat-legend" class="renou-map-legend-inline" aria-label="Leyenda de satélites"></div>
         </div>
       <div id="renou-sat-list" class="renou-sat-list" aria-live="polite"><div class="renou-sat-empty">Cargando catálogo orbital…</div></div>
     </div>
@@ -1491,7 +1492,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     </div>
     <div class="renou-ob-grid">
       <div class="renou-ob-panel"><h3>TRÁFICO AÉREO ADS-B EN TIEMPO REAL</h3>
-        <div id="renou-aircraft-map" class="renou-ob-map" role="img" aria-label="Mapa de aeronaves detectadas por ADS-B"></div>
+        <div id="renou-aircraft-map" class="renou-ob-map" role="img" aria-label="Mapa de aeronaves detectadas por ADS-B"></div><div id="renou-aircraft-legend" class="renou-map-legend-inline" aria-label="Leyenda de aeronaves"></div>
         <div id="renou-aircraft-count" class="renou-ob-status">Consultando aeronaves…</div>
         <div id="renou-aircraft-list" class="renou-ob-list"><div class="renou-ob-empty">Cargando datos…</div></div>
         <div class="renou-ob-controls" style="margin-top:10px"><button type="button" id="renou-aircraft-refresh">Actualizar aeronaves</button></div>
@@ -3164,8 +3165,8 @@ function applyMapFilters(){
     }
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){withoutCoords++;return;}
     if(!hasGps)approximate++;
-    const col=tCol(d.tipo),svg='<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="'+col+'" fill-opacity=".85" stroke="'+col+'" stroke-width="1.5"/><circle cx="9" cy="9" r="12" fill="none" stroke="'+col+'" stroke-width="1" stroke-opacity=".3"/></svg>';
-    const icon=L.divIcon({html:svg,className:'',iconSize:[18,18],iconAnchor:[9,9]});
+    const col=tCol(d.tipo),svg='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><ellipse cx="15" cy="17" rx="12" ry="5.5" fill="'+col+'" fill-opacity=".18" stroke="'+col+'" stroke-width="1.2"/><path d="M4 16.5 Q7 9 15 9 Q23 9 26 16.5 Q20 20 15 20 Q10 20 4 16.5Z" fill="'+col+'" stroke="#071827" stroke-width="1.1"/><path d="M10 10.5 Q15 4 20 10.5" fill="#dff7ff" fill-opacity=".75" stroke="'+col+'" stroke-width="1"/><path d="M8 21 L6 24 M15 22 L15 26 M22 21 L24 24" stroke="'+col+'" stroke-width="1.2" stroke-linecap="round"/><circle cx="15" cy="16" r="1.3" fill="#fff"/></svg>';
+    const icon=L.divIcon({html:svg,className:'',iconSize:[30,30],iconAnchor:[15,15]});
     const m=L.marker([lat,lon],{icon,caseData:d});
     m.on('click',()=>openMod(d.id));
     m.bindTooltip('<b style="font-family:monospace;font-size:11px">'+esc(d.id||'Sin ID')+'</b><br><span style="font-size:11px">'+esc(d.C4c||d.ciudad||d.C4d||d.depto||'Ubicación no indicada')+' - '+esc(tLabel(d.tipo))+'</span>'+(hasGps?'':'<br><span style="font-size:10px;color:#FFC832">Ubicación aproximada por departamento</span>'),{direction:'top',offset:[0,-12],className:'rtip'});
