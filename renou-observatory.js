@@ -1,8 +1,4 @@
 /* RENOU · Observatorio complementario: ADS-B + carta celeste + contexto histórico */
-/* Marcadores de aeronaves ADS-B: siluetas orientadas por rumbo */
-.renou-aircraft-plane-icon{background:transparent!important;border:0!important;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9));}
-.renou-aircraft-plane-icon svg{display:block;overflow:visible;}
-
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
