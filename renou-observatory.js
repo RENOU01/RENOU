@@ -45,7 +45,6 @@ function aircraftVisual(a){
 }
 function renderAircraft(){
  const list=$('renou-aircraft-list'),count=$('renou-aircraft-count');
- if(aircraftMap)aircraftMap.setView(URUGUAY_CENTER,5);
  if(aircraftLayer)aircraftLayer.clearLayers();
  const visible=aircraftCache.filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon))
   .filter(a=>a.seen_seconds===null||a.seen_seconds<=300)
