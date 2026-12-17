@@ -27,7 +27,9 @@ function updateOrientation(e,absoluteEvent=false){
  // En Android y otros navegadores solo aceptar rumbo cuando el sensor declara orientación absoluta.
  else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Brújula automática (sensor absoluto)';}
  // No convertir alpha relativo en azimut: no referencia el norte magnético.
- state.rawHeading=heading;state.heading=heading;state.orientationSource=source||'Sensor sin referencia al norte magnético';
+ // Los eventos relativos no deben borrar un rumbo absoluto válido recibido previamente.
+ if(Number.isFinite(heading)){state.rawHeading=heading;state.heading=heading;state.orientationSource=source;}
+ else if(!Number.isFinite(state.heading)){state.orientationSource='Esperando brújula absoluta';}
  let elev=null;
  if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
    const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
@@ -38,8 +40,8 @@ function updateOrientation(e,absoluteEvent=false){
  }
  state.elevation=elev;
  renderReadouts();
- if(!Number.isFinite(heading))setStatus('loc-sensor-status','El teléfono no está entregando rumbo magnético automático. Revisá que tenga brújula/sensor magnético y permisos activos.','warn');
- else setStatus('loc-sensor-status','Brújula automática activa. Norte detectado por el sensor del dispositivo.','good');
+ if(Number.isFinite(state.heading))setStatus('loc-sensor-status','Brújula automática activa. Norte detectado por el sensor del dispositivo.','good');
+ else setStatus('loc-sensor-status','Esperando una lectura absoluta de la brújula.','warn');
 }
 function renderReadouts(){
  const h=state.heading,e=state.elevation;
@@ -79,7 +81,8 @@ async function startCamera(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('loc-camera-status','Cámara no disponible. Abrí RENOU desde HTTPS y usá un navegador compatible.','error');return;}
  try{
   if(state.stream)state.stream.getTracks().forEach(t=>t.stop());
-  const highQuality={facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:60}};
+  // 1080p/30 ofrece una captura estable para vista previa y composición en tiempo real.
+  const highQuality={facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:highQuality});}
   catch(firstError){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});}
@@ -151,7 +154,7 @@ function renderRecordings(){
 }
 function drawRecordingFrame(video,canvas,ctx){
  if(!video.videoWidth||!video.videoHeight)return;
- if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight;}
+ // El lienzo se limita a Full HD para evitar que el dibujo de cada fotograma bloquee el móvil.
  ctx.drawImage(video,0,0,canvas.width,canvas.height);
  const scale=Math.max(1,canvas.width/1280),pad=18*scale,line=27*scale;
  const gps=state.gps,o=state.orientation;
@@ -207,19 +210,23 @@ async function startRecording(){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   if(!ctx)throw new Error('No se pudo crear el compositor de video.');
   const track=state.stream.getVideoTracks()[0],settings=track.getSettings?track.getSettings():{};
-  canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  const outputScale=Math.min(1,1920/video.videoWidth,1080/video.videoHeight);
+  canvas.width=Math.max(1,Math.round(video.videoWidth*outputScale));
+  canvas.height=Math.max(1,Math.round(video.videoHeight*outputScale));
   drawRecordingFrame(video,canvas,ctx);
-  const fps=Math.min(30,Math.max(15,Math.round(settings.frameRate||30)));
+  const fps=24;
   const composite=canvas.captureStream(fps);
   const canvasTrack=composite.getVideoTracks()[0];
   const mimeCandidates=['video/webm;codecs=vp8','video/webm','video/mp4'];
   const mimeType=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
-  const bitrate=Math.min(20000000,Math.max(4000000,Math.round(canvas.width*canvas.height*fps*0.08)));
+  const bitrate=Math.min(10000000,Math.max(3500000,Math.round(canvas.width*canvas.height*fps*0.12)));
   let recorder;
   try{recorder=new MediaRecorder(composite,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:bitrate});}
   catch(e){recorder=new MediaRecorder(composite);}
   state.recordChunks=[];state.recordStartedAt=Date.now();state.recorder=recorder;state.stopCameraAfterRecording=false;
-  const draw=()=>{if(!state.recorder||state.recorder.state==='inactive')return;drawRecordingFrame(video,canvas,ctx);state.recordFrame=requestAnimationFrame(draw);};
+  let lastDraw=0;
+  const frameInterval=1000/fps;
+  const draw=(now)=>{if(!state.recorder||state.recorder.state==='inactive')return;if(now-lastDraw>=frameInterval){drawRecordingFrame(video,canvas,ctx);lastDraw=now;}state.recordFrame=requestAnimationFrame(draw);};
   state.recordMetadata={resolution:canvas.width+'x'+canvas.height,frameRate:fps,bitrate,azimuth:state.heading,elevation:state.elevation,orientation:state.orientationSource,gps:state.gps?{latitude:state.gps.lat,longitude:state.gps.lon,accuracy_m:state.gps.accuracy,altitude_m:state.gps.altitude}:null};
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)state.recordChunks.push(e.data);};
   recorder.onerror=e=>setStatus('loc-record-status','Error durante la grabación: '+(e.error?.message||'fallo del grabador'),'error');
