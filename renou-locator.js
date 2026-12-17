@@ -58,7 +58,10 @@ function absoluteOrientationHandler(e){updateOrientation(e,true);}\nasync functi
    const permission=await DeviceOrientationEvent.requestPermission();
    if(permission!=='granted'){setStatus('loc-sensor-status','No se concedió permiso para orientación.','error');return;}
   }
-  window.removeEventListener('deviceorientation',updateOrientation,true);\n  window.removeEventListener('deviceorientationabsolute',absoluteOrientationHandler,true);\n  window.addEventListener('deviceorientation',updateOrientation,true);\n  window.addEventListener('deviceorientationabsolute',absoluteOrientationHandler,true);
+  window.removeEventListener('deviceorientation',updateOrientation,true);
+  window.removeEventListener('deviceorientationabsolute',absoluteOrientationHandler,true);
+  window.addEventListener('deviceorientation',updateOrientation,true);
+  window.addEventListener('deviceorientationabsolute',absoluteOrientationHandler,true);
   state.permission=true;
   setStatus('loc-sensor-status','Esperando datos de orientación…','warn');
  }catch(err){setStatus('loc-sensor-status','No fue posible activar la orientación: '+err.message,'error');}
