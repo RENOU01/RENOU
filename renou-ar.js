@@ -31,10 +31,13 @@ function planetPositions(gps){
   }catch(_){return null;}
  }).filter(x=>x&&x.el>0);
 }
-function updateSatellites(gps){
+function updateSatellites(){
  if(typeof window.renouARGetSatellites!=='function')return;
- try{state.lastSat=window.renouARGetSatellites(gps.lat,gps.lon).map(s=>({name:s.id==='25544'?'ISS':s.name,sub:'NORAD '+s.id+' · '+Math.round(s.height)+' km',az:norm(s.az),el:s.el,kind:'satellite'}));state.lastSatAt=Date.now();}
- catch(e){console.warn('RENOU AR satélites:',e);}
+ try{
+  const s=window.renouLocatorState,h=s&&s.heading,e=s&&s.elevation;
+  state.lastSat=window.renouARGetSatellites().filter(x=>Number.isFinite(x.az)&&Number.isFinite(x.el)&&(!Number.isFinite(h)||Math.abs(angleDelta(x.az,h))<48)&&(!Number.isFinite(e)||Math.abs(x.el-e)<38)).map(x=>({name:x.id==='25544'?'ISS':x.name,sub:'NORAD '+x.id+' · '+Math.round(x.height)+' km',az:norm(x.az),el:x.el,kind:'satellite'}));
+  state.lastSatAt=Date.now();
+ }catch(e){console.warn('RENOU AR satélites:',e);}
 }
 function getAircraft(gps){
  if(typeof window.renouARGetAircraft!=='function')return [];
@@ -71,7 +74,7 @@ function render(){
  const showAircraft=$('renou-ar-aircraft')?.checked!==false,showSat=$('renou-ar-satellites')?.checked!==false,showPlanets=$('renou-ar-planets')?.checked!==false;
  const items=[];
  if(showAircraft)items.push(...getAircraft(gps));
- if(showSat){if(Date.now()-state.lastSatAt>5000)updateSatellites(gps);items.push(...state.lastSat);}
+ if(showSat){if(Date.now()-state.lastSatAt>5000)updateSatellites();items.push(...state.lastSat);}
  if(showPlanets){if(Date.now()-state.lastPlanetAt>2500){state.lastPlanet=planetPositions(gps);state.lastPlanetAt=Date.now();}items.push(...state.lastPlanet);}
  const visible=project(items,heading,elevation,root);
  root.innerHTML=visible.map(x=>'<div class="renou-ar-tag '+x.kind+'" style="left:'+x.x.toFixed(1)+'%;top:'+x.y.toFixed(1)+'%"><strong>'+escapeHtml(x.name)+'</strong><small>'+escapeHtml(x.sub)+'</small></div>').join('');
