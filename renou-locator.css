@@ -125,3 +125,8 @@
 #sec-ubicador .locator-camera-overlay{contain:layout paint}
 #sec-ubicador .locator-camera-hud,
 #sec-ubicador .locator-camera-bottom{pointer-events:none}
+
+/* UBICADOR: estado claro del botón de cámara y tipografía siempre horizontal */
+#sec-ubicador .locator-btn.camera-on{background:#a51f2b;border-color:#ff6873;color:#fff;font-weight:800}
+#sec-ubicador .locator-camera-hud{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:18px;white-space:nowrap;writing-mode:horizontal-tb;transform:none}
+#sec-ubicador .locator-camera-hud span{writing-mode:horizontal-tb;transform:none;white-space:nowrap}
