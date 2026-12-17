@@ -48,7 +48,7 @@ function renderReadouts(){
  $('loc-azimuth').textContent=Number.isFinite(h)?String(Math.round(h)).padStart(3,'0')+'°':'—';
  $('loc-direction').textContent=compassName(h);
  $('loc-elevation').textContent=Number.isFinite(e)?fmt(e,1)+'°':'—';
- $('loc-sensor-source').textContent=state.orientationSource;
+ const sourceEl=$('loc-sensor-source');if(sourceEl)sourceEl.textContent=state.orientationSource;
  const needle=$('loc-needle');if(needle)needle.style.transform='translate(-50%,-100%) rotate(0deg)';
  const dial=$('loc-compass-dial');if(dial&&Number.isFinite(h))dial.style.transform='rotate('+(-h)+'deg)';
  $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°  '+compassName(h):'AZ --';
@@ -184,15 +184,27 @@ function drawRecordingFrame(video,canvas,ctx){
 }
 
 function drawRenouOverlay(ctx,w,h){
- const unit=Math.min(w/1920,h/1080),pad=28*unit,left=pad;
+ const portrait=h>w,baseW=portrait?1080:1920,baseH=portrait?1920:1080;
+ const unit=Math.min(w/baseW,h/baseH),pad=34*unit,left=pad;
  const now=new Date(),date=now.toLocaleDateString('es-UY'),time=now.toLocaleTimeString('es-UY');
- const gps=state.gps,az=Number.isFinite(state.heading)?Math.round(state.heading)+'°':'--',dir=compassName(state.heading),el=Number.isFinite(state.elevation)?state.elevation.toFixed(1)+'°':'--';
- const coords=gps?fmt(gps.lat,6)+' , '+fmt(gps.lon,6):'GPS NO DISPONIBLE';
- ctx.save();ctx.fillStyle='rgba(3,12,22,.82)';ctx.fillRect(0,0,w,228*unit);
- ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#39ff14';ctx.font='700 '+(50.4*unit)+'px Arial,sans-serif';ctx.fillText('RENOU',left,42*unit);
- ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='600 '+(30*unit)+'px Arial,sans-serif';ctx.fillText(date+'  '+time,w-left,42*unit);
- ctx.textAlign='left';ctx.font='600 '+(33.6*unit)+'px Arial,sans-serif';ctx.fillText('AZIMUT '+az+'  '+dir+'     ELEVACIÓN '+el,left,94*unit);
- ctx.font='500 '+(25*unit)+'px Arial,sans-serif';ctx.fillText('GPS  '+coords,left,148*unit);
+ const gps=state.gps,az=Number.isFinite(state.heading)?Math.round(state.heading)+'°':'NO DISPONIBLE';
+ const dir=compassName(state.heading),el=Number.isFinite(state.elevation)?state.elevation.toFixed(1)+'°':'NO DISPONIBLE';
+ const lat=gps?fmt(gps.lat,6)+'°':'NO DISPONIBLE',lon=gps?fmt(gps.lon,6)+'°':'NO DISPONIBLE';
+ const headerH=(portrait?430:310)*unit;
+ ctx.save();ctx.fillStyle='rgba(3,12,22,.88)';ctx.fillRect(0,0,w,headerH);
+ ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#39ff14';
+ ctx.font='700 '+(portrait?72:66)*unit+'px Arial,sans-serif';ctx.fillText('RENOU',left,(portrait?68:76)*unit);
+ ctx.fillStyle='#fff';ctx.font='600 '+(portrait?40:38)*unit+'px Arial,sans-serif';
+ if(portrait){ctx.fillText(date+'  '+time,left,(portrait?132:76)*unit);}
+ else{ctx.textAlign='right';ctx.fillText(date+'  '+time,w-left,76*unit);ctx.textAlign='left';}
+ ctx.fillStyle='#fff';ctx.font='700 '+(portrait?48:44)*unit+'px Arial,sans-serif';
+ ctx.fillText('AZIMUT  '+az+'  '+dir,left,(portrait?218:158)*unit);
+ ctx.font='600 '+(portrait?42:40)*unit+'px Arial,sans-serif';
+ ctx.fillText('ELEVACIÓN  '+el,left,(portrait?286:220)*unit);
+ ctx.font='600 '+(portrait?38:36)*unit+'px Arial,sans-serif';
+ ctx.fillText('LATITUD  '+lat,left,(portrait?350:270)*unit);
+ if(portrait){ctx.fillText('LONGITUD  '+lon,left,405*unit);}
+ else{ctx.fillText('LONGITUD  '+lon,left+Math.min(w*.48,700*unit),270*unit);}
  ctx.restore();
 }
 async function startRecording(){
