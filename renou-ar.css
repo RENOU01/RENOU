@@ -1,0 +1,30 @@
+/* RENOU AR — estilos aislados del UBICADOR */
+#sec-renou-ar{background:radial-gradient(ellipse at 50% 0%,rgba(80,190,255,.08),transparent 58%)}
+.renou-ar-shell{max-width:980px;margin:0 auto;padding:18px 14px 90px}
+.renou-ar-card{background:linear-gradient(145deg,#122b42,#091b2a);border:1px solid rgba(90,190,235,.22);border-radius:14px;padding:16px;margin:12px 0}
+.renou-ar-step{font:700 10px Orbitron,Inter,sans-serif;letter-spacing:1.5px;color:#71d8ff;margin-bottom:8px}
+.renou-ar-card h2{font:700 18px Orbitron,Inter,sans-serif;color:#eef9ff;margin-bottom:8px}
+.renou-ar-card p{font:12px/1.6 Inter,sans-serif;color:#a9bfd0;margin:8px 0}
+.renou-ar-cal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+.renou-ar-cal-grid>div{background:rgba(0,0,0,.22);border:1px solid rgba(130,200,230,.13);border-radius:8px;padding:11px;min-width:0}
+.renou-ar-cal-grid small{display:block;color:#8ba3bc;font:9px Orbitron,Inter,sans-serif;letter-spacing:1px}
+.renou-ar-cal-grid strong{display:block;color:#e8f7ff;font:600 12px Inter,sans-serif;margin-top:5px;overflow-wrap:anywhere}
+.renou-ar-status{font:11px/1.55 Inter,sans-serif;color:#9db6c8;margin:10px 0}
+.renou-ar-status.good{color:#85e5a5}.renou-ar-status.warn{color:#ffd16b}.renou-ar-status.error{color:#ff9898}
+.renou-ar-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.renou-ar-actions .locator-btn{flex:1;min-width:140px}
+.renou-ar-note{font:10px/1.5 Inter,sans-serif!important;color:#829caf!important}
+.renou-ar-camera{position:relative;background:#02080e;border-radius:10px;overflow:hidden;min-height:220px;display:grid;place-items:center}
+.renou-ar-camera video{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
+#renou-ar-placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#8ba3bc;font:12px Orbitron,Inter,sans-serif}
+#renou-ar-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.renou-ar-tag{position:absolute;max-width:min(44%,230px);padding:6px 8px;border:1px solid var(--ar-color,#62d8ff);border-radius:8px;background:rgba(3,13,23,.84);color:#f4fbff;font:600 10px/1.3 Inter,Arial,sans-serif;text-shadow:0 1px 2px #000;transform:translate(-50%,-50%);text-align:center}
+.renou-ar-tag small{display:block;color:#c0d2df;font:400 9px/1.25 Inter,Arial,sans-serif;margin-top:2px}
+.renou-ar-tag.aircraft{--ar-color:#46c8ff}.renou-ar-tag.satellite{--ar-color:#ad83ff}.renou-ar-tag.planet{--ar-color:#ffc95a}
+.renou-ar-camera-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;color:#fff;font:700 11px Orbitron,Inter,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
+.renou-ar-filters{display:flex;gap:18px;flex-wrap:wrap}
+.renou-ar-filters label{display:flex;align-items:center;gap:7px;color:#d8e8f2;font:600 12px Inter,sans-serif}
+.renou-ar-filters input{accent-color:#39ff14}
+.renou-ar-slider-label{display:flex;justify-content:space-between;color:#c8dce8;font:11px Inter,sans-serif;margin:12px 0 5px}
+#sec-renou-ar input[type=range]{width:100%;accent-color:#39d5ff}
+@media(max-width:480px){.renou-ar-shell{padding:12px 10px 80px}.renou-ar-card{padding:12px}.renou-ar-actions .locator-btn{min-width:100%}}
