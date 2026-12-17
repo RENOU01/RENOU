@@ -91,7 +91,7 @@ function getPlanets(){
   try{const eq=A.Equator(body,now,obs,true,true),hor=A.Horizon(now,obs,eq.ra,eq.dec,'normal');
    return {id:body,name:NAMES[body],sub:'Az '+Math.round(hor.azimuth)+'° · El '+hor.altitude.toFixed(1)+'°',az:norm(hor.azimuth),el:hor.altitude,kind:'planet'};
   }catch(_){return null;}
- }).filter(x=>x&&x.el>0);
+ }).filter(x=>x&&x.el>-5);
 }
 function getSatellites(){
  if(typeof window.renouARGetSatellites!=='function')return [];
@@ -106,14 +106,14 @@ function project(items,layer){
   const key=item.kind+':'+item.id,dx=delta(item.az,heading),dy=item.unknown?0:item.el-elevation,old=state.visible.get(key);
   const limitX=hfov*(old&&old.inside?.62:.48),limitY=vfov*(old&&old.inside?.62:.48);
   if(Math.abs(dx)>limitX||Math.abs(dy)>limitY){
-   if(old&&now-old.at<2200){found.push({...item,x:Math.max(3,Math.min(97,50+dx/hfov*100)),y:item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100)),edge:true});seen.add(key);state.visible.set(key,{inside:false,at:old.at});}
+   if(old&&now-old.at<(item.kind==='planet'?20000:6000)){found.push({...item,x:Math.max(3,Math.min(97,50+dx/hfov*100)),y:item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100)),edge:true});seen.add(key);state.visible.set(key,{inside:false,at:old.at});}
    else state.visible.delete(key);
    continue;
   }
   found.push({...item,x:Math.max(3,Math.min(97,50+dx/hfov*100)),y:item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100))});
   seen.add(key);state.visible.set(key,{inside:true,at:now});
  }
- for(const [k,v] of state.visible)if(!seen.has(k)&&now-v.at>2200)state.visible.delete(k);
+ for(const [k,v] of state.visible)if(!seen.has(k)&&now-v.at>(k.startsWith('planet:')?20000:6000))state.visible.delete(k);
  return found.slice(0,30);
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -124,7 +124,7 @@ function render(){
  const items=[];
  if($('renou-ar-aircraft').checked)items.push(...getAircraft());
  if($('renou-ar-satellites').checked){if(Date.now()-state.lastSatAt>2500){state.lastSat=getSatellites();state.lastSatAt=Date.now();}items.push(...state.lastSat);}
- if($('renou-ar-planets').checked){if(Date.now()-state.lastPlanetsAt>2500){state.lastPlanets=getPlanets();state.lastPlanetsAt=Date.now();}items.push(...state.lastPlanets);}
+ if($('renou-ar-planets').checked){if(Date.now()-state.lastPlanetsAt>10000){state.lastPlanets=getPlanets();state.lastPlanetsAt=Date.now();}items.push(...state.lastPlanets);}
  const visible=project(items,layer);
  layer.innerHTML=visible.map(x=>'<div class="renou-ar-point '+x.kind+(x.edge?' edge':'')+'" style="left:'+x.x.toFixed(1)+'%;top:'+x.y.toFixed(1)+'%" title="'+esc(x.name+' — '+x.sub)+'"><span class="renou-ar-dot"></span><span class="renou-ar-point-label">'+esc(x.name)+'</span></div>').join('');
  $('renou-ar-status').textContent=visible.length?visible.length+' objeto(s) calculado(s) · orientación aproximada.':'Sin coincidencias calculadas en el campo visual. No significa que el cielo esté vacío.';
