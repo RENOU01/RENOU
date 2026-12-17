@@ -5,7 +5,7 @@ const DATA_URL='data/active-satellites.csv';
 const META_URL='data/active-satellites-meta.json';
 let categoryFilter='all';
 const OBS_FALLBACK={Montevideo:[-34.90,-56.19]};
-let records=[],map=null,markers=null,observerName='Montevideo',timer=null,busy=false,lastMeta=null;
+let records=[],map=null,markers=null,observerName='Montevideo',timer=null,busy=false,lastMeta=null,latestARPositions=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function parseCSV(text){
@@ -39,6 +39,8 @@ function initMap(){
  ].map(([c,t])=>'<span><i style="background:'+c+';box-shadow:0 0 5px '+c+'"></i>'+t+'</span>').join('');
 }
 function observerCoords(){
+ const gps=window.renouLocatorState&&window.renouLocatorState.gps;
+ if(gps&&Number.isFinite(gps.lat)&&Number.isFinite(gps.lon))return [gps.lat,gps.lon];
  const known=typeof DEPTO_COORDS!=='undefined'?DEPTO_COORDS:OBS_FALLBACK;
  return known[observerName]||known.Montevideo||[-34.90,-56.19];
 }
@@ -116,6 +118,7 @@ function calculate(observerOverride=null,minimumElevation=10){
 }
 function render(){
  const result=calculate(),allVisible=result.visible,allRegional=result.regional;
+ latestARPositions=result.aboveHorizon||[];
  const matches=s=>categoryFilter==='all'||(categoryFilter==='naked_eye'?s.eyeCandidate:(categoryFilter==='stations'?s.category==='stations':s.category===categoryFilter));
  const visible=allVisible.filter(matches);
  const regional=allRegional.filter(matches);
@@ -164,12 +167,6 @@ function init(){
  refresh();
  timer=window.setInterval(()=>{if(document.visibilityState==='visible'){try{render();}catch(e){const status=$('renou-sat-status');if(status)status.textContent=e.message||'Error al calcular órbitas.';}}},3000);
 }
-let arSatCache={at:0,key:'',items:[]};
-window.renouARGetSatellites=function(lat,lon){
- if(!records.length||!window.satellite||!Number.isFinite(lat)||!Number.isFinite(lon))return [];
- const key=lat.toFixed(4)+','+lon.toFixed(4),now=Date.now();
- if(arSatCache.key===key&&now-arSatCache.at<5000)return arSatCache.items;
- const result=calculate([lat,lon],0);arSatCache={at:now,key,items:result.aboveHorizon||[]};return arSatCache.items;
-};
+window.renouARGetSatellites=function(){return latestARPositions;};
 window.addEventListener('load',init,{once:true});
 })();
