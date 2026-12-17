@@ -29,6 +29,10 @@ function initMap(){
  map=L.map('renou-sat-map',{scrollWheelZoom:false,preferCanvas:true}).setView([-32.7,-56.0],5);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{subdomains:['a','b','c'],maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}).addTo(map);
  markers=L.layerGroup().addTo(map);
+ const mapEl=$('renou-sat-map');
+ if(mapEl&&'ResizeObserver' in window){const ro=new ResizeObserver(()=>{if(map&&mapEl.clientWidth>0)map.invalidateSize({pan:false});});ro.observe(mapEl);}
+ window.addEventListener('resize',()=>{if(map&&mapEl&&mapEl.clientWidth>0)map.invalidateSize({pan:false});},{passive:true});
+ requestAnimationFrame(()=>map.invalidateSize({pan:false}));
  const legendBox=document.getElementById('renou-sat-legend');
  if(legendBox)legendBox.innerHTML='<strong>LEYENDA:</strong>'+[
   ['#ffcf40','ISS y estaciones'],['#39FF14','Starlink'],['#c484f7','Científicos / meteo'],['#55b8ff','Otros satélites']
