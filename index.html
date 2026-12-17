@@ -1567,7 +1567,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 <section id="sec-ubicador" class="section">
   <div class="locator-shell">
     <div class="page-title">RENOU · UBICADOR <span style="font-size:9px;color:#8BA3BC">INSTRUMENTO DE CAMPO</span></div>
-    <p class="locator-intro">Registrá tu posición y la dirección hacia la que observás. Activá los sensores únicamente cuando estés listo. Las mediciones se guardan localmente en este dispositivo hasta que decidas exportarlas.</p>
+    <p class="locator-intro">Registrá tu posición y la dirección hacia la que observás. Activá los sensores para obtener el rumbo automático del dispositivo. Las mediciones se guardan localmente en este dispositivo hasta que decidas exportarlas.</p>
     <div class="locator-modebar">
       <button id="loc-mode-instrument" class="locator-mode active" type="button">◉ MODO INSTRUMENTO</button>
       <button id="loc-mode-camera" class="locator-mode" type="button">◎ MODO CÁMARA</button>
@@ -1577,11 +1577,11 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div class="locator-actions">
         <button id="loc-start-sensors" class="locator-btn primary" type="button">ACTIVAR GPS Y ORIENTACIÓN</button>
         <button id="loc-start-gps" class="locator-btn" type="button">ACTUALIZAR GPS</button>
-        <button id="loc-calibrate" class="locator-btn" type="button">CALIBRAR BRÚJULA</button>
+        
       </div>
       <div id="loc-gps-status" class="locator-status">GPS inactivo. Se solicitará permiso al iniciar.</div>
       <div id="loc-sensor-status" class="locator-status">Orientación inactiva. Algunos navegadores requieren autorización adicional.</div>
-      <div id="loc-calibration-status" class="locator-status warn">Calibración pendiente. Activá sensores, orientá el borde superior del teléfono hacia el norte y pulsá CALIBRAR BRÚJULA.</div>
+      
     </div>
     <div id="loc-instrument-view">
       <div class="locator-grid">
@@ -1636,12 +1636,12 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
           <h3>GRABACIONES LOCALES</h3>
           <div id="loc-recordings"><div class="locator-note">Cargando grabaciones guardadas…</div></div>
         </div>
-        <p class="locator-note">La retícula señala el centro de la imagen. En esta primera versión, el rumbo corresponde a la orientación general del teléfono y todavía no está calibrado con precisión respecto del eje óptico de la cámara. No debe tomarse como azimut definitivo del centro de imagen; tampoco hay seguimiento visual ni reconocimiento automático del objeto.</p>
+        <p class="locator-note">La retícula señala el centro de la imagen. El rumbo se obtiene automáticamente del sensor magnético del teléfono cuando está disponible; la orientación corresponde al dispositivo, no a una medición óptica del eje de la cámara.</p>
       </div>
     </div>
     <div class="locator-card">
       <h3>REGISTRAR OBSERVACIÓN</h3>
-      <p class="locator-intro">Apuntá el teléfono hacia el fenómeno. En modo instrumento, mantené el borde superior del celular orientado hacia el objeto. En modo cámara, centrás el objeto en la retícula. Pulsá marcar para guardar una captura de los datos disponibles.</p>
+      <p class="locator-intro">Apuntá el teléfono hacia el fenómeno. En modo instrumento o cámara, orientá el teléfono hacia el objeto y centrás el objeto en la retícula. Pulsá marcar para guardar una captura de los datos disponibles.</p>
       <div class="locator-actions">
         <button id="loc-mark" class="locator-btn primary" type="button">✚ MARCAR OBJETO</button>
         <button id="loc-export" class="locator-btn" type="button">EXPORTAR MEDICIONES TXT</button>
@@ -5294,7 +5294,7 @@ window.addEventListener('load',()=>{
 });
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-locator.js?v=2"></script>
+<script src="renou-locator.js?v=3"></script>
 <script src="renou-satellites.js?v=14"></script>
 <script src="renou-observatory.js?v=13"></script>
 <script src="renou-ai-panel.js?v=2"></script>
