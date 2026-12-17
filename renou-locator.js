@@ -125,7 +125,7 @@ function exportMeasurements(){
   lines.push('Orientación absoluta: '+(m.orientation_absolute?'Sí':'No'));
   lines.push('----------------------------------------');
  });
- const blob=new Blob([lines.join('\\r\\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const blob=new Blob([lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='renou-mediciones-'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(url);
  setStatus('loc-save-status','Archivo TXT preparado.','good');
 }
