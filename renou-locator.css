@@ -47,3 +47,14 @@
 .locator-note{font-size:10px;color:#8ba3bc;line-height:1.6;margin-top:10px}
 @media(min-width:700px){.locator-readouts{grid-template-columns:repeat(4,minmax(0,1fr))}.locator-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
 @media(max-width:420px){.locator-shell{padding-left:11px;padding-right:11px}.locator-card{padding:12px}.locator-btn{flex:1}.locator-readout{padding:10px}}
+
+.locator-record-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.locator-btn.record{background:#a51f2b;border-color:#e04a56;color:#fff;font-weight:800}
+.locator-btn.record:disabled{opacity:.45}
+.locator-recording{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(140,190,220,.12);font-size:11px;color:#c7d8e4}
+.locator-recording:last-child{border-bottom:0}
+.locator-recording strong{display:block;color:#39FF14;font-family:Orbitron,monospace}
+.locator-recording small{display:block;color:#8ba3bc;margin-top:4px}
+.locator-recording-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.locator-recording-actions .locator-btn{font-size:9px;padding:8px;text-decoration:none}
+@media(max-width:420px){.locator-recording{align-items:flex-start;flex-direction:column}.locator-recording-actions{width:100%}.locator-recording-actions .locator-btn{flex:1;text-align:center}}
