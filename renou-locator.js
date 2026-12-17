@@ -97,10 +97,10 @@ async function startCamera(){
  try{
   if(state.stream)state.stream.getTracks().forEach(t=>t.stop());
   // Limita la captura a Full HD y 24 fps como máximo.
-  const highQuality={facingMode:{ideal:'environment'},width:{ideal:1920,max:1920},height:{ideal:1080,max:1080},frameRate:{ideal:24,max:24},aspectRatio:{ideal:16/9}};
+  const highQuality={facingMode:{ideal:'environment'},width:{ideal:1920,max:1920},height:{ideal:1080,max:1920},frameRate:{ideal:24,max:24}};
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:highQuality});}
-  catch(firstError){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{max:1920},height:{max:1080},frameRate:{max:24}}});}
+  catch(firstError){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{max:1920},height:{max:1920},frameRate:{max:24}}});}
   state.stream=stream;
   const track=stream.getVideoTracks()[0];
   const settings=track.getSettings?track.getSettings():{};
