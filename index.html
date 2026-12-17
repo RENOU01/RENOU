@@ -1382,7 +1382,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 <link rel="stylesheet" href="renou-satellites.css?v=8">
 <link rel="stylesheet" href="renou-observatory.css?v=5">
 <script type="module" src="renou-satellite-lib.js?v=4"></script>
-<link rel="stylesheet" href="./renou-locator.css?v=4">
+<link rel="stylesheet" href="./renou-locator.css?v=5">
 </head>
 <body>
 <div id="cfg-banner">DEMO LOCAL activo. Para activar la base de datos real, abrí este archivo en el Bloc de Notas y reemplazá <strong>TU_SUPABASE_URL</strong> y <strong>TU_SUPABASE_ANON_KEY</strong>. <a href="https://supabase.com" target="_blank" style="color:#FFB347">Ver guia de instalacion en INSTRUCCIONES.md</a></div>
@@ -1575,14 +1575,13 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
    <button id="loc-start-sensors" class="locator-btn primary" type="button">ACTIVAR SENSORES</button>
    <button id="loc-start-gps" class="locator-btn" type="button">ACTUALIZAR GPS</button>
   </div>
-  <div id="loc-gps-status" class="locator-status"></div><div id="loc-sensor-status" class="locator-status"></div>
+  <div id="loc-gps-status" class="locator-status"></div><div id="loc-sensor-status" class="locator-status"></div><div id="loc-sensor-source" class="locator-status"></div>
   <div id="loc-instrument-view">
    <div class="locator-card locator-compass-card">
     <div class="locator-compass-wrap"><div class="locator-compass" aria-label="Brújula digital">
      <div id="loc-compass-dial" class="locator-compass-dial">
       <span class="locator-compass-label n">N</span><span class="locator-compass-label e">E</span><span class="locator-compass-label s">S</span><span class="locator-compass-label w">O</span>
-      <span id="loc-needle" class="locator-needle"></span><span class="locator-center"></span>
-     </div><span class="locator-compass-index" aria-hidden="true"></span>
+     </div><span id="loc-needle" class="locator-needle"></span><span class="locator-center"></span><span class="locator-compass-index" aria-hidden="true"></span>
     </div></div>
     <div class="locator-readouts">
      <div class="locator-readout"><small>AZIMUT</small><strong id="loc-azimuth">—</strong><em id="loc-direction">—</em></div>
@@ -5265,7 +5264,7 @@ window.addEventListener('load',()=>{
 });
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-locator.js?v=11"></script>
+<script src="renou-locator.js?v=12"></script>
 <script src="renou-satellites.js?v=14"></script>
 <script src="renou-observatory.js?v=13"></script>
 <script src="renou-ai-panel.js?v=2"></script>
