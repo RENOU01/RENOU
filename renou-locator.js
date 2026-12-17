@@ -2,8 +2,9 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={watchId:null,stream:null,orientation:null,gps:null,measurements:[],mode:'instrument',permission:false,orientationSource:'No disponible',heading:null,rawHeading:null,calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
+const state={watchId:null,stream:null,recorder:null,recordChunks:[],recordStartedAt:null,orientation:null,gps:null,measurements:[],recordings:[],mode:'instrument',permission:false,orientationSource:'No disponible',heading:null,rawHeading:null,calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
 const STORE='renou_locator_measurements_v1';
+const VIDEO_DB='renou_locator_recordings_v1',VIDEO_STORE='recordings';
 function setStatus(id,msg,kind=''){const el=$(id);if(el){el.textContent=msg;el.className='locator-status'+(kind?' '+kind:'');}}
 function fmt(v,d=6){return Number.isFinite(v)?Number(v).toFixed(d):'—';}
 function norm(v){return ((v%360)+360)%360;}
@@ -83,10 +84,81 @@ async function startCamera(){
  }catch(err){setStatus('loc-camera-status','No se pudo iniciar la cámara: '+(err.name==='NotAllowedError'?'permiso denegado':err.message),'error');}
 }
 function stopCamera(){
+ if(state.recorder&&state.recorder.state!=='inactive'){state.recorder.stop();const start=$('loc-record-start'),stop=$('loc-record-stop');if(start)start.disabled=false;if(stop)stop.disabled=true;}
  if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
  const v=$('loc-video');if(v){v.pause();v.srcObject=null;}
  const p=$('loc-camera-placeholder');if(p)p.style.display='grid';
  setStatus('loc-camera-status','Cámara apagada.','');
+}
+function openVideoDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('Este navegador no admite almacenamiento local de videos.'));return;}
+  const req=indexedDB.open(VIDEO_DB,1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(VIDEO_STORE))db.createObjectStore(VIDEO_STORE,{keyPath:'id'});};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('No se pudo abrir el almacenamiento local.'));
+ });
+}
+async function saveRecording(record){
+ const db=await openVideoDB();
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction(VIDEO_STORE,'readwrite');tx.objectStore(VIDEO_STORE).put(record);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('No se pudo guardar el video.'));tx.onabort=()=>reject(tx.error||new Error('Guardado cancelado.'));
+ });
+ db.close();
+}
+async function loadRecordings(){
+ try{
+  const db=await openVideoDB();
+  state.recordings=await new Promise((resolve,reject)=>{
+   const req=db.transaction(VIDEO_STORE,'readonly').objectStore(VIDEO_STORE).getAll();
+   req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>b.timestamp.localeCompare(a.timestamp)));
+   req.onerror=()=>reject(req.error);
+  });
+  db.close();renderRecordings();
+ }catch(e){setStatus('loc-record-status','No se pudieron consultar los videos locales: '+e.message,'error');}
+}
+function renderRecordings(){
+ const host=$('loc-recordings');if(!host)return;
+ host.innerHTML=state.recordings.length?state.recordings.map((r,i)=>'<div class="locator-recording"><div><strong>'+String(i+1).padStart(2,'0')+' · '+new Date(r.timestamp).toLocaleString('es-UY')+'</strong><small>'+Math.round((r.duration_ms||0)/1000)+' s · '+Math.max(0,Math.round((r.size||0)/1024/1024*10)/10)+' MB · '+(r.mimeType||'video')+'</small></div><div class="locator-recording-actions"><a class="locator-btn" href="'+r.url+'" download="'+r.filename+'">DESCARGAR</a><button type="button" class="locator-btn" data-delete-recording="'+r.id+'">BORRAR</button></div></div>').join(''):'<div class="locator-note">Todavía no hay grabaciones guardadas.</div>';
+}
+async function startRecording(){
+ if(!state.stream){setStatus('loc-record-status','Primero activá la cámara.','warn');return;}
+ if(!window.MediaRecorder){setStatus('loc-record-status','Este navegador no admite grabación de video.','error');return;}
+ if(state.recorder&&state.recorder.state!=='inactive')return;
+ try{
+  const candidates=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+  const mimeType=candidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const recorder=new MediaRecorder(state.stream,mimeType?{mimeType}:undefined);
+  state.recordChunks=[];state.recordStartedAt=Date.now();state.recorder=recorder;
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)state.recordChunks.push(e.data);};
+  recorder.onerror=e=>setStatus('loc-record-status','Error durante la grabación: '+(e.error?.message||'fallo del grabador'),'error');
+  recorder.onstop=async()=>{
+   const mime=recorder.mimeType||'video/webm',blob=new Blob(state.recordChunks,{type:mime}),timestamp=new Date(state.recordStartedAt||Date.now()).toISOString();
+   state.recordChunks=[];state.recorder=null;
+   if(!blob.size){setStatus('loc-record-status','La grabación quedó vacía y no se guardó.','error');return;}
+   const ext=mime.includes('mp4')?'mp4':'webm',id='VID-'+Date.now(),filename='renou-'+id.toLowerCase()+'.'+ext;
+   try{
+    await saveRecording({id,timestamp,duration_ms:Date.now()-(state.recordStartedAt||Date.now()),size:blob.size,mimeType:mime,filename,blob});
+    await loadRecordings();setStatus('loc-record-status','Grabación guardada localmente en este dispositivo. No se envió a RENOU.','good');
+   }catch(err){setStatus('loc-record-status','No se pudo guardar el video localmente: '+err.message+'. Liberá espacio o revisá el almacenamiento del navegador.','error');}
+  };
+  recorder.start(1000);
+  $('loc-record-start').disabled=true;$('loc-record-stop').disabled=false;
+  setStatus('loc-record-status','GRABANDO… La cámara está registrando video en este dispositivo.','warn');
+ }catch(e){setStatus('loc-record-status','No se pudo iniciar la grabación: '+e.message,'error');}
+}
+function stopRecording(){
+ if(state.recorder&&state.recorder.state!=='inactive'){state.recorder.stop();}
+ $('loc-record-start').disabled=false;$('loc-record-stop').disabled=true;
+ setStatus('loc-record-status','Finalizando y guardando el video…','warn');
+}
+async function deleteRecording(id){
+ if(!confirm('¿Borrar esta grabación guardada en este dispositivo?'))return;
+ try{
+  const db=await openVideoDB();
+  await new Promise((resolve,reject)=>{const tx=db.transaction(VIDEO_STORE,'readwrite');tx.objectStore(VIDEO_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();await loadRecordings();setStatus('loc-record-status','Grabación eliminada del almacenamiento local.','');
+ }catch(e){setStatus('loc-record-status','No se pudo borrar la grabación: '+e.message,'error');}
 }
 function loadSaved(){
  try{const raw=localStorage.getItem(STORE);state.measurements=raw?JSON.parse(raw):[];if(!Array.isArray(state.measurements))state.measurements=[];}catch(e){state.measurements=[];}
@@ -150,12 +222,15 @@ function init(){
  $('loc-calibrate').addEventListener('click',calibrateCompass);
  $('loc-start-camera').addEventListener('click',async()=>{if(!state.permission)await requestOrientation();await startCamera();});
  $('loc-stop-camera').addEventListener('click',stopCamera);
+ $('loc-record-start').addEventListener('click',startRecording);
+ $('loc-record-stop').addEventListener('click',stopRecording);
+ $('loc-recordings').addEventListener('click',e=>{const b=e.target.closest('[data-delete-recording]');if(b)deleteRecording(b.dataset.deleteRecording);});
  $('loc-mode-instrument').addEventListener('click',()=>setMode('instrument'));
  $('loc-mode-camera').addEventListener('click',()=>setMode('camera'));
  $('loc-mark').addEventListener('click',markObject);
  $('loc-export').addEventListener('click',exportMeasurements);
  $('loc-clear').addEventListener('click',clearMeasurements);
- loadSaved();renderReadouts();setMode('instrument');
+ loadSaved();loadRecordings();renderReadouts();setMode('instrument');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.addEventListener('pagehide',()=>{if(state.watchId!==null)navigator.geolocation.clearWatch(state.watchId);stopCamera();});
