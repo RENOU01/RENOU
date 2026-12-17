@@ -39,6 +39,8 @@ function initMap(){
  ].map(([c,t])=>'<span><i style="background:'+c+';box-shadow:0 0 5px '+c+'"></i>'+t+'</span>').join('');
 }
 function observerCoords(){
+ const arGps=window.renouARState&&window.renouARState.gps;
+ if(arGps&&Number.isFinite(arGps.lat)&&Number.isFinite(arGps.lon))return [arGps.lat,arGps.lon];
  const gps=window.renouLocatorState&&window.renouLocatorState.gps;
  if(gps&&Number.isFinite(gps.lat)&&Number.isFinite(gps.lon))return [gps.lat,gps.lon];
  const known=typeof DEPTO_COORDS!=='undefined'?DEPTO_COORDS:OBS_FALLBACK;
