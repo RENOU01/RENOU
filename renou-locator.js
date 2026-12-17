@@ -22,11 +22,12 @@ function gpsError(e){const m={1:'Permiso de ubicación denegado.',2:'No se pudo 
 function updateOrientation(e){
  state.orientation={alpha:e.alpha,beta:e.beta,gamma:e.gamma,absolute:!!e.absolute,webkitCompassHeading:Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:null};
  let heading=null,source='';
- if(Number.isFinite(e.webkitCompassHeading)){heading=norm(e.webkitCompassHeading);source='Brújula del dispositivo';}
- else if(e.absolute&&Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Orientación absoluta estimada';}
- else if(Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Orientación relativa (no calibrada)';}
- state.rawHeading=heading;state.heading=Number.isFinite(heading)?norm(heading+state.calibrationOffset):null;state.orientationSource=source||'No disponible';
- // Inclinación aproximada del eje superior del teléfono; no equivale a medición óptica del objeto.
+ // iOS Safari expone el rumbo magnético directamente en webkitCompassHeading.
+ if(Number.isFinite(e.webkitCompassHeading)){heading=norm(e.webkitCompassHeading);source='Brújula magnética del dispositivo';}
+ // En Android y otros navegadores solo aceptar rumbo cuando el sensor declara orientación absoluta.
+ else if(e.absolute===true&&Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Brújula automática (sensor absoluto)';}
+ // No convertir alpha relativo en azimut: no referencia el norte magnético.
+ state.rawHeading=heading;state.heading=heading;state.orientationSource=source||'Sensor sin referencia al norte magnético';
  let elev=null;
  if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
    const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
@@ -37,6 +38,8 @@ function updateOrientation(e){
  }
  state.elevation=elev;
  renderReadouts();
+ if(!Number.isFinite(heading))setStatus('loc-sensor-status','El teléfono no está entregando rumbo magnético automático. Revisá que tenga brújula/sensor magnético y permisos activos.','warn');
+ else setStatus('loc-sensor-status','Brújula automática activa. Norte detectado por el sensor del dispositivo.','good');
 }
 function renderReadouts(){
  const h=state.heading,e=state.elevation;
@@ -56,17 +59,11 @@ async function requestOrientation(){
    if(permission!=='granted'){setStatus('loc-sensor-status','No se concedió permiso para orientación.','error');return;}
   }
   window.addEventListener('deviceorientation',updateOrientation,true);
-  window.addEventListener('deviceorientationabsolute',updateOrientation,true);
   state.permission=true;
   setStatus('loc-sensor-status','Esperando datos de orientación…','warn');
  }catch(err){setStatus('loc-sensor-status','No fue posible activar la orientación: '+err.message,'error');}
 }
-function calibrateCompass(){
- if(!Number.isFinite(state.rawHeading)){setStatus('loc-calibration-status','Primero activá los sensores y esperá una lectura de rumbo.','warn');return;}
- if(!confirm('Apuntá el BORDE SUPERIOR del teléfono exactamente hacia el NORTE y mantenelo estable. ¿Aplicar calibración ahora?'))return;
- state.calibrationOffset=norm(360-state.rawHeading);state.calibrated=true;state.heading=0;
- renderReadouts();setStatus('loc-calibration-status','Calibración aplicada. El norte queda fijado en 000°. Si cambiás de teléfono o posición de uso, repetí la calibración.','good');
-}
+
 function startGps(){
  if(!('geolocation' in navigator)){setStatus('loc-gps-status','Este navegador no admite geolocalización.','error');return;}
  if(state.watchId!==null)navigator.geolocation.clearWatch(state.watchId);
@@ -75,14 +72,30 @@ function startGps(){
 }
 async function startCamera(){
  const video=$('loc-video'),placeholder=$('loc-camera-placeholder');
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('loc-camera-status','La cámara no está disponible en este navegador o contexto. Se requiere HTTPS.','error');return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('loc-camera-status','Cámara no disponible. Abrí RENOU desde HTTPS y usá un navegador compatible.','error');return;}
  try{
   if(state.stream)state.stream.getTracks().forEach(t=>t.stop());
-  state.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
-  video.srcObject=state.stream;await video.play();placeholder.style.display='none';
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});}
+  catch(firstError){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
+  state.stream=stream;
+  video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('autoplay','');
+  video.srcObject=stream;
+  await new Promise((resolve,reject)=>{
+   if(video.readyState>=2){resolve();return;}
+   const timer=setTimeout(()=>reject(new Error('La cámara no entregó imagen a tiempo.')),10000);
+   video.onloadedmetadata=()=>{clearTimeout(timer);resolve();};
+   video.onerror=()=>{clearTimeout(timer);reject(new Error('No se pudo mostrar la imagen de la cámara.'));};
+  });
+  await video.play();
+  placeholder.style.display='none';
   $('loc-record-start').disabled=false;$('loc-record-stop').disabled=true;
-  setStatus('loc-camera-status','Cámara activa. La retícula indica el centro de la imagen; verificá el rumbo antes de marcar.','good');
- }catch(err){setStatus('loc-camera-status','No se pudo iniciar la cámara: '+(err.name==='NotAllowedError'?'permiso denegado':err.message),'error');}
+  setStatus('loc-camera-status','Cámara activa. La brújula muestra el rumbo automático cuando el sensor del teléfono lo proporciona.','good');
+ }catch(err){
+  if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
+  video.srcObject=null;
+  setStatus('loc-camera-status','No se pudo iniciar la cámara: '+(err.name==='NotAllowedError'?'permiso denegado. Habilitá Cámara para este sitio.':err.name==='NotFoundError'?'no se encontró una cámara disponible.':err.message),'error');
+ }
 }
 function stopCamera(){
  if(state.recorder&&state.recorder.state!=='inactive'){state.recorder.stop();const start=$('loc-record-start'),stop=$('loc-record-stop');if(start)start.disabled=false;if(stop)stop.disabled=true;}
@@ -222,8 +235,8 @@ function init(){
  updateScreen();window.addEventListener('orientationchange',updateScreen);
  $('loc-start-sensors').addEventListener('click',()=>{startGps();requestOrientation();});
  $('loc-start-gps').addEventListener('click',startGps);
- $('loc-calibrate').addEventListener('click',calibrateCompass);
- $('loc-start-camera').addEventListener('click',async()=>{if(!state.permission)await requestOrientation();await startCamera();});
+
+ $('loc-start-camera').addEventListener('click',()=>{if(!state.permission)requestOrientation();startCamera();});
  $('loc-stop-camera').addEventListener('click',stopCamera);
  $('loc-record-start').addEventListener('click',startRecording);
  $('loc-record-stop').addEventListener('click',stopRecording);
