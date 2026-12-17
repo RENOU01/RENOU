@@ -143,7 +143,7 @@ function stopCamera(){
  const b=$('renou-ar-camera-toggle');if(b){b.textContent='ENCENDER VISOR';b.classList.remove('camera-on');}
  const layer=$('renou-ar-layer');if(layer)layer.replaceChildren();
 }
-function stop(){stopCamera();if(state.timer){clearInterval(state.timer);state.timer=null;}}
+function stop(){stopCamera();if(state.timer){clearInterval(state.timer);state.timer=null;}if(state.watchId!==null){navigator.geolocation.clearWatch(state.watchId);state.watchId=null;}window.removeEventListener('deviceorientation',onOrientation,true);window.removeEventListener('deviceorientationabsolute',absoluteHandler,true);state.calibrated=false;if($('renou-ar-view'))$('renou-ar-view').hidden=true;if($('renou-ar-calibration'))$('renou-ar-calibration').hidden=false;}
 function recalibrate(){stop();state.calibrated=false;$('renou-ar-view').hidden=true;$('renou-ar-calibration').hidden=false;status('Recalibración solicitada. Confirmá nuevamente GPS y orientación.','warn');}
 function init(){
  if(!$('sec-renou-ar'))return;
