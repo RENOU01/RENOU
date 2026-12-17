@@ -50,8 +50,8 @@ function renderReadouts(){
  $('loc-elevation').textContent=Number.isFinite(e)?fmt(e,1)+'°':'—';
  $('loc-sensor-source').textContent=state.orientationSource;
  $('loc-needle').style.transform='translate(-50%,-100%) rotate('+(Number.isFinite(h)?h:0)+'deg)';
- $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°':'AZ --';
- $('loc-hud-el').textContent=Number.isFinite(e)?'EL '+fmt(e,0)+'°':'EL --';
+ $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°  '+compassName(h):'AZ --';
+ $('loc-hud-el').textContent=Number.isFinite(e)?'EL '+fmt(e,1)+'°':'EL --';
 }
 function absoluteOrientationHandler(e){updateOrientation(e,true);}
 async function requestOrientation(){
@@ -157,48 +157,68 @@ function drawRecordingFrame(video,canvas,ctx){
  ctx.drawImage(video,0,0,canvas.width,canvas.height);
 }
 
+function drawRenouOverlay(ctx,w,h){
+ const pad=Math.round(w*.025),scale=w/1920;
+ const now=new Date(),date=now.toLocaleDateString('es-UY'),time=now.toLocaleTimeString('es-UY');
+ const gps=state.gps,az=Number.isFinite(state.heading)?Math.round(state.heading)+'°':'--',dir=compassName(state.heading),el=Number.isFinite(state.elevation)?state.elevation.toFixed(1)+'°':'--';
+ const coords=gps?fmt(gps.lat,6)+' , '+fmt(gps.lon,6):'GPS NO DISPONIBLE';
+ ctx.save();ctx.scale(scale,scale);
+ const p=pad/scale,barH=116;
+ ctx.fillStyle='rgba(3,12,22,.72)';ctx.fillRect(p,p,1920-p*2,barH);
+ ctx.fillStyle='#39ff14';ctx.font='700 34px Arial,sans-serif';ctx.fillText('RENOU',p+24,p+44);
+ ctx.fillStyle='#fff';ctx.font='600 24px Arial,sans-serif';
+ ctx.fillText('AZIMUT  '+az+'    '+dir,p+24,p+82);
+ ctx.fillText('ELEVACIÓN  '+el,p+420,p+82);
+ ctx.textAlign='right';ctx.fillText(date+'  '+time,p+1920-p-24,p+44);
+ ctx.font='500 22px Arial,sans-serif';ctx.fillText('GPS  '+coords,p+1920-p-24,p+82);
+ ctx.restore();
+}
 async function startRecording(){
- if(!state.stream){setStatus('loc-record-status','Primero activá la cámara.','warn');return;}
- if(!window.MediaRecorder){setStatus('loc-record-status','Este navegador no admite grabación de video.','error');return;}
+ if(!state.stream){setStatus('loc-record-status','Activá la cámara.','warn');return;}
+ if(!window.MediaRecorder){setStatus('loc-record-status','Grabación no compatible con este navegador.','error');return;}
  if(state.recorder&&state.recorder.state!=='inactive')return;
  try{
-  const track=state.stream.getVideoTracks()[0],settings=track&&track.getSettings?track.getSettings():{};
+  const video=$('loc-video'),track=state.stream.getVideoTracks()[0],settings=track?.getSettings?.()||{};
   if(!track||track.readyState!=='live')throw new Error('La cámara no está activa.');
+  if(!video.videoWidth||!video.videoHeight)throw new Error('Esperá a que aparezca la imagen de cámara.');
+  const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=1080;
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('No se pudo preparar el video.');
+  const draw=()=>{
+   if(!video.videoWidth||!video.videoHeight)return;
+   const sw=video.videoWidth,sh=video.videoHeight,scale=Math.max(canvas.width/sw,canvas.height/sh),dw=sw*scale,dh=sh*scale;
+   ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(video,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);
+   drawRenouOverlay(ctx,canvas.width,canvas.height);
+   state.recordFrame=requestAnimationFrame(draw);
+  };
+  draw();
+  const canvasStream=canvas.captureStream(24);
   const candidates=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp8','video/webm'];
   const mimeType=candidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
-  const bitrate=8000000;
   let recorder;
-  try{recorder=new MediaRecorder(state.stream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:bitrate});}
-  catch(err){recorder=new MediaRecorder(state.stream);}
-  state.recordChunks=[];state.recordStartedAt=Date.now();state.recorder=recorder;state.stopCameraAfterRecording=false;
-  const actualWidth=settings.width||$('loc-video').videoWidth||0,actualHeight=settings.height||$('loc-video').videoHeight||0,actualFps=settings.frameRate||24;
-  state.recordMetadata={resolution:actualWidth+'x'+actualHeight,frameRate:actualFps,bitrate};
+  try{recorder=new MediaRecorder(canvasStream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:8000000});}
+  catch(err){recorder=new MediaRecorder(canvasStream);}
+  state.recordChunks=[];state.recordStartedAt=Date.now();state.recorder=recorder;state.recordCanvas=canvas;state.recordCanvasStream=canvasStream;state.stopCameraAfterRecording=false;
+  const actualWidth=settings.width||video.videoWidth,actualHeight=settings.height||video.videoHeight,actualFps=settings.frameRate||24;
+  state.recordMetadata={resolution:'1920x1080',captureResolution:actualWidth+'x'+actualHeight,frameRate:24,sourceFrameRate:actualFps};
   recorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)state.recordChunks.push(ev.data);};
-  recorder.onerror=ev=>setStatus('loc-record-status','Error durante la grabación: '+(ev.error?.message||'fallo del grabador'),'error');
+  recorder.onerror=ev=>setStatus('loc-record-status','Error de grabación: '+(ev.error?.message||'grabador'),'error');
   recorder.onstop=async()=>{
+   if(state.recordFrame)cancelAnimationFrame(state.recordFrame);state.recordFrame=null;
+   if(state.recordCanvasStream)state.recordCanvasStream.getTracks().forEach(t=>t.stop());state.recordCanvasStream=null;state.recordCanvas=null;
    const mime=recorder.mimeType||'video/webm',blob=new Blob(state.recordChunks,{type:mime}),timestamp=new Date(state.recordStartedAt||Date.now()).toISOString();
    state.recordChunks=[];state.recorder=null;
-   if(!blob.size)setStatus('loc-record-status','El navegador no entregó fotogramas grabados.','error');
+   if(!blob.size)setStatus('loc-record-status','No se generaron fotogramas.','error');
    else{
     const ext=mime.includes('mp4')?'mp4':'webm',id='VID-'+Date.now(),filename='renou-'+id.toLowerCase()+'.'+ext;
-    try{
-     await saveRecording({id,timestamp,duration_ms:Date.now()-(state.recordStartedAt||Date.now()),size:blob.size,mimeType:mime,filename,metadata:state.recordMetadata,blob});
-     await loadRecordings();setStatus('loc-record-status','Video guardado sin leyendas ni marca de agua · '+state.recordMetadata.resolution+' · '+Math.round(actualFps)+' fps.','good');
-    }catch(err){setStatus('loc-record-status','No se pudo guardar el video localmente: '+err.message+'. Revisá el espacio disponible.','error');}
+    try{await saveRecording({id,timestamp,duration_ms:Date.now()-(state.recordStartedAt||Date.now()),size:blob.size,mimeType:mime,filename,metadata:state.recordMetadata,blob});await loadRecordings();setStatus('loc-record-status','Video guardado · 1920 × 1080 · 24 fps.','good');}
+    catch(err){setStatus('loc-record-status','No se pudo guardar el video: '+err.message,'error');}
    }
-   if(state.stopCameraAfterRecording){
-    state.stopCameraAfterRecording=false;
-    if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
-    const v=$('loc-video');if(v){v.pause();v.srcObject=null;}
-    const p=$('loc-camera-placeholder');if(p)p.style.display='grid';
-    $('loc-record-start').disabled=true;$('loc-record-stop').disabled=true;
-    setStatus('loc-camera-status','Cámara apagada.','');
-   }
+   if(state.stopCameraAfterRecording){state.stopCameraAfterRecording=false;if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}const v=$('loc-video');if(v){v.pause();v.srcObject=null;}const p=$('loc-camera-placeholder');if(p)p.style.display='grid';$('loc-record-start').disabled=true;$('loc-record-stop').disabled=true;setStatus('loc-camera-status','Cámara apagada.','');}
   };
-  recorder.start(1000);
-  $('loc-record-start').disabled=true;$('loc-record-stop').disabled=false;
-  setStatus('loc-record-status','GRABANDO VIDEO LIMPIO · '+actualWidth+' × '+actualHeight+' · '+Math.round(actualFps)+' fps.','warn');
- }catch(err){state.recorder=null;setStatus('loc-record-status','No se pudo iniciar la grabación: '+err.message,'error');}
+  recorder.start(1000);$('loc-record-start').disabled=true;$('loc-record-stop').disabled=false;
+  setStatus('loc-record-status','GRABANDO · 1920 × 1080 · 24 fps','warn');
+ }catch(err){state.recorder=null;setStatus('loc-record-status','No se pudo iniciar: '+err.message,'error');}
 }
 function stopRecording(){
  if(state.recorder&&state.recorder.state!=='inactive'){
