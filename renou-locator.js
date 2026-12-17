@@ -80,12 +80,14 @@ async function startCamera(){
   if(state.stream)state.stream.getTracks().forEach(t=>t.stop());
   state.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
   video.srcObject=state.stream;await video.play();placeholder.style.display='none';
+  $('loc-record-start').disabled=false;$('loc-record-stop').disabled=true;
   setStatus('loc-camera-status','Cámara activa. La retícula indica el centro de la imagen; verificá el rumbo antes de marcar.','good');
  }catch(err){setStatus('loc-camera-status','No se pudo iniciar la cámara: '+(err.name==='NotAllowedError'?'permiso denegado':err.message),'error');}
 }
 function stopCamera(){
  if(state.recorder&&state.recorder.state!=='inactive'){state.recorder.stop();const start=$('loc-record-start'),stop=$('loc-record-stop');if(start)start.disabled=false;if(stop)stop.disabled=true;}
  if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
+ const recStart=$('loc-record-start'),recStop=$('loc-record-stop');if(recStart)recStart.disabled=true;if(recStop)recStop.disabled=true;
  const v=$('loc-video');if(v){v.pause();v.srcObject=null;}
  const p=$('loc-camera-placeholder');if(p)p.style.display='grid';
  setStatus('loc-camera-status','Cámara apagada.','');
@@ -119,6 +121,7 @@ async function loadRecordings(){
 }
 function renderRecordings(){
  const host=$('loc-recordings');if(!host)return;
+ state.recordings.forEach(r=>{if(r.url)URL.revokeObjectURL(r.url);r.url=URL.createObjectURL(r.blob);});
  host.innerHTML=state.recordings.length?state.recordings.map((r,i)=>'<div class="locator-recording"><div><strong>'+String(i+1).padStart(2,'0')+' · '+new Date(r.timestamp).toLocaleString('es-UY')+'</strong><small>'+Math.round((r.duration_ms||0)/1000)+' s · '+Math.max(0,Math.round((r.size||0)/1024/1024*10)/10)+' MB · '+(r.mimeType||'video')+'</small></div><div class="locator-recording-actions"><a class="locator-btn" href="'+r.url+'" download="'+r.filename+'">DESCARGAR</a><button type="button" class="locator-btn" data-delete-recording="'+r.id+'">BORRAR</button></div></div>').join(''):'<div class="locator-note">Todavía no hay grabaciones guardadas.</div>';
 }
 async function startRecording(){
