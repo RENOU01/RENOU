@@ -1579,8 +1579,10 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
   <div id="loc-instrument-view">
    <div class="locator-card locator-compass-card">
     <div class="locator-compass-wrap"><div class="locator-compass" aria-label="Brújula digital">
-     <span class="locator-compass-label n">N</span><span class="locator-compass-label e">E</span><span class="locator-compass-label s">S</span><span class="locator-compass-label w">O</span>
-     <span id="loc-needle" class="locator-needle"></span><span class="locator-center"></span>
+     <div id="loc-compass-dial" class="locator-compass-dial">
+      <span class="locator-compass-label n">N</span><span class="locator-compass-label e">E</span><span class="locator-compass-label s">S</span><span class="locator-compass-label w">O</span>
+      <span id="loc-needle" class="locator-needle"></span><span class="locator-center"></span>
+     </div><span class="locator-compass-index" aria-hidden="true"></span>
     </div></div>
     <div class="locator-readouts">
      <div class="locator-readout"><small>AZIMUT</small><strong id="loc-azimuth">—</strong><em id="loc-direction">—</em></div>
@@ -5263,7 +5265,7 @@ window.addEventListener('load',()=>{
 });
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-locator.js?v=8"></script>
+<script src="renou-locator.js?v=9"></script>
 <script src="renou-satellites.js?v=14"></script>
 <script src="renou-observatory.js?v=13"></script>
 <script src="renou-ai-panel.js?v=2"></script>
