@@ -222,10 +222,10 @@ async function startRecording(){
   if(!track||track.readyState!=='live')throw new Error('La cámara no está activa.');
   if(!video.videoWidth||!video.videoHeight)throw new Error('Esperá a que aparezca la imagen de cámara.');
   const portrait=video.videoHeight>video.videoWidth;
-  const canvas=document.createElement('canvas');canvas.width=portrait?1080:1920;canvas.height=portrait?1920:1080;
-  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('No se pudo preparar el video.');
-  // Dibujar únicamente cuando la cámara entrega un fotograma nuevo.
-  // Esto evita renderizar 60 veces por segundo una imagen que llega a 24 fps.
+  // Opción 2: video con datos RENOU incrustados a 720p para reducir la carga
+  // de escalado, composición y codificación en el teléfono.
+  const canvas=document.createElement('canvas');canvas.width=portrait?720:1280;canvas.height=portrait?1280:720;
+  const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});if(!ctx)throw new Error('No se pudo preparar el video.');
   let lastFrameTime=0;
   const canvasStream=canvas.captureStream(0);
   const canvasTrack=canvasStream.getVideoTracks()[0];
@@ -245,15 +245,15 @@ async function startRecording(){
   };
   state.recordStartedAt=Date.now();
   if(typeof video.requestVideoFrameCallback==='function')state.recordFrame=video.requestVideoFrameCallback(draw);
-  else state.recordFrame=requestAnimationFrame(t=>draw(t,null));
+  else state.recordFrame=requestAnimationFrame(draw);
   const candidates=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp8','video/webm'];
   const mimeType=candidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
   let recorder;
-  try{recorder=new MediaRecorder(canvasStream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:6000000});}
+  try{recorder=new MediaRecorder(canvasStream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:4000000});}
   catch(err){recorder=new MediaRecorder(canvasStream);}
   state.recordChunks=[];state.recorder=recorder;state.recordCanvas=canvas;state.recordCanvasStream=canvasStream;state.stopCameraAfterRecording=false;
   const actualWidth=settings.width||video.videoWidth,actualHeight=settings.height||video.videoHeight,actualFps=settings.frameRate||24;
-  state.recordMetadata={resolution:canvas.width+'x'+canvas.height,orientation:portrait?'vertical':'horizontal',captureResolution:actualWidth+'x'+actualHeight,frameRate:24,sourceFrameRate:actualFps};
+  state.recordMetadata={resolution:canvas.width+'x'+canvas.height,orientation:portrait?'vertical':'horizontal',captureResolution:actualWidth+'x'+actualHeight,frameRate:24,sourceFrameRate:actualFps,quality:'720p'};
   recorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)state.recordChunks.push(ev.data);};
   recorder.onerror=ev=>setStatus('loc-record-status','Error de grabación: '+(ev.error?.message||'grabador'),'error');
   recorder.onstop=async()=>{
@@ -267,13 +267,13 @@ async function startRecording(){
    if(!blob.size)setStatus('loc-record-status','No se generaron fotogramas.','error');
    else{
     const ext=mime.includes('mp4')?'mp4':'webm',id='VID-'+Date.now(),filename='renou-'+id.toLowerCase()+'.'+ext;
-    try{await saveRecording({id,timestamp,duration_ms:Date.now()-(state.recordStartedAt||Date.now()),size:blob.size,mimeType:mime,filename,metadata:state.recordMetadata,blob});await loadRecordings();setStatus('loc-record-status','Video guardado · '+state.recordMetadata.resolution.replace('x',' × ')+' · 24 fps.','good');}
+    try{await saveRecording({id,timestamp,duration_ms:Date.now()-(state.recordStartedAt||Date.now()),size:blob.size,mimeType:mime,filename,metadata:state.recordMetadata,blob});await loadRecordings();setStatus('loc-record-status','Video guardado · '+state.recordMetadata.resolution.replace('x',' × ')+' · 24 fps · datos RENOU incrustados.','good');}
     catch(err){setStatus('loc-record-status','No se pudo guardar el video: '+err.message,'error');}
    }
    if(state.stopCameraAfterRecording){state.stopCameraAfterRecording=false;if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}const v=$('loc-video');if(v){v.pause();v.srcObject=null;}const p=$('loc-camera-placeholder');if(p)p.style.display='grid';$('loc-record-start').disabled=true;$('loc-record-stop').disabled=true;resetCameraButton();setStatus('loc-camera-status','Cámara apagada.','');}
   };
   recorder.start(1000);$('loc-record-start').disabled=true;$('loc-record-stop').disabled=false;
-  setStatus('loc-record-status','GRABANDO · '+canvas.width+' × '+canvas.height+' · 24 fps','warn');
+  setStatus('loc-record-status','GRABANDO · '+canvas.width+' × '+canvas.height+' · 24 fps · 720p','warn');
  }catch(err){state.recorder=null;setStatus('loc-record-status','No se pudo iniciar: '+err.message,'error');}
 }
 function stopRecording(){
