@@ -46,8 +46,6 @@ function renderReadouts(){
  $('loc-needle').style.transform='translate(-50%,-100%) rotate('+(Number.isFinite(h)?h:0)+'deg)';
  $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°':'AZ --';
  $('loc-hud-el').textContent=Number.isFinite(e)?'EL '+fmt(e,0)+'°':'EL --';
- const quality=state.calibrated?'Calibración manual aplicada':(state.orientation&&state.orientation.absolute?'Orientación absoluta disponible':(state.orientation&&Number.isFinite(state.orientation.webkitCompassHeading)?'Brújula disponible':'Orientación aproximada; calibración no confirmada'));
- setStatus('loc-sensor-status',quality+' · '+state.orientationSource, state.orientation&&state.orientation.absolute?'good':'warn');
 }
 async function requestOrientation(){
  try{
