@@ -1565,100 +1565,69 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 
 <!-- MAPA -->
 <section id="sec-ubicador" class="section">
-  <div class="locator-shell">
-    <div class="page-title">RENOU · UBICADOR <span style="font-size:9px;color:#8BA3BC">INSTRUMENTO DE CAMPO</span></div>
-    <p class="locator-intro">Registrá tu posición y la dirección hacia la que observás. Activá los sensores para obtener el rumbo automático del dispositivo. Las mediciones se guardan localmente en este dispositivo hasta que decidas exportarlas.</p>
-    <div class="locator-modebar">
-      <button id="loc-mode-instrument" class="locator-mode active" type="button">◉ MODO INSTRUMENTO</button>
-      <button id="loc-mode-camera" class="locator-mode" type="button">◎ MODO CÁMARA</button>
-    </div>
-    <div class="locator-card">
-      <h3>ACTIVACIÓN DE SENSORES</h3>
-      <div class="locator-actions">
-        <button id="loc-start-sensors" class="locator-btn primary" type="button">ACTIVAR GPS Y ORIENTACIÓN</button>
-        <button id="loc-start-gps" class="locator-btn" type="button">ACTUALIZAR GPS</button>
-        
-      </div>
-      <div id="loc-gps-status" class="locator-status">GPS inactivo. Se solicitará permiso al iniciar.</div>
-      <div id="loc-sensor-status" class="locator-status">Orientación inactiva. Algunos navegadores requieren autorización adicional.</div>
-      
-    </div>
-    <div id="loc-instrument-view">
-      <div class="locator-grid">
-        <div class="locator-card">
-          <h3>BRÚJULA DIGITAL</h3>
-          <div class="locator-compass-wrap">
-            <div class="locator-compass" aria-label="Brújula digital">
-              <span class="locator-compass-label n">N</span><span class="locator-compass-label e">E</span><span class="locator-compass-label s">S</span><span class="locator-compass-label w">O</span>
-              <span id="loc-needle" class="locator-needle"></span><span class="locator-center"></span>
-            </div>
-          </div>
-          <div class="locator-readouts">
-            <div class="locator-readout"><small>Azimut / rumbo</small><strong id="loc-azimuth">—</strong><em id="loc-direction">—</em></div>
-            <div class="locator-readout"><small>Elevación aproximada</small><strong id="loc-elevation">—</strong><em>Inclinación del teléfono</em></div>
-          </div>
-          <div id="loc-sensor-source" class="locator-note">Fuente de orientación: no disponible.</div>
-        </div>
-        <div class="locator-card">
-          <h3>POSICIÓN DEL OBSERVADOR</h3>
-          <div class="locator-readouts">
-            <div class="locator-readout"><small>Latitud</small><strong id="loc-lat" style="font-size:17px">—</strong></div>
-            <div class="locator-readout"><small>Longitud</small><strong id="loc-lon" style="font-size:17px">—</strong></div>
-            <div class="locator-readout"><small>Precisión GPS</small><strong id="loc-accuracy" style="font-size:17px">—</strong></div>
-            <div class="locator-readout"><small>Altitud GPS</small><strong id="loc-altitude" style="font-size:17px">—</strong></div>
-          </div>
-          <p class="locator-note">La altitud puede no estar disponible. La precisión indicada es la estimación que entrega el dispositivo y puede empeorar en interiores o entre edificios.</p>
-        </div>
-      </div>
-    </div>
-    <div id="loc-camera-view" hidden>
-      <div class="locator-card">
-        <h3>VISOR DE OBSERVACIÓN</h3>
-        <div class="locator-camera">
-          <video id="loc-video" playsinline autoplay muted></video>
-          <div id="loc-camera-placeholder" class="locator-camera-placeholder">La cámara está apagada.<br>Activala cuando quieras apuntar al fenómeno.</div>
-          <div class="locator-camera-overlay"><div class="locator-crosshair"></div>
-            <div class="locator-camera-hud"><span id="loc-hud-az">AZ --</span><span id="loc-hud-el">EL --</span></div>
-            <div class="locator-camera-bottom">RENOU · VISOR DE ORIENTACIÓN</div>
-          </div>
-        </div>
-        <div class="locator-actions" style="margin-top:12px">
-          <button id="loc-start-camera" class="locator-btn primary" type="button">ACTIVAR CÁMARA TRASERA</button>
-          <button id="loc-stop-camera" class="locator-btn" type="button">APAGAR CÁMARA</button>
-        </div>
-        <div id="loc-camera-status" class="locator-status">La cámara solo se activa cuando pulsás el botón.</div>
-        <div class="locator-record-controls">
-          <button id="loc-record-start" class="locator-btn record" type="button" disabled>● GRABAR VIDEO</button>
-          <button id="loc-record-stop" class="locator-btn" type="button" disabled>■ DETENER Y GUARDAR</button>
-        </div>
-        <div id="loc-record-status" class="locator-status">Activá la cámara para poder grabar. Los videos se guardan en este dispositivo.</div>
-        <div class="locator-card" style="margin:12px 0 0;padding:12px">
-          <h3>GRABACIONES LOCALES</h3>
-          <div id="loc-recordings"><div class="locator-note">Cargando grabaciones guardadas…</div></div>
-        </div>
-        <p class="locator-note">La retícula señala el centro de la imagen. El rumbo se obtiene automáticamente del sensor magnético del teléfono cuando está disponible; la orientación corresponde al dispositivo, no a una medición óptica del eje de la cámara.</p>
-      </div>
-    </div>
-    <div class="locator-card">
-      <h3>REGISTRAR OBSERVACIÓN</h3>
-      <p class="locator-intro">Apuntá el teléfono hacia el fenómeno. En modo instrumento o cámara, orientá el teléfono hacia el objeto y centrás el objeto en la retícula. Pulsá marcar para guardar una captura de los datos disponibles.</p>
-      <div class="locator-actions">
-        <button id="loc-mark" class="locator-btn primary" type="button">✚ MARCAR OBJETO</button>
-        <button id="loc-export" class="locator-btn" type="button">EXPORTAR MEDICIONES TXT</button>
-        <button id="loc-clear" class="locator-btn" type="button">BORRAR MEDICIONES</button>
-      </div>
-      <div id="loc-save-status" class="locator-status">Las mediciones se conservan en el almacenamiento local de este navegador. No se envían automáticamente.</div>
-    </div>
-    <div class="locator-card">
-      <h3>MEDICIONES GUARDADAS · <span id="loc-measurement-count">0</span></h3>
-      <div id="loc-measurements"><div class="locator-note">Todavía no hay mediciones guardadas.</div></div>
-    </div>
-    <div class="locator-card">
-      <h3>NOTAS DE PRECISIÓN</h3>
-      <p class="locator-note">El rumbo puede ser magnético, absoluto o relativo según el teléfono y el navegador. La elevación de esta versión es una estimación basada en la inclinación del dispositivo, no una medición astronómica calibrada del eje óptico. Los campos sin datos se muestran como no disponibles. Para obtener mejores resultados, calibrá la brújula, alejate de objetos metálicos y comprobá la orientación con referencias conocidas.</p>
-      <p class="locator-note">La cámara y los sensores requieren HTTPS y permisos del usuario. El rendimiento depende del modelo del teléfono. No uses estas mediciones como instrumentos topográficos ni como confirmación de la naturaleza de un objeto.</p>
-    </div>
+ <div class="locator-shell">
+  <div class="page-title">RENOU · UBICADOR</div>
+  <div class="locator-modebar">
+   <button id="loc-mode-instrument" class="locator-mode active" type="button">◉ BRÚJULA</button>
+   <button id="loc-mode-camera" class="locator-mode" type="button">◎ CÁMARA</button>
   </div>
+  <div class="locator-quick-actions">
+   <button id="loc-start-sensors" class="locator-btn primary" type="button">ACTIVAR SENSORES</button>
+   <button id="loc-start-gps" class="locator-btn" type="button">ACTUALIZAR GPS</button>
+  </div>
+  <div id="loc-gps-status" class="locator-status"></div><div id="loc-sensor-status" class="locator-status"></div>
+  <div id="loc-instrument-view">
+   <div class="locator-card locator-compass-card">
+    <div class="locator-compass-wrap"><div class="locator-compass" aria-label="Brújula digital">
+     <span class="locator-compass-label n">N</span><span class="locator-compass-label e">E</span><span class="locator-compass-label s">S</span><span class="locator-compass-label w">O</span>
+     <span id="loc-needle" class="locator-needle"></span><span class="locator-center"></span>
+    </div></div>
+    <div class="locator-readouts">
+     <div class="locator-readout"><small>AZIMUT</small><strong id="loc-azimuth">—</strong><em id="loc-direction">—</em></div>
+     <div class="locator-readout"><small>ELEVACIÓN</small><strong id="loc-elevation">—</strong></div>
+    </div>
+   </div>
+   <div class="locator-card">
+    <h3>GPS</h3><div class="locator-readouts">
+     <div class="locator-readout"><small>LATITUD</small><strong id="loc-lat" style="font-size:16px">—</strong></div>
+     <div class="locator-readout"><small>LONGITUD</small><strong id="loc-lon" style="font-size:16px">—</strong></div>
+     <div class="locator-readout"><small>PRECISIÓN</small><strong id="loc-accuracy" style="font-size:16px">—</strong></div>
+     <div class="locator-readout"><small>ALTITUD</small><strong id="loc-altitude" style="font-size:16px">—</strong></div>
+    </div>
+   </div>
+  </div>
+  <div id="loc-camera-view" hidden>
+   <div class="locator-card">
+    <div class="locator-camera">
+     <video id="loc-video" playsinline autoplay muted></video>
+     <div id="loc-camera-placeholder" class="locator-camera-placeholder">CÁMARA APAGADA</div>
+     <div class="locator-camera-overlay"><div class="locator-crosshair"></div>
+      <div class="locator-camera-hud"><span id="loc-hud-az">AZ --</span><span id="loc-hud-el">EL --</span></div>
+      <div class="locator-camera-bottom">RENOU</div>
+     </div>
+    </div>
+    <div class="locator-actions" style="margin-top:10px">
+     <button id="loc-start-camera" class="locator-btn primary" type="button">ENCENDER CÁMARA</button>
+     <button id="loc-stop-camera" class="locator-btn" type="button">APAGAR</button>
+    </div>
+    <div id="loc-camera-status" class="locator-status"></div>
+    <div class="locator-record-controls">
+     <button id="loc-record-start" class="locator-btn record" type="button" disabled>● GRABAR</button>
+     <button id="loc-record-stop" class="locator-btn" type="button" disabled>■ DETENER</button>
+    </div>
+    <div id="loc-record-status" class="locator-status"></div>
+   </div>
+   <div class="locator-card"><h3>VIDEOS</h3><div id="loc-recordings"></div></div>
+  </div>
+  <div class="locator-card">
+   <h3>OBSERVACIÓN</h3><div class="locator-actions">
+    <button id="loc-mark" class="locator-btn primary" type="button">✚ MARCAR</button>
+    <button id="loc-export" class="locator-btn" type="button">EXPORTAR TXT</button>
+    <button id="loc-clear" class="locator-btn" type="button">BORRAR</button>
+   </div><div id="loc-save-status" class="locator-status"></div>
+  </div>
+  <div class="locator-card"><h3>MEDICIONES · <span id="loc-measurement-count">0</span></h3><div id="loc-measurements"></div></div>
+ </div>
 </section>
 
 <section id="sec-mapa" class="section">
@@ -5294,7 +5263,7 @@ window.addEventListener('load',()=>{
 });
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-locator.js?v=7"></script>
+<script src="renou-locator.js?v=8"></script>
 <script src="renou-satellites.js?v=14"></script>
 <script src="renou-observatory.js?v=13"></script>
 <script src="renou-ai-panel.js?v=2"></script>
