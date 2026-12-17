@@ -183,27 +183,26 @@ function drawRecordingFrame(video,canvas,ctx){
 }
 
 function drawRenouOverlay(ctx,w,h){
- const portrait=h>w,baseW=portrait?1080:1920,baseH=portrait?1920:1080;
- const unit=Math.min(w/baseW,h/baseH),pad=34*unit,left=pad;
+ const portrait=h>w,unit=Math.min(w/(portrait?1080:1920),h/(portrait?1920:1080)),pad=24*unit,left=pad;
  const now=new Date(),date=now.toLocaleDateString('es-UY'),time=now.toLocaleTimeString('es-UY');
  const gps=state.gps,az=Number.isFinite(state.heading)?Math.round(state.heading)+'°':'NO DISPONIBLE';
  const dir=compassName(state.heading),el=Number.isFinite(state.elevation)?state.elevation.toFixed(1)+'°':'NO DISPONIBLE';
  const lat=gps?fmt(gps.lat,6)+'°':'NO DISPONIBLE',lon=gps?fmt(gps.lon,6)+'°':'NO DISPONIBLE';
- const headerH=(portrait?430:310)*unit;
- ctx.save();ctx.fillStyle='rgba(3,12,22,.88)';ctx.fillRect(0,0,w,headerH);
+ const headerH=(portrait?215:155)*unit;
+ ctx.save();ctx.fillStyle='rgba(3,12,22,.84)';ctx.fillRect(0,0,w,headerH);
  ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#39ff14';
- ctx.font='700 '+(portrait?72:66)*unit+'px Arial,sans-serif';ctx.fillText('RENOU',left,(portrait?68:76)*unit);
- ctx.fillStyle='#fff';ctx.font='600 '+(portrait?40:38)*unit+'px Arial,sans-serif';
- if(portrait){ctx.fillText(date+'  '+time,left,(portrait?132:76)*unit);}
- else{ctx.textAlign='right';ctx.fillText(date+'  '+time,w-left,76*unit);ctx.textAlign='left';}
- ctx.fillStyle='#fff';ctx.font='700 '+(portrait?48:44)*unit+'px Arial,sans-serif';
- ctx.fillText('AZIMUT  '+az+'  '+dir,left,(portrait?218:158)*unit);
- ctx.font='600 '+(portrait?42:40)*unit+'px Arial,sans-serif';
- ctx.fillText('ELEVACIÓN  '+el,left,(portrait?286:220)*unit);
- ctx.font='600 '+(portrait?38:36)*unit+'px Arial,sans-serif';
- ctx.fillText('LATITUD  '+lat,left,(portrait?350:270)*unit);
- if(portrait){ctx.fillText('LONGITUD  '+lon,left,405*unit);}
- else{ctx.fillText('LONGITUD  '+lon,left+Math.min(w*.48,700*unit),270*unit);}
+ ctx.font='700 '+(portrait?36:33)*unit+'px Arial,sans-serif';ctx.fillText('RENOU',left,(portrait?34:38)*unit);
+ ctx.fillStyle='#fff';ctx.font='600 '+(portrait?20:19)*unit+'px Arial,sans-serif';
+ if(portrait){ctx.fillText(date+'  '+time,left,66*unit);}
+ else{ctx.textAlign='right';ctx.fillText(date+'  '+time,w-left,38*unit);ctx.textAlign='left';}
+ ctx.fillStyle='#fff';ctx.font='700 '+(portrait?24:22)*unit+'px Arial,sans-serif';
+ ctx.fillText('AZIMUT  '+az+'  '+dir,left,(portrait?109:79)*unit);
+ ctx.font='600 '+(portrait?21:20)*unit+'px Arial,sans-serif';
+ ctx.fillText('ELEVACIÓN  '+el,left,(portrait?143:110)*unit);
+ ctx.font='600 '+(portrait?19:18)*unit+'px Arial,sans-serif';
+ ctx.fillText('LATITUD  '+lat,left,(portrait?175:135)*unit);
+ if(portrait){ctx.fillText('LONGITUD  '+lon,left,202*unit);}
+ else{ctx.fillText('LONGITUD  '+lon,left+Math.min(w*.48,700*unit),135*unit);}
  ctx.restore();
 }
 async function startRecording(){
