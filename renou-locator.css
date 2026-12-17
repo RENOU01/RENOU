@@ -98,3 +98,18 @@
 #sec-ubicador .locator-camera-hud{font-size:12px;font-weight:800}
 #sec-ubicador .locator-camera-bottom{font:800 12px Orbitron,monospace;letter-spacing:2px}
 @media(max-width:420px){#sec-ubicador .locator-compass{width:min(82vw,300px)}#sec-ubicador .locator-card{padding:12px}}
+
+/* Correcciones de orientación, dial legible y video vertical/horizontal */
+#sec-ubicador .locator-compass{overflow:hidden;isolation:isolate}
+#sec-ubicador .locator-compass-dial{position:absolute;inset:0;border-radius:50%;transition:transform .12s linear;will-change:transform}
+#sec-ubicador .locator-compass-index{position:absolute;z-index:5;left:50%;top:2%;width:0;height:0;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:18px solid #ff5368;filter:drop-shadow(0 1px 4px #000)}
+#sec-ubicador .locator-compass-label{z-index:2}
+#sec-ubicador .locator-needle{z-index:3}
+#sec-ubicador .locator-center{z-index:4}
+#sec-ubicador .locator-camera{aspect-ratio:auto;width:100%;height:auto;min-height:0;background:#000;display:grid;place-items:center;overflow:hidden}
+#sec-ubicador .locator-camera video{position:relative;inset:auto;width:100%;height:auto;max-height:72vh;min-height:0;object-fit:contain;aspect-ratio:auto}
+#sec-ubicador .locator-camera-overlay{inset:0}
+@media(max-width:600px){
+ #sec-ubicador .locator-camera video{max-height:68vh}
+ #sec-ubicador .locator-compass{width:min(78vw,310px)}
+}
