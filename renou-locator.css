@@ -113,3 +113,15 @@
  #sec-ubicador .locator-camera video{max-height:68vh}
  #sec-ubicador .locator-compass{width:min(78vw,310px)}
 }
+
+/* Ajustes de estabilidad visual del UBICADOR */
+#sec-ubicador .locator-compass:before,
+#sec-ubicador .locator-compass:after{display:none!important;content:none!important}
+#sec-ubicador .locator-compass-dial{transition:none!important;will-change:auto!important}
+#sec-ubicador .locator-sensor-status,
+#sec-ubicador #loc-sensor-status,
+#sec-ubicador #loc-gps-status{min-height:18px;max-height:36px;overflow:hidden}
+#sec-ubicador #loc-sensor-status{font-size:10px;line-height:18px}
+#sec-ubicador .locator-camera-overlay{contain:layout paint}
+#sec-ubicador .locator-camera-hud,
+#sec-ubicador .locator-camera-bottom{pointer-events:none}
