@@ -84,12 +84,12 @@ async function loadData(){
  try{const m=await fetch(META_URL+'?v='+Date.now(),{cache:'no-store'});if(m.ok)lastMeta=await m.json();}catch(_){}
  if(status)status.textContent='Catálogo activo cargado: '+records.length.toLocaleString('es-UY')+' objetos · Starlink '+records.filter(r=>r.category==='starlink').length.toLocaleString('es-UY')+' · ISS '+records.filter(r=>r.category==='stations').length+'. Calculando posiciones…';
 }
-function calculate(){
+function calculate(observerOverride=null,minimumElevation=10){
  if(!records.length)return {visible:[],regional:[],ok:0,failed:0,firstError:''};
  if(!window.satellite)throw new Error('No se cargó el motor orbital SGP4.');
- const sat=window.satellite,coords=observerCoords(),lat=coords[0],lon=coords[1],now=new Date(),gmst=sat.gstime(now);
+ const sat=window.satellite,coords=Array.isArray(observerOverride)?observerOverride:observerCoords(),lat=coords[0],lon=coords[1],now=new Date(),gmst=sat.gstime(now);
  const observerGd={latitude:sat.degreesToRadians(lat),longitude:sat.degreesToRadians(lon),height:0};
- const visible=[],regional=[];let ok=0,failed=0,firstError='';
+ const visible=[],regional=[],aboveHorizon=[];let ok=0,failed=0,firstError='';
  const sun=sat.sunPos(sat.jday(now));
  const sunEciKm={x:sun.rsun.x*149597870.7,y:sun.rsun.y*149597870.7,z:sun.rsun.z*149597870.7};
  const sunEcf=sat.eciToEcf(sunEciKm,gmst);
@@ -108,10 +108,11 @@ function calculate(){
    const sunlit=Number.isFinite(shadow)&&shadow<0.5;
    const satItem={name:r.name,id:r.id,category:r.category,lat:sat.radiansToDegrees(geo.latitude),lon:sat.radiansToDegrees(geo.longitude),height:geo.height,az:sat.radiansToDegrees(look.azimuth),el:elevation,speed:Math.sqrt(pv.velocity.x**2+pv.velocity.y**2+pv.velocity.z**2),sunlit,eyeCandidate:sunlit&&observerDark&&elevation>=10};
    if(Number.isFinite(satItem.lat)&&Number.isFinite(satItem.lon)&&satItem.lat>=-42&&satItem.lat<=-24&&satItem.lon>=-66&&satItem.lon<=-47)regional.push(satItem);
-   if(Number.isFinite(elevation)&&elevation>=10)visible.push(satItem);
+   if(Number.isFinite(elevation)&&elevation>=0)aboveHorizon.push(satItem);
+   if(Number.isFinite(elevation)&&elevation>=minimumElevation)visible.push(satItem);
   }catch(e){failed++;if(!firstError)firstError=e&&e.message?e.message:String(e);}
  }
- return {visible:visible.sort((a,b)=>b.el-a.el),regional:regional.sort((a,b)=>b.el-a.el),ok,failed,firstError,sunElevation,observerDark};
+ return {visible:visible.sort((a,b)=>b.el-a.el),aboveHorizon:aboveHorizon.sort((a,b)=>b.el-a.el),regional:regional.sort((a,b)=>b.el-a.el),ok,failed,firstError,sunElevation,observerDark};
 }
 function render(){
  const result=calculate(),allVisible=result.visible,allRegional=result.regional;
@@ -163,5 +164,12 @@ function init(){
  refresh();
  timer=window.setInterval(()=>{if(document.visibilityState==='visible'){try{render();}catch(e){const status=$('renou-sat-status');if(status)status.textContent=e.message||'Error al calcular órbitas.';}}},3000);
 }
+let arSatCache={at:0,key:'',items:[]};
+window.renouARGetSatellites=function(lat,lon){
+ if(!records.length||!window.satellite||!Number.isFinite(lat)||!Number.isFinite(lon))return [];
+ const key=lat.toFixed(4)+','+lon.toFixed(4),now=Date.now();
+ if(arSatCache.key===key&&now-arSatCache.at<5000)return arSatCache.items;
+ const result=calculate([lat,lon],0);arSatCache={at:now,key,items:result.aboveHorizon||[]};return arSatCache.items;
+};
 window.addEventListener('load',init,{once:true});
 })();
