@@ -176,7 +176,6 @@ async function startRecording(){
   const track=state.stream.getVideoTracks()[0],settings=track.getSettings?track.getSettings():{};
   canvas.width=settings.width||video.videoWidth;canvas.height=settings.height||video.videoHeight;
   const draw=()=>{if(!state.recorder||state.recorder.state==='inactive')return;drawRecordingFrame(video,canvas,ctx);state.recordFrame=requestAnimationFrame(draw);};
-  draw();
   const fps=Math.min(30,Math.max(15,Math.round(settings.frameRate||30)));
   const composite=canvas.captureStream(fps);
   const mimeCandidates=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
@@ -184,7 +183,7 @@ async function startRecording(){
   const pixels=canvas.width*canvas.height;
   const bitrate=Math.min(30000000,Math.max(6000000,Math.round(pixels*fps*0.12)));
   const recorder=new MediaRecorder(composite,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:bitrate});
-  state.recordChunks=[];state.recordStartedAt=Date.now();state.recorder=recorder;
+  state.recordChunks=[];state.recordStartedAt=Date.now();state.recorder=recorder;draw();
   state.recordMetadata={resolution:canvas.width+'x'+canvas.height,frameRate:fps,bitrate,mimeType:recorder.mimeType||mimeType||'browser-default',azimuth:state.heading,elevation:state.elevation,orientation:state.orientationSource,gps:state.gps?{latitude:state.gps.lat,longitude:state.gps.lon,accuracy_m:state.gps.accuracy,altitude_m:state.gps.altitude}:null};
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)state.recordChunks.push(e.data);};
   recorder.onerror=e=>setStatus('loc-record-status','Error durante la grabación: '+(e.error?.message||'fallo del grabador'),'error');
