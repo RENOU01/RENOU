@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={gps:null,watchId:null,heading:null,elevation:null,source:'Sin sensor',orientation:null,calibrated:false,stream:null,timer:null,yawOffset:0,pitchOffset:0,lastSat:[],lastSatAt:0,lastPlanets:[],lastPlanetsAt:0,aircraftCache:new Map(),visible:new Map()};
+const state={gps:null,watchId:null,heading:null,elevation:null,rawHeading:null,rawElevation:null,source:'Sin sensor',orientation:null,calibrated:false,stream:null,timer:null,yawOffset:0,pitchOffset:0,lastSat:[],lastSatAt:0,lastPlanets:[],lastPlanetsAt:0,aircraftCache:new Map(),visible:new Map(),orientationAt:0};
 const NAMES={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
 const norm=v=>((v%360)+360)%360;
 const delta=(a,b)=>((a-b+540)%360)-180;
@@ -18,17 +18,21 @@ function updateReadouts(){
 }
 function onGps(p){const c=p.coords;state.gps={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,altitude:c.altitude,timestamp:p.timestamp};updateReadouts();}
 function gpsError(e){const m={1:'Permiso GPS denegado.',2:'No se pudo determinar la ubicación.',3:'La solicitud GPS agotó el tiempo.'};status((m[e.code]||'Error GPS')+' Revisá los permisos.','error');}
+function smoothAngle(previous,next,weight){if(!Number.isFinite(previous))return next;const r=delta(next,previous)*Math.PI/180;return norm(previous+Math.atan2(Math.sin(r)*weight,1-weight+Math.cos(r)*weight)*180/Math.PI);}
 function onOrientation(e,absoluteEvent=false){
  state.orientation={alpha:e.alpha,beta:e.beta,gamma:e.gamma,absolute:!!e.absolute};
- if(Number.isFinite(e.webkitCompassHeading)){state.heading=norm(e.webkitCompassHeading);state.source='Brújula magnética nativa';}
- else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){state.heading=norm(360-e.alpha);state.source='Sensor absoluto';}
+ let nextHeading=null;
+ if(Number.isFinite(e.webkitCompassHeading)){nextHeading=norm(e.webkitCompassHeading);state.source='Brújula magnética nativa';}
+ else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){nextHeading=norm(360-e.alpha);state.source='Sensor absoluto';}
+ if(Number.isFinite(nextHeading)){state.rawHeading=nextHeading;state.heading=smoothAngle(state.heading,nextHeading,.16);}
  if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
   const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
   let el=Math.atan2(Math.sin(b),Math.sqrt(Math.cos(b)*Math.cos(b)+Math.sin(g)*Math.sin(g)))*180/Math.PI;
   if(el>90)el=180-el;if(el< -90)el=-180-el;
-  state.elevation=Math.max(-90,Math.min(90,el));
+  state.rawElevation=Math.max(-90,Math.min(90,el));
+  state.elevation=Number.isFinite(state.elevation)?state.elevation*.84+state.rawElevation*.16:state.rawElevation;
  }
- updateReadouts();
+ const now=Date.now();if(now-state.orientationAt>200){state.orientationAt=now;updateReadouts();}
 }
 function absoluteHandler(e){onOrientation(e,true);}
 async function beginCalibration(){
@@ -100,17 +104,17 @@ function project(items,layer){
  const hfov=62,vfov=46,now=Date.now(),found=[],seen=new Set();
  for(const item of items){
   const key=item.kind+':'+item.id,dx=delta(item.az,heading),dy=item.unknown?0:item.el-elevation,old=state.visible.get(key);
-  const lx=hfov*(old&&old.inside?.62:.48),ly=vfov*(old&&old.inside?.62:.48);
-  if(Math.abs(dx)>lx||Math.abs(dy)>ly){
-   if(old&&now-old.at<2200){found.push({...item,x:Math.max(2,Math.min(98,50+dx/hfov*100)),y:item.unknown?50:Math.max(3,Math.min(97,50-dy/vfov*100)),edge:true});seen.add(key);state.visible.set(key,{inside:false,at:old.at});}
+  const limitX=hfov*(old&&old.inside?.62:.48),limitY=vfov*(old&&old.inside?.62:.48);
+  if(Math.abs(dx)>limitX||Math.abs(dy)>limitY){
+   if(old&&now-old.at<2200){found.push({...item,x:Math.max(3,Math.min(97,50+dx/hfov*100)),y:item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100)),edge:true});seen.add(key);state.visible.set(key,{inside:false,at:old.at});}
    else state.visible.delete(key);
    continue;
   }
-  found.push({...item,x:Math.max(2,Math.min(98,50+dx/hfov*100)),y:item.unknown?50:Math.max(3,Math.min(97,50-dy/vfov*100))});
+  found.push({...item,x:Math.max(3,Math.min(97,50+dx/hfov*100)),y:item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100))});
   seen.add(key);state.visible.set(key,{inside:true,at:now});
  }
  for(const [k,v] of state.visible)if(!seen.has(k)&&now-v.at>2200)state.visible.delete(k);
- return found.sort((a,b)=>Math.abs(a.x-50)+Math.abs(a.y-50)-(Math.abs(b.x-50)+Math.abs(b.y-50))).slice(0,18);
+ return found.slice(0,30);
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
@@ -122,7 +126,7 @@ function render(){
  if($('renou-ar-satellites').checked){if(Date.now()-state.lastSatAt>2500){state.lastSat=getSatellites();state.lastSatAt=Date.now();}items.push(...state.lastSat);}
  if($('renou-ar-planets').checked){if(Date.now()-state.lastPlanetsAt>2500){state.lastPlanets=getPlanets();state.lastPlanetsAt=Date.now();}items.push(...state.lastPlanets);}
  const visible=project(items,layer);
- layer.innerHTML=visible.map(x=>'<div class="renou-ar-tag '+x.kind+'" style="left:'+x.x.toFixed(1)+'%;top:'+x.y.toFixed(1)+'%"><strong>'+esc(x.name)+'</strong><small>'+esc(x.sub)+'</small></div>').join('');
+ layer.innerHTML=visible.map(x=>'<div class="renou-ar-point '+x.kind+(x.edge?' edge':'')+'" style="left:'+x.x.toFixed(1)+'%;top:'+x.y.toFixed(1)+'%" title="'+esc(x.name+' — '+x.sub)+'"><span class="renou-ar-dot"></span><span class="renou-ar-point-label">'+esc(x.name)+'</span></div>').join('');
  $('renou-ar-status').textContent=visible.length?visible.length+' objeto(s) calculado(s) · orientación aproximada.':'Sin coincidencias calculadas en el campo visual. No significa que el cielo esté vacío.';
 }
 async function startCamera(){
@@ -132,7 +136,8 @@ async function startCamera(){
   const c={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920,max:1920},height:{ideal:1080,max:1920},frameRate:{ideal:30,max:30}}};
   let stream;try{stream=await navigator.mediaDevices.getUserMedia(c);}catch(_){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});}
   state.stream=stream;video.srcObject=stream;video.muted=true;video.playsInline=true;await video.play();
-  placeholder.hidden=true;$('renou-ar-camera-toggle').textContent='APAGAR VISOR';$('renou-ar-camera-toggle').classList.add('camera-on');
+  placeholder.hidden=true;placeholder.classList.add('is-hidden');
+  stream.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{placeholder.hidden=false;placeholder.classList.remove('is-hidden');}));$('renou-ar-camera-toggle').textContent='APAGAR VISOR';$('renou-ar-camera-toggle').classList.add('camera-on');
   if(!state.timer)state.timer=window.setInterval(()=>{if(document.visibilityState==='visible')render();},800);
   render();
  }catch(e){$('renou-ar-status').textContent='No se pudo iniciar la cámara: '+e.message;}
@@ -140,11 +145,11 @@ async function startCamera(){
 function stopCamera(){
  if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
  const video=$('renou-ar-video');if(video){video.pause();video.srcObject=null;}
- $('renou-ar-placeholder').hidden=false;
+ $('renou-ar-placeholder').hidden=false;$('renou-ar-placeholder').classList.remove('is-hidden');
  const b=$('renou-ar-camera-toggle');if(b){b.textContent='ENCENDER VISOR';b.classList.remove('camera-on');}
  const layer=$('renou-ar-layer');if(layer)layer.replaceChildren();
 }
-function stop(){stopCamera();if(state.timer){clearInterval(state.timer);state.timer=null;}if(state.watchId!==null){navigator.geolocation.clearWatch(state.watchId);state.watchId=null;}window.removeEventListener('deviceorientation',onOrientation,true);window.removeEventListener('deviceorientationabsolute',absoluteHandler,true);state.calibrated=false;state.gps=null;state.heading=null;state.elevation=null;state.source='Sin sensor';updateReadouts();if($('renou-ar-view'))$('renou-ar-view').hidden=true;if($('renou-ar-calibration'))$('renou-ar-calibration').hidden=false;}
+function stop(){stopCamera();if(state.timer){clearInterval(state.timer);state.timer=null;}if(state.watchId!==null){navigator.geolocation.clearWatch(state.watchId);state.watchId=null;}window.removeEventListener('deviceorientation',onOrientation,true);window.removeEventListener('deviceorientationabsolute',absoluteHandler,true);state.calibrated=false;state.gps=null;state.heading=null;state.elevation=null;state.rawHeading=null;state.rawElevation=null;state.source='Sin sensor';updateReadouts();if($('renou-ar-view'))$('renou-ar-view').hidden=true;if($('renou-ar-calibration'))$('renou-ar-calibration').hidden=false;}
 function recalibrate(){stop();state.calibrated=false;$('renou-ar-view').hidden=true;$('renou-ar-calibration').hidden=false;status('Recalibración solicitada. Confirmá nuevamente GPS y orientación.','warn');}
 function init(){
  if(!$('sec-renou-ar'))return;
