@@ -418,7 +418,7 @@ button{cursor:pointer;font-family:'Inter',sans-serif}
 .observatory-secondary{background:rgba(2,20,34,.72);border:1px solid #39FF14;color:#f4f7fb}
 .observatory-secondary span{font-size:27px}
 .observatory-hero-slogan{display:none}
-.observatory-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 16px;padding:0 0 0}
+.observatory-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0 0 16px;padding:0 0 0}
 .observatory-stat{min-height:88px;display:flex;align-items:center;gap:20px;padding:13px 26px;background:linear-gradient(120deg,rgba(3,42,65,.96),rgba(5,31,51,.98));border:1px solid rgba(75,185,222,.42);border-radius:17px;box-shadow:inset 0 0 22px rgba(28,130,170,.12)}
 .observatory-stat-icon{width:78px;text-align:center;color:#39FF14;font-size:55px;line-height:1}
 .observatory-stat-icon.pin{font-size:60px}
@@ -1432,6 +1432,10 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <span class="observatory-stat-icon report-stat-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M27 7H12a4 4 0 0 0-4 4v27a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4V20Z"/><path d="M27 7v13h13M16 29h16M16 36h10"/><path d="m30 27 7-7 4 4-7 7-6 2Z"/></svg></span>
       <div><strong class="open-label">REPORTAR</strong><span class="report-stat-caption">INGRESAR UN CASO</span></div><span class="observatory-stat-arrow" aria-hidden="true">›</span>
     </button>
+    <button type="button" class="observatory-stat report-stat locator-home-stat" onclick="goto('ubicador')" aria-label="Abrir Ubicador">
+      <span class="observatory-stat-icon report-stat-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="4"/><path d="M24 3v8M24 37v8M3 24h8M37 24h8M24 7l5 12-5-3-5 3Z"/></svg></span>
+      <div><strong class="open-label">UBICADOR</strong><span class="report-stat-caption">INSTRUMENTO DE CAMPO</span></div><span class="observatory-stat-arrow" aria-hidden="true">›</span>
+    </button>
   </div>
 
   <section id="renou-weather-widget" class="renou-weather" aria-labelledby="renou-weather-title">
@@ -1567,9 +1571,11 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div class="locator-actions">
         <button id="loc-start-sensors" class="locator-btn primary" type="button">ACTIVAR GPS Y ORIENTACIÓN</button>
         <button id="loc-start-gps" class="locator-btn" type="button">ACTUALIZAR GPS</button>
+        <button id="loc-calibrate" class="locator-btn" type="button">CALIBRAR BRÚJULA</button>
       </div>
       <div id="loc-gps-status" class="locator-status">GPS inactivo. Se solicitará permiso al iniciar.</div>
       <div id="loc-sensor-status" class="locator-status">Orientación inactiva. Algunos navegadores requieren autorización adicional.</div>
+      <div id="loc-calibration-status" class="locator-status warn">Calibración pendiente. Activá sensores, orientá el borde superior del teléfono hacia el norte y pulsá CALIBRAR BRÚJULA.</div>
     </div>
     <div id="loc-instrument-view">
       <div class="locator-grid">
@@ -1623,7 +1629,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <p class="locator-intro">Apuntá el teléfono hacia el fenómeno. En modo instrumento, mantené el borde superior del celular orientado hacia el objeto. En modo cámara, centrás el objeto en la retícula. Pulsá marcar para guardar una captura de los datos disponibles.</p>
       <div class="locator-actions">
         <button id="loc-mark" class="locator-btn primary" type="button">✚ MARCAR OBJETO</button>
-        <button id="loc-export" class="locator-btn" type="button">EXPORTAR MEDICIONES JSON</button>
+        <button id="loc-export" class="locator-btn" type="button">EXPORTAR MEDICIONES TXT</button>
         <button id="loc-clear" class="locator-btn" type="button">BORRAR MEDICIONES</button>
       </div>
       <div id="loc-save-status" class="locator-status">Las mediciones se conservan en el almacenamiento local de este navegador. No se envían automáticamente.</div>
