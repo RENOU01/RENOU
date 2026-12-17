@@ -1630,6 +1630,15 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
      <button id="loc-start-camera" class="locator-btn primary" type="button">ENCENDER CÁMARA</button>
     </div>
     <div id="loc-camera-status" class="locator-status"></div>
+    <div class="renou-ar-panel">
+     <div class="renou-ar-heading"><strong>RENOU AR · VISOR DEL CIELO</strong><span id="renou-ar-state">INACTIVO</span></div>
+     <div class="renou-ar-filters">
+      <label><input id="renou-ar-aircraft" type="checkbox" checked> <i class="aircraft"></i> Aeronaves</label>
+      <label><input id="renou-ar-satellites" type="checkbox" checked> <i class="satellite"></i> Satélites</label>
+      <label><input id="renou-ar-planets" type="checkbox" checked> <i class="planet"></i> Planetas</label>
+     </div>
+     <div id="renou-ar-status" class="renou-ar-status">Encendé la cámara y activá los sensores para ubicar objetos en el campo visual.</div>
+    </div>
     <div class="locator-record-controls">
      <button id="loc-record-start" class="locator-btn record" type="button" disabled>● GRABAR</button>
      <button id="loc-record-stop" class="locator-btn" type="button" disabled>■ DETENER</button>
@@ -5282,9 +5291,10 @@ window.addEventListener('load',()=>{
 });
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-locator.js?v=16"></script>
-<script src="renou-satellites.js?v=14"></script>
-<script src="renou-observatory.js?v=13"></script>
+<script src="renou-locator.js?v=17"></script>
+<script src="renou-satellites.js?v=15"></script>
+<script src="renou-observatory.js?v=14"></script>
+<script src="renou-ar.js?v=1"></script>
 <script src="renou-ai-panel.js?v=2"></script>
 <script src="renou-ai-chat.js"></script>
 </body>
