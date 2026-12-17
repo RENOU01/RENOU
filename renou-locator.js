@@ -99,7 +99,7 @@ function markObject(){
  const o=state.orientation,g=state.gps;
  if(!g){setStatus('loc-save-status','Primero obtené una ubicación GPS.','warn');return;}
  if(!o||!Number.isFinite(state.heading)){setStatus('loc-save-status','Todavía no hay orientación disponible. Activá los sensores.','warn');return;}
- const row={id:'LOC-'+Date.now(),timestamp:new Date().toISOString(),latitude:g.lat,longitude:g.lon,gps_accuracy_m:g.accuracy,altitude_m:g.altitude,azimuth_degrees:state.heading,elevation_degrees:state.elevation,orientation_source:state.orientationSource,orientation_absolute:o.absolute,mode:state.mode,device_screen_angle:state.screenAngle,beta:o.beta,gamma:o.gamma,alpha:o.alpha};
+ const row={id:'LOC-'+Date.now(),timestamp:new Date().toISOString(),latitude:g.lat,longitude:g.lon,gps_accuracy_m:g.accuracy,altitude_m:g.altitude,azimuth_degrees:state.heading,elevation_degrees:state.elevation,orientation_source:state.orientationSource,orientation_absolute:o.absolute,compass_calibrated:state.calibrated,calibration_offset_degrees:state.calibrationOffset,mode:state.mode,device_screen_angle:state.screenAngle,beta:o.beta,gamma:o.gamma,alpha:o.alpha};
  state.measurements.unshift(row);saveMeasurements();renderMeasurements();
  setStatus('loc-save-status','Medición guardada en este dispositivo. No se envió a RENOU.','good');
 }
@@ -123,6 +123,8 @@ function exportMeasurements(){
   lines.push('Fuente de orientación: '+(m.orientation_source||'No disponible'));
   lines.push('Modo: '+(m.mode||'—'));
   lines.push('Orientación absoluta: '+(m.orientation_absolute?'Sí':'No'));
+  lines.push('Calibración manual aplicada: '+(m.compass_calibrated?'Sí':'No'));
+  lines.push('Corrección de calibración: '+fmt(m.calibration_offset_degrees,1)+'°');
   lines.push('----------------------------------------');
  });
  const blob=new Blob([lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
