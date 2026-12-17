@@ -346,7 +346,7 @@ function init(){
  $('loc-start-sensors').addEventListener('click',()=>{startGps();requestOrientation();});
  $('loc-start-gps').addEventListener('click',startGps);
 
- $('loc-start-camera').addEventListener('click',()=>{if(state.stream){stopCamera();return;}if(!state.permission)requestOrientation();startCamera();});
+ $('loc-start-camera').addEventListener('click',()=>{if(state.stream){stopCamera();return;}startGps();if(!state.permission)requestOrientation();startCamera();});
  $('loc-record-start').addEventListener('click',startRecording);
  $('loc-record-stop').addEventListener('click',stopRecording);
  $('loc-recordings').addEventListener('click',e=>{const b=e.target.closest('[data-delete-recording]');if(b)deleteRecording(b.dataset.deleteRecording);});
@@ -357,6 +357,7 @@ function init(){
  $('loc-clear').addEventListener('click',clearMeasurements);
  loadSaved();loadRecordings();renderReadouts();smoothHeadingLoop();setMode('instrument');
 }
+window.renouLocatorState=state;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.addEventListener('pagehide',()=>{if(state.watchId!==null)navigator.geolocation.clearWatch(state.watchId);if(state.absoluteSensor){try{state.absoluteSensor.stop();}catch(e){}}if(state.headingFrame)cancelAnimationFrame(state.headingFrame);stopCamera();});
 })();
