@@ -1379,7 +1379,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 @media(max-width:760px){.observatory-stat.report-stat{min-height:78px;padding:10px 14px;gap:13px}.observatory-stat.report-stat .report-stat-icon{flex-basis:48px;width:48px;height:48px}.report-stat-icon svg{width:30px;height:30px}.observatory-stat.report-stat strong.open-label{font-size:20px}.observatory-stat.report-stat .report-stat-caption{font-size:10px}}
  .renou-map-legend-inline{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;overflow-x:auto;white-space:nowrap;padding:8px 10px;margin:6px 0 10px;background:rgba(4,17,30,.72);border:1px solid rgba(122,184,245,.28);border-radius:7px;color:#eaf4fb;font:10px/1.4 Arial,sans-serif;scrollbar-width:thin}.renou-map-legend-inline strong{font-size:10px;letter-spacing:.5px;color:#a9c7dc;flex:0 0 auto}.renou-map-legend-inline span{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}.renou-map-legend-inline i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 </style>
-<link rel="stylesheet" href="renou-satellites.css?v=7">
+<link rel="stylesheet" href="renou-satellites.css?v=8">
 <link rel="stylesheet" href="renou-observatory.css?v=5">
 <script type="module" src="renou-satellite-lib.js?v=4"></script>
 <link rel="stylesheet" href="./renou-locator.css?v=1">
@@ -1627,6 +1627,15 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
           <button id="loc-stop-camera" class="locator-btn" type="button">APAGAR CÁMARA</button>
         </div>
         <div id="loc-camera-status" class="locator-status">La cámara solo se activa cuando pulsás el botón.</div>
+        <div class="locator-record-controls">
+          <button id="loc-record-start" class="locator-btn record" type="button" disabled>● GRABAR VIDEO</button>
+          <button id="loc-record-stop" class="locator-btn" type="button" disabled>■ DETENER Y GUARDAR</button>
+        </div>
+        <div id="loc-record-status" class="locator-status">Activá la cámara para poder grabar. Los videos se guardan en este dispositivo.</div>
+        <div class="locator-card" style="margin:12px 0 0;padding:12px">
+          <h3>GRABACIONES LOCALES</h3>
+          <div id="loc-recordings"><div class="locator-note">Cargando grabaciones guardadas…</div></div>
+        </div>
         <p class="locator-note">La retícula señala el centro de la imagen. En esta primera versión, el rumbo corresponde a la orientación general del teléfono y todavía no está calibrado con precisión respecto del eje óptico de la cámara. No debe tomarse como azimut definitivo del centro de imagen; tampoco hay seguimiento visual ni reconocimiento automático del objeto.</p>
       </div>
     </div>
@@ -5285,8 +5294,8 @@ window.addEventListener('load',()=>{
 });
 window.addEventListener('load',initApp);
 </script>
-<script src="renou-locator.js?v=1"></script>
-<script src="renou-satellites.js?v=13"></script>
+<script src="renou-locator.js?v=2"></script>
+<script src="renou-satellites.js?v=14"></script>
 <script src="renou-observatory.js?v=13"></script>
 <script src="renou-ai-panel.js?v=2"></script>
 <script src="renou-ai-chat.js"></script>
