@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={watchId:null,stream:null,absoluteSensor:null,recorder:null,recordChunks:[],recordStartedAt:null,recordCanvas:null,recordFrame:null,recordMetadata:null,orientation:null,gps:null,measurements:[],recordings:[],mode:'instrument',permission:false,orientationSource:'No disponible',stopCameraAfterRecording:false,heading:null,targetHeading:null,displayHeading:null,headingFrame:null,rawHeading:null,calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
+const state={watchId:null,stream:null,absoluteSensor:null,recorder:null,recordChunks:[],recordStartedAt:null,recordCanvas:null,recordFrame:null,recordMetadata:null,orientation:null,gps:null,measurements:[],recordings:[],mode:'instrument',permission:false,orientationSource:'No disponible',stopCameraAfterRecording:false,heading:null,targetHeading:null,displayHeading:null,headingFrame:null,rawHeading:null,headingSamples:[],lastRenderedHeading:null,lastRenderedElevation:null,sensorStatus:'waiting',calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
 const STORE='renou_locator_measurements_v1';
 const VIDEO_DB='renou_locator_recordings_v1',VIDEO_STORE='recordings';
 function setStatus(id,msg,kind=''){const el=$(id);if(el){el.textContent=msg;el.className='locator-status'+(kind?' '+kind:'');}}
@@ -22,26 +22,36 @@ function gpsError(e){const m={1:'Permiso de ubicación denegado.',2:'No se pudo 
 function updateOrientation(e,absoluteEvent=false){
  state.orientation={alpha:e.alpha,beta:e.beta,gamma:e.gamma,absolute:!!e.absolute,webkitCompassHeading:Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:null};
  let heading=null,source='';
- // iOS Safari expone el rumbo magnético directamente en webkitCompassHeading.
+ // Priorizar el rumbo magnético nativo de iOS; en otros navegadores aceptar solo eventos absolutos.
  if(Number.isFinite(e.webkitCompassHeading)){heading=norm(e.webkitCompassHeading);source='Brújula magnética del dispositivo';}
- // En Android y otros navegadores solo aceptar rumbo cuando el sensor declara orientación absoluta.
- else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Brújula automática (sensor absoluto)';}
- // No convertir alpha relativo en azimut: no referencia el norte magnético.
- // Los eventos relativos no deben borrar un rumbo absoluto válido recibido previamente.
- if(Number.isFinite(heading)){state.rawHeading=norm(heading+state.screenAngle);state.targetHeading=state.rawHeading;state.orientationSource=source;}
- else if(!Number.isFinite(state.heading)){state.orientationSource='Esperando brújula absoluta';}
- let elev=null;
- if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
-   const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
-   elev=Math.atan2(Math.sin(b),Math.sqrt(Math.cos(b)*Math.cos(b)+Math.sin(g)*Math.sin(g)))*180/Math.PI;
-   if(elev>90)elev=180-elev;
-   if(elev< -90)elev=-180-elev;
-   elev=Math.max(-90,Math.min(90,elev));
+ else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Sensor absoluto del dispositivo';}
+ if(Number.isFinite(heading)){
+  const sample=norm(heading+state.screenAngle);
+  state.headingSamples.push(sample);if(state.headingSamples.length>11)state.headingSamples.shift();
+  // Media circular para reducir saltos alrededor de 0°/360°.
+  const sin=state.headingSamples.reduce((a,v)=>a+Math.sin(v*Math.PI/180),0);
+  const cos=state.headingSamples.reduce((a,v)=>a+Math.cos(v*Math.PI/180),0);
+  const average=norm(Math.atan2(sin,cos)*180/Math.PI);
+  if(!Number.isFinite(state.targetHeading))state.targetHeading=average;
+  else{
+   let delta=((average-state.targetHeading+540)%360)-180;
+   if(Math.abs(delta)>0.7)state.targetHeading=norm(state.targetHeading+delta*0.22);
+  }
+  state.rawHeading=sample;
+  if(state.orientationSource==='No disponible')state.orientationSource=source;
+  if(state.sensorStatus!=='connected'){
+   state.sensorStatus='connected';
+   setStatus('loc-sensor-status','Brújula conectada · lectura estabilizada.','good');
+  }
+ }else if(state.sensorStatus==='waiting'&&!Number.isFinite(state.heading)){
+  setStatus('loc-sensor-status','Esperando señal absoluta de brújula…','warn');
  }
- state.elevation=elev;
- renderReadouts();
- if(Number.isFinite(state.heading))setStatus('loc-sensor-status','Brújula automática activa. Norte detectado por el sensor del dispositivo.','good');
- else setStatus('loc-sensor-status','Esperando una lectura absoluta de la brújula.','warn');
+ if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
+  let elev=Math.atan2(Math.sin(b),Math.sqrt(Math.cos(b)*Math.cos(b)+Math.sin(g)*Math.sin(g)))*180/Math.PI;
+  if(elev>90)elev=180-elev;if(elev< -90)elev=-180-elev;
+  state.elevation=Math.max(-90,Math.min(90,elev));
+ }
 }
 function renderReadouts(){
  const h=state.heading,e=state.elevation;
@@ -49,21 +59,23 @@ function renderReadouts(){
  $('loc-direction').textContent=compassName(h);
  $('loc-elevation').textContent=Number.isFinite(e)?fmt(e,1)+'°':'—';
  const sourceEl=$('loc-sensor-source');if(sourceEl)sourceEl.textContent=state.orientationSource;
- const needle=$('loc-needle');if(needle)needle.style.transform='translate(-50%,-100%) rotate(0deg)';
  const dial=$('loc-compass-dial');if(dial&&Number.isFinite(h))dial.style.transform='rotate('+(-h)+'deg)';
- $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°  '+compassName(h):'AZ --';
- $('loc-hud-el').textContent=Number.isFinite(e)?'EL '+fmt(e,1)+'°':'EL --';
+ const az=$('loc-hud-az'),el=$('loc-hud-el');
+ if(az)az.textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°  '+compassName(h):'AZ --';
+ if(el)el.textContent=Number.isFinite(e)?'EL '+fmt(e,1)+'°':'EL --';
 }
 function absoluteOrientationHandler(e){updateOrientation(e,true);}
 function smoothHeadingLoop(){
+ let changed=false;
  if(Number.isFinite(state.targetHeading)){
   if(!Number.isFinite(state.displayHeading))state.displayHeading=state.targetHeading;
   let delta=((state.targetHeading-state.displayHeading+540)%360)-180;
-  if(Math.abs(delta)<0.35)delta=0;
-  state.displayHeading=norm(state.displayHeading+delta*0.14);
-  state.heading=state.displayHeading;
-  renderReadouts();
+  if(Math.abs(delta)<0.45)delta=0;
+  else state.displayHeading=norm(state.displayHeading+delta*0.075);
+  if(!Number.isFinite(state.heading)||Math.abs(((state.displayHeading-state.heading+540)%360)-180)>0.12){state.heading=state.displayHeading;changed=true;}
  }
+ if(Number.isFinite(state.elevation)&&(!Number.isFinite(state.lastRenderedElevation)||Math.abs(state.elevation-state.lastRenderedElevation)>0.15)){state.lastRenderedElevation=state.elevation;changed=true;}
+ if(changed)renderReadouts();
  state.headingFrame=requestAnimationFrame(smoothHeadingLoop);
 }
 async function requestOrientation(){
@@ -71,29 +83,16 @@ async function requestOrientation(){
   if(typeof DeviceOrientationEvent==='undefined'){setStatus('loc-sensor-status','Este navegador no ofrece sensores de orientación.','error');return;}
   if(typeof DeviceOrientationEvent.requestPermission==='function'){
    const permission=await DeviceOrientationEvent.requestPermission();
-   if(permission!=='granted'){setStatus('loc-sensor-status','No se concedió permiso para orientación.','error');return;}
+   if(permission!=='granted'){state.sensorStatus='denied';setStatus('loc-sensor-status','Permiso de orientación no concedido.','error');return;}
   }
   window.removeEventListener('deviceorientation',updateOrientation,true);
   window.removeEventListener('deviceorientationabsolute',absoluteOrientationHandler,true);
+  state.headingSamples=[];state.targetHeading=null;state.displayHeading=null;state.heading=null;state.lastRenderedHeading=null;
   window.addEventListener('deviceorientation',updateOrientation,true);
   window.addEventListener('deviceorientationabsolute',absoluteOrientationHandler,true);
-  state.permission=true;
-  if('AbsoluteOrientationSensor' in window){
-   try{
-    if(state.absoluteSensor){state.absoluteSensor.stop();state.absoluteSensor=null;}
-    const sensor=new AbsoluteOrientationSensor({frequency:30,referenceFrame:'device'});
-    sensor.addEventListener('reading',()=>{
-     const q=sensor.quaternion;if(!q||q.length!==4)return;
-     const [x,y,z,w]=q;
-     const yaw=norm(Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))*180/Math.PI);
-     state.rawHeading=norm(yaw+state.screenAngle);state.targetHeading=state.rawHeading;state.orientationSource='Sensor absoluto del dispositivo';
-     setStatus('loc-sensor-status','Brújula activa.','good');
-    });
-    sensor.start();state.absoluteSensor=sensor;
-   }catch(sensorError){}
-  }
-  setStatus('loc-sensor-status','Esperando datos de orientación…','warn');
- }catch(err){setStatus('loc-sensor-status','No fue posible activar la orientación: '+err.message,'error');}
+  state.permission=true;state.sensorStatus='waiting';
+  setStatus('loc-sensor-status','Esperando señal absoluta de brújula…','warn');
+ }catch(err){state.sensorStatus='error';setStatus('loc-sensor-status','No fue posible activar la orientación: '+err.message,'error');}
 }
 
 function startGps(){
