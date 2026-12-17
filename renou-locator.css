@@ -63,3 +63,38 @@
 .locator-camera{height:auto;min-height:250px;aspect-ratio:4/3;}
 .locator-camera video{display:block;width:100%;height:100%;min-height:250px;object-fit:cover;background:#050b12;}
 .locator-camera[hidden],#loc-camera-view[hidden]{display:none!important;}
+
+/* UBICADOR — interfaz compacta y brújula renovada */
+.locator-shell{max-width:900px;padding:14px 12px 80px}
+.locator-intro{display:none}
+.locator-quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.locator-quick-actions .locator-btn{flex:1}
+#sec-ubicador .locator-card{border-radius:16px;background:linear-gradient(145deg,#10283d,#081725);border:1px solid rgba(76,207,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+#sec-ubicador .locator-card h3{color:#8bdfff}
+#sec-ubicador .locator-modebar{margin:12px 0}
+#sec-ubicador .locator-mode{border-radius:12px;padding:14px;font-size:11px}
+#sec-ubicador .locator-mode.active{background:linear-gradient(135deg,rgba(57,255,20,.2),rgba(20,170,220,.16));border-color:#56d8ff;color:#e9fbff}
+#sec-ubicador .locator-compass-card{padding:18px 12px 16px}
+#sec-ubicador .locator-compass-wrap{padding:12px 8px 20px}
+#sec-ubicador .locator-compass{width:min(76vw,320px);border:0;background:radial-gradient(circle at center,#102d43 0 54%,#0b1d2d 55% 68%,#173c54 69% 70%,#081725 71% 100%);box-shadow:0 0 0 1px rgba(110,220,255,.35),0 0 35px rgba(30,180,230,.13),inset 0 0 25px rgba(0,0,0,.7)}
+#sec-ubicador .locator-compass:before{inset:5%;width:auto;height:auto;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(170,225,245,.65) 0deg 1deg,transparent 1deg 5deg);mask:radial-gradient(circle,transparent 0 69%,#000 70% 71%,transparent 72%)}
+#sec-ubicador .locator-compass:after{display:none}
+#sec-ubicador .locator-compass-label{font-size:13px;font-weight:800;text-shadow:0 0 8px #000}
+#sec-ubicador .locator-compass-label.n{color:#ff6370;top:7%}
+#sec-ubicador .locator-compass-label.e{right:7%}
+#sec-ubicador .locator-compass-label.s{bottom:7%}
+#sec-ubicador .locator-compass-label.w{left:7%}
+#sec-ubicador .locator-needle{height:43%;width:5px;background:linear-gradient(to top,#50dfff 0 48%,#ff5368 49% 100%);filter:drop-shadow(0 0 7px rgba(60,210,255,.8))}
+#sec-ubicador .locator-needle:after{width:15px;height:15px;background:#eafaff;border:2px solid #50dfff;bottom:-9px}
+#sec-ubicador .locator-center{width:13px;height:13px;background:#eafaff;border:3px solid #50dfff}
+#sec-ubicador .locator-readouts{gap:8px}
+#sec-ubicador .locator-readout{border-radius:11px;background:rgba(1,10,18,.68);border-color:rgba(100,210,255,.16)}
+#sec-ubicador .locator-readout strong{font-size:clamp(20px,5vw,29px)}
+#sec-ubicador .locator-btn{border-radius:10px;min-height:42px}
+#sec-ubicador .locator-status:empty{display:none}
+#sec-ubicador .locator-note{display:none}
+#sec-ubicador .locator-camera{aspect-ratio:16/9;min-height:210px}
+#sec-ubicador .locator-camera video{object-fit:contain}
+#sec-ubicador .locator-camera-hud{font-size:12px;font-weight:800}
+#sec-ubicador .locator-camera-bottom{font:800 12px Orbitron,monospace;letter-spacing:2px}
+@media(max-width:420px){#sec-ubicador .locator-compass{width:min(82vw,300px)}#sec-ubicador .locator-card{padding:12px}}
