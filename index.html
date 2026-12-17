@@ -1296,6 +1296,19 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 }
 
 
+.renou-collapse{border:1px solid rgba(57,255,20,.2);border-radius:7px;background:rgba(13,31,48,.38);margin:10px 0;overflow:hidden}
+.renou-collapse>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;cursor:pointer;color:#dceaf5;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.renou-collapse>summary::-webkit-details-marker{display:none}
+.renou-collapse>summary:hover{background:rgba(57,255,20,.05);color:#39FF14}
+.renou-collapse-arrow{color:#39FF14;font-size:18px;line-height:1;transition:transform .2s}
+.renou-collapse[open]>summary .renou-collapse-arrow{transform:rotate(180deg)}
+.renou-weather-collapse{border:0;background:transparent;margin:0}
+.renou-weather-collapse>summary{padding:0 0 4px}
+.renou-weather-collapse>summary .renou-weather-title{margin:0}
+.renou-weather-collapse[open]>summary{margin-bottom:12px}
+.renou-data-collapse{margin:10px 0}
+.renou-data-collapse .renou-ob-list,.renou-data-collapse .renou-sat-list{margin:0}
+
 /* WIDGET METEOROLÓGICO RENOU */
 .renou-weather{margin:1.25rem 1.5rem 1.5rem;padding:1.2rem;background:linear-gradient(135deg,#16314A,#10283D);border:1px solid rgba(57,255,20,.22);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .renou-weather-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:1rem}
@@ -1445,8 +1458,9 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
   </div>
 
   <section id="renou-weather-widget" class="renou-weather" aria-labelledby="renou-weather-title">
-    <div class="renou-weather-head">
-      <h2 id="renou-weather-title" class="renou-weather-title">☼ Clima en Uruguay</h2>
+    <details class="renou-collapse renou-weather-collapse">
+      <summary><h2 id="renou-weather-title" class="renou-weather-title">☼ Clima en Uruguay</h2><span class="renou-collapse-arrow" aria-hidden="true">⌄</span></summary>
+      <div class="renou-weather-head">
       <div class="renou-weather-controls">
         <label for="renou-weather-dept" class="sr-only">Departamento</label>
         <select id="renou-weather-dept" aria-label="Seleccionar departamento">
@@ -1471,7 +1485,9 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
         <div class="renou-weather-metric"><span>Prob. de lluvia hoy</span><strong id="renou-weather-rain-prob">-- %</strong></div>
       </div>
     </div>
-    <div class="renou-weather-foot"><span id="renou-weather-status" role="status" aria-live="polite">Datos meteorológicos en carga…</span><span>Fuente: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Pronóstico referencial</span></div>
+      <div class="renou-weather-foot"><span id="renou-weather-status" role="status" aria-live="polite">Datos meteorológicos en carga…</span><span>Fuente: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Pronóstico referencial</span></div>
+      </div>
+    </details>
   </section>
 
   <section id="renou-satellites" class="renou-satellites" aria-labelledby="renou-sat-title">
@@ -1492,9 +1508,10 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     <div class="renou-sat-layout">
       <div><div id="renou-sat-map" role="img" aria-label="Mapa con la posición calculada de satélites activos sobre Uruguay y la región"></div><div id="renou-sat-legend" class="renou-map-legend-inline" aria-label="Leyenda de satélites"></div>
         </div>
-      <div id="renou-sat-list" class="renou-sat-list" aria-live="polite"><div class="renou-sat-empty">Cargando catálogo orbital…</div></div>
+      <details class="renou-collapse renou-data-collapse"><summary><span>Listado de satélites</span><span class="renou-collapse-arrow" aria-hidden="true">⌄</span></summary>
+        <div id="renou-sat-list" class="renou-sat-list" aria-live="polite"><div class="renou-sat-empty">Cargando catálogo orbital…</div></div>
+      </details>
     </div>
-    <p class="renou-sat-note">El mapa muestra la proyección terrestre de satélites activos de Starlink, la ISS y otras misiones. La opción “Visibles a simple vista” es una estimación geométrica: exige cielo suficientemente oscuro, satélite iluminado por el Sol y elevación mínima de 10°. No estima magnitud aparente ni contaminación lumínica, por lo que no garantiza que el objeto pueda verse. Las posiciones son estimaciones orbitales SGP4, no telemetría GPS.</p>
     <div class="renou-sat-foot"><span id="renou-sat-status" role="status" aria-live="polite">Preparando cálculo orbital…</span><span>Órbitas: <a href="https://celestrak.org/" target="_blank" rel="noopener noreferrer">CelesTrak</a> · Propagación SGP4</span></div>
   </section>
 
@@ -1507,7 +1524,9 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div class="renou-ob-panel"><h3>TRÁFICO AÉREO ADS-B EN TIEMPO REAL</h3>
         <div id="renou-aircraft-map" class="renou-ob-map" role="img" aria-label="Mapa de aeronaves detectadas por ADS-B"></div><div id="renou-aircraft-legend" class="renou-map-legend-inline" aria-label="Leyenda de aeronaves"></div>
         <div id="renou-aircraft-count" class="renou-ob-status">Consultando aeronaves…</div>
-        <div id="renou-aircraft-list" class="renou-ob-list"><div class="renou-ob-empty">Cargando datos…</div></div>
+        <details class="renou-collapse renou-data-collapse"><summary><span>Listado de tráfico aéreo</span><span class="renou-collapse-arrow" aria-hidden="true">⌄</span></summary>
+          <div id="renou-aircraft-list" class="renou-ob-list"><div class="renou-ob-empty">Cargando datos…</div></div>
+        </details>
         <div class="renou-ob-controls" style="margin-top:10px"><button type="button" id="renou-aircraft-refresh">Actualizar aeronaves</button></div>
         <p id="renou-aircraft-status" class="renou-ob-status" role="status" aria-live="polite">Datos ADS-B en carga…</p>
         <p class="renou-ob-note">Solo muestra aeronaves que transmiten y son recibidas por OpenSky. La cobertura puede ser incompleta. Es información actual, no reconstruye vuelos de fechas pasadas.</p>
