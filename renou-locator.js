@@ -51,7 +51,8 @@ function renderReadouts(){
  $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°':'AZ --';
  $('loc-hud-el').textContent=Number.isFinite(e)?'EL '+fmt(e,0)+'°':'EL --';
 }
-function absoluteOrientationHandler(e){updateOrientation(e,true);}\nasync function requestOrientation(){
+function absoluteOrientationHandler(e){updateOrientation(e,true);}
+async function requestOrientation(){
  try{
   if(typeof DeviceOrientationEvent==='undefined'){setStatus('loc-sensor-status','Este navegador no ofrece sensores de orientación.','error');return;}
   if(typeof DeviceOrientationEvent.requestPermission==='function'){
