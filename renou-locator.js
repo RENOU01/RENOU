@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={watchId:null,stream:null,orientation:null,gps:null,measurements:[],mode:'instrument',permission:false,orientationSource:'No disponible',heading:null,elevation:null,screenAngle:0};
+const state={watchId:null,stream:null,orientation:null,gps:null,measurements:[],mode:'instrument',permission:false,orientationSource:'No disponible',heading:null,rawHeading:null,calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
 const STORE='renou_locator_measurements_v1';
 function setStatus(id,msg,kind=''){const el=$(id);if(el){el.textContent=msg;el.className='locator-status'+(kind?' '+kind:'');}}
 function fmt(v,d=6){return Number.isFinite(v)?Number(v).toFixed(d):'—';}
@@ -24,7 +24,7 @@ function updateOrientation(e){
  if(Number.isFinite(e.webkitCompassHeading)){heading=norm(e.webkitCompassHeading);source='Brújula del dispositivo';}
  else if(e.absolute&&Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Orientación absoluta estimada';}
  else if(Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Orientación relativa (no calibrada)';}
- state.heading=heading;state.orientationSource=source||'No disponible';
+ state.rawHeading=heading;state.heading=Number.isFinite(heading)?norm(heading+state.calibrationOffset):null;state.orientationSource=source||'No disponible';
  // Inclinación aproximada del eje superior del teléfono; no equivale a medición óptica del objeto.
  let elev=null;
  if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
@@ -46,7 +46,7 @@ function renderReadouts(){
  $('loc-needle').style.transform='translate(-50%,-100%) rotate('+(Number.isFinite(h)?h:0)+'deg)';
  $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°':'AZ --';
  $('loc-hud-el').textContent=Number.isFinite(e)?'EL '+fmt(e,0)+'°':'EL --';
- const quality=state.orientation&&state.orientation.absolute?'Orientación absoluta disponible':(state.orientation&&Number.isFinite(state.orientation.webkitCompassHeading)?'Brújula disponible':'Orientación aproximada; calibración no confirmada');
+ const quality=state.calibrated?'Calibración manual aplicada':(state.orientation&&state.orientation.absolute?'Orientación absoluta disponible':(state.orientation&&Number.isFinite(state.orientation.webkitCompassHeading)?'Brújula disponible':'Orientación aproximada; calibración no confirmada'));
  setStatus('loc-sensor-status',quality+' · '+state.orientationSource, state.orientation&&state.orientation.absolute?'good':'warn');
 }
 async function requestOrientation(){
@@ -61,6 +61,12 @@ async function requestOrientation(){
   state.permission=true;
   setStatus('loc-sensor-status','Esperando datos de orientación…','warn');
  }catch(err){setStatus('loc-sensor-status','No fue posible activar la orientación: '+err.message,'error');}
+}
+function calibrateCompass(){
+ if(!Number.isFinite(state.rawHeading)){setStatus('loc-calibration-status','Primero activá los sensores y esperá una lectura de rumbo.','warn');return;}
+ if(!confirm('Apuntá el BORDE SUPERIOR del teléfono exactamente hacia el NORTE y mantenelo estable. ¿Aplicar calibración ahora?'))return;
+ state.calibrationOffset=norm(360-state.rawHeading);state.calibrated=true;state.heading=0;
+ renderReadouts();setStatus('loc-calibration-status','Calibración aplicada. El norte queda fijado en 000°. Si cambiás de teléfono o posición de uso, repetí la calibración.','good');
 }
 function startGps(){
  if(!('geolocation' in navigator)){setStatus('loc-gps-status','Este navegador no admite geolocalización.','error');return;}
@@ -104,10 +110,24 @@ function renderMeasurements(){
 }
 function exportMeasurements(){
  if(!state.measurements.length){setStatus('loc-save-status','No hay mediciones para exportar.','warn');return;}
- const data={source:'RENOU UBICADOR',exported_at:new Date().toISOString(),measurements:state.measurements};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='renou-mediciones-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
- setStatus('loc-save-status','Archivo JSON preparado.','good');
+ const lines=['RENOU — UBICADOR','Fecha de exportación: '+new Date().toLocaleString('es-UY'),'Cantidad de mediciones: '+state.measurements.length,'','========================================'];
+ state.measurements.forEach((m,i)=>{
+  lines.push('MEDICIÓN '+String(i+1).padStart(2,'0')+' — '+new Date(m.timestamp).toLocaleString('es-UY'));
+  lines.push('Identificador: '+(m.id||'—'));
+  lines.push('Latitud: '+fmt(m.latitude,6)+'°');
+  lines.push('Longitud: '+fmt(m.longitude,6)+'°');
+  lines.push('Precisión GPS: '+(Number.isFinite(m.gps_accuracy_m)?'± '+Math.round(m.gps_accuracy_m)+' m':'No disponible'));
+  lines.push('Altitud: '+(Number.isFinite(m.altitude_m)?fmt(m.altitude_m,1)+' m':'No disponible'));
+  lines.push('Azimut: '+fmt(m.azimuth_degrees,1)+'°');
+  lines.push('Elevación: '+fmt(m.elevation_degrees,1)+'°');
+  lines.push('Fuente de orientación: '+(m.orientation_source||'No disponible'));
+  lines.push('Modo: '+(m.mode||'—'));
+  lines.push('Orientación absoluta: '+(m.orientation_absolute?'Sí':'No'));
+  lines.push('----------------------------------------');
+ });
+ const blob=new Blob([lines.join('\\r\\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='renou-mediciones-'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(url);
+ setStatus('loc-save-status','Archivo TXT preparado.','good');
 }
 function clearMeasurements(){
  if(!state.measurements.length)return;
@@ -127,6 +147,7 @@ function init(){
  updateScreen();window.addEventListener('orientationchange',updateScreen);
  $('loc-start-sensors').addEventListener('click',()=>{startGps();requestOrientation();});
  $('loc-start-gps').addEventListener('click',startGps);
+ $('loc-calibrate').addEventListener('click',calibrateCompass);
  $('loc-start-camera').addEventListener('click',async()=>{if(!state.permission)await requestOrientation();await startCamera();});
  $('loc-stop-camera').addEventListener('click',stopCamera);
  $('loc-mode-instrument').addEventListener('click',()=>setMode('instrument'));
