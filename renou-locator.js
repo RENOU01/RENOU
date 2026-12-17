@@ -164,6 +164,26 @@ function drawRecordingFrame(video,canvas,ctx){
  ctx.font='600 '+font+'px Arial, sans-serif';ctx.textBaseline='top';
  rows.forEach((row,i)=>{ctx.fillStyle=i===0?'#78e5ff':'#ffffff';ctx.fillText(row,pad,canvas.height-height+pad+i*line,canvas.width-pad*2);});
  ctx.restore();
+ // Marca de agua RENOU fija en la esquina superior derecha del video.
+ ctx.save();
+ const brand='RENOU';
+ const brandFont=Math.max(18,24*scale);
+ ctx.font='700 '+brandFont+'px Arial, sans-serif';
+ const brandPad=12*scale, brandW=ctx.measureText(brand).width+brandPad*2, brandH=brandFont+brandPad*1.35;
+ const bx=canvas.width-brandW-pad, by=pad;
+ ctx.fillStyle='rgba(0,12,24,0.72)';
+ ctx.strokeStyle='rgba(120,229,255,0.95)';
+ ctx.lineWidth=Math.max(1,2*scale);
+ const radius=7*scale;
+ ctx.beginPath();
+ ctx.moveTo(bx+radius,by);ctx.lineTo(bx+brandW-radius,by);ctx.quadraticCurveTo(bx+brandW,by,bx+brandW,by+radius);
+ ctx.lineTo(bx+brandW,by+brandH-radius);ctx.quadraticCurveTo(bx+brandW,by+brandH,bx+brandW-radius,by+brandH);
+ ctx.lineTo(bx+radius,by+brandH);ctx.quadraticCurveTo(bx,by+brandH,bx,by+brandH-radius);
+ ctx.lineTo(bx,by+radius);ctx.quadraticCurveTo(bx,by,bx+radius,by);ctx.closePath();
+ ctx.fill();ctx.stroke();
+ ctx.fillStyle='#78e5ff';ctx.textBaseline='middle';ctx.textAlign='center';
+ ctx.fillText(brand,bx+brandW/2,by+brandH/2);
+ ctx.restore();
 }
 async function startRecording(){
  if(!state.stream){setStatus('loc-record-status','Primero activá la cámara.','warn');return;}
