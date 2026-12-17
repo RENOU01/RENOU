@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={watchId:null,stream:null,absoluteSensor:null,recorder:null,recordChunks:[],recordStartedAt:null,recordCanvas:null,recordFrame:null,recordMetadata:null,orientation:null,gps:null,measurements:[],recordings:[],mode:'instrument',permission:false,orientationSource:'No disponible',stopCameraAfterRecording:false,heading:null,rawHeading:null,calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
+const state={watchId:null,stream:null,absoluteSensor:null,recorder:null,recordChunks:[],recordStartedAt:null,recordCanvas:null,recordFrame:null,recordMetadata:null,orientation:null,gps:null,measurements:[],recordings:[],mode:'instrument',permission:false,orientationSource:'No disponible',stopCameraAfterRecording:false,heading:null,targetHeading:null,displayHeading:null,headingFrame:null,rawHeading:null,calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
 const STORE='renou_locator_measurements_v1';
 const VIDEO_DB='renou_locator_recordings_v1',VIDEO_STORE='recordings';
 function setStatus(id,msg,kind=''){const el=$(id);if(el){el.textContent=msg;el.className='locator-status'+(kind?' '+kind:'');}}
@@ -28,7 +28,7 @@ function updateOrientation(e,absoluteEvent=false){
  else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Brújula automática (sensor absoluto)';}
  // No convertir alpha relativo en azimut: no referencia el norte magnético.
  // Los eventos relativos no deben borrar un rumbo absoluto válido recibido previamente.
- if(Number.isFinite(heading)){state.rawHeading=heading;state.heading=norm(heading+state.screenAngle);state.orientationSource=source;}
+ if(Number.isFinite(heading)){state.rawHeading=norm(heading+state.screenAngle);state.targetHeading=state.rawHeading;state.orientationSource=source;}
  else if(!Number.isFinite(state.heading)){state.orientationSource='Esperando brújula absoluta';}
  let elev=null;
  if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
@@ -49,12 +49,23 @@ function renderReadouts(){
  $('loc-direction').textContent=compassName(h);
  $('loc-elevation').textContent=Number.isFinite(e)?fmt(e,1)+'°':'—';
  $('loc-sensor-source').textContent=state.orientationSource;
- $('loc-needle').style.transform='translate(-50%,-100%) rotate('+(Number.isFinite(h)?h:0)+'deg)';
- const dial=$('loc-compass-dial');if(dial)dial.style.transform='rotate('+(Number.isFinite(h)?-h:0)+'deg)';
+ const needle=$('loc-needle');if(needle)needle.style.transform='translate(-50%,-100%) rotate(0deg)';
+ const dial=$('loc-compass-dial');if(dial&&Number.isFinite(h))dial.style.transform='rotate('+(-h)+'deg)';
  $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°  '+compassName(h):'AZ --';
  $('loc-hud-el').textContent=Number.isFinite(e)?'EL '+fmt(e,1)+'°':'EL --';
 }
 function absoluteOrientationHandler(e){updateOrientation(e,true);}
+function smoothHeadingLoop(){
+ if(Number.isFinite(state.targetHeading)){
+  if(!Number.isFinite(state.displayHeading))state.displayHeading=state.targetHeading;
+  let delta=((state.targetHeading-state.displayHeading+540)%360)-180;
+  if(Math.abs(delta)<0.35)delta=0;
+  state.displayHeading=norm(state.displayHeading+delta*0.14);
+  state.heading=state.displayHeading;
+  renderReadouts();
+ }
+ state.headingFrame=requestAnimationFrame(smoothHeadingLoop);
+}
 async function requestOrientation(){
  try{
   if(typeof DeviceOrientationEvent==='undefined'){setStatus('loc-sensor-status','Este navegador no ofrece sensores de orientación.','error');return;}
@@ -75,8 +86,8 @@ async function requestOrientation(){
      const q=sensor.quaternion;if(!q||q.length!==4)return;
      const [x,y,z,w]=q;
      const yaw=norm(Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))*180/Math.PI);
-     state.heading=norm(yaw+state.screenAngle);state.rawHeading=state.heading;state.orientationSource='Sensor absoluto del dispositivo';
-     renderReadouts();setStatus('loc-sensor-status','Brújula activa.','good');
+     state.rawHeading=norm(yaw+state.screenAngle);state.targetHeading=state.rawHeading;state.orientationSource='Sensor absoluto del dispositivo';
+     setStatus('loc-sensor-status','Brújula activa.','good');
     });
     sensor.start();state.absoluteSensor=sensor;
    }catch(sensorError){}
@@ -177,10 +188,10 @@ function drawRenouOverlay(ctx,w,h){
  const now=new Date(),date=now.toLocaleDateString('es-UY'),time=now.toLocaleTimeString('es-UY');
  const gps=state.gps,az=Number.isFinite(state.heading)?Math.round(state.heading)+'°':'--',dir=compassName(state.heading),el=Number.isFinite(state.elevation)?state.elevation.toFixed(1)+'°':'--';
  const coords=gps?fmt(gps.lat,6)+' , '+fmt(gps.lon,6):'GPS NO DISPONIBLE';
- ctx.save();ctx.fillStyle='rgba(3,12,22,.82)';ctx.fillRect(0,0,w,190*unit);
- ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#39ff14';ctx.font='700 '+(42*unit)+'px Arial,sans-serif';ctx.fillText('RENOU',left,42*unit);
- ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='600 '+(25*unit)+'px Arial,sans-serif';ctx.fillText(date+'  '+time,w-left,42*unit);
- ctx.textAlign='left';ctx.font='600 '+(28*unit)+'px Arial,sans-serif';ctx.fillText('AZIMUT '+az+'  '+dir+'     ELEVACIÓN '+el,left,94*unit);
+ ctx.save();ctx.fillStyle='rgba(3,12,22,.82)';ctx.fillRect(0,0,w,228*unit);
+ ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#39ff14';ctx.font='700 '+(50.4*unit)+'px Arial,sans-serif';ctx.fillText('RENOU',left,42*unit);
+ ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='600 '+(30*unit)+'px Arial,sans-serif';ctx.fillText(date+'  '+time,w-left,42*unit);
+ ctx.textAlign='left';ctx.font='600 '+(33.6*unit)+'px Arial,sans-serif';ctx.fillText('AZIMUT '+az+'  '+dir+'     ELEVACIÓN '+el,left,94*unit);
  ctx.font='500 '+(25*unit)+'px Arial,sans-serif';ctx.fillText('GPS  '+coords,left,148*unit);
  ctx.restore();
 }
@@ -220,6 +231,9 @@ async function startRecording(){
    if(state.recordCanvasStream)state.recordCanvasStream.getTracks().forEach(t=>t.stop());state.recordCanvasStream=null;state.recordCanvas=null;
    const mime=recorder.mimeType||'video/webm',blob=new Blob(state.recordChunks,{type:mime}),timestamp=new Date(state.recordStartedAt||Date.now()).toISOString();
    state.recordChunks=[];state.recorder=null;
+   const startButton=$('loc-record-start'),stopButton=$('loc-record-stop');
+   if(startButton)startButton.disabled=!(state.stream&&state.stream.getVideoTracks().some(t=>t.readyState==='live'));
+   if(stopButton)stopButton.disabled=true;
    if(!blob.size)setStatus('loc-record-status','No se generaron fotogramas.','error');
    else{
     const ext=mime.includes('mp4')?'mp4':'webm',id='VID-'+Date.now(),filename='renou-'+id.toLowerCase()+'.'+ext;
@@ -318,8 +332,8 @@ function init(){
  $('loc-mark').addEventListener('click',markObject);
  $('loc-export').addEventListener('click',exportMeasurements);
  $('loc-clear').addEventListener('click',clearMeasurements);
- loadSaved();loadRecordings();renderReadouts();setMode('instrument');
+ loadSaved();loadRecordings();renderReadouts();smoothHeadingLoop();setMode('instrument');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.addEventListener('pagehide',()=>{if(state.watchId!==null)navigator.geolocation.clearWatch(state.watchId);if(state.absoluteSensor){try{state.absoluteSensor.stop();}catch(e){}}stopCamera();});
+window.addEventListener('pagehide',()=>{if(state.watchId!==null)navigator.geolocation.clearWatch(state.watchId);if(state.absoluteSensor){try{state.absoluteSensor.stop();}catch(e){}}if(state.headingFrame)cancelAnimationFrame(state.headingFrame);stopCamera();});
 })();
