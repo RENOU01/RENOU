@@ -126,13 +126,16 @@ async function startCamera(){
   placeholder.style.display='none';
   $('loc-record-start').disabled=false;$('loc-record-stop').disabled=true;
   const w=settings.width||video.videoWidth,h=settings.height||video.videoHeight,f=settings.frameRate||'variable';
-  setStatus('loc-camera-status','Cámara activa · '+w+' × '+h+' px · '+(typeof f==='number'?f.toFixed(0)+' fps':f)+'. Límite de captura: Full HD / 24 fps.','good');
+  const toggle=$('loc-start-camera');if(toggle){toggle.textContent='APAGAR CÁMARA';toggle.classList.remove('primary');toggle.classList.add('camera-on');}
+  track.onended=()=>{if(state.stream&&state.stream.getVideoTracks().every(t=>t.readyState!=='live')){state.stream=null;resetCameraButton();}};
+  setStatus('loc-camera-status','Cámara activa · '+w+' × '+h+' px · '+(typeof f==='number'?f.toFixed(0)+' fps':f)+'.','good');
  }catch(err){
   if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
-  video.srcObject=null;
+  video.srcObject=null;resetCameraButton();
   setStatus('loc-camera-status','No se pudo iniciar la cámara: '+(err.name==='NotAllowedError'?'permiso denegado. Habilitá Cámara para este sitio.':err.name==='NotFoundError'?'no se encontró una cámara disponible.':err.message),'error');
  }
 }
+function resetCameraButton(){const b=$('loc-start-camera');if(b){b.textContent='ENCENDER CÁMARA';b.classList.remove('camera-on');b.classList.add('primary');}}
 function stopCamera(){
  if(state.recorder&&state.recorder.state!=='inactive'){
   state.stopCameraAfterRecording=true;
@@ -143,6 +146,7 @@ function stopCamera(){
  const recStart=$('loc-record-start'),recStop=$('loc-record-stop');if(recStart)recStart.disabled=true;if(recStop)recStop.disabled=true;
  const v=$('loc-video');if(v){v.pause();v.srcObject=null;}
  const p=$('loc-camera-placeholder');if(p)p.style.display='grid';
+ resetCameraButton();
  setStatus('loc-camera-status','Cámara apagada.','');
 }
 function openVideoDB(){
@@ -188,21 +192,25 @@ function drawRenouOverlay(ctx,w,h){
  const gps=state.gps,az=Number.isFinite(state.heading)?Math.round(state.heading)+'°':'NO DISPONIBLE';
  const dir=compassName(state.heading),el=Number.isFinite(state.elevation)?state.elevation.toFixed(1)+'°':'NO DISPONIBLE';
  const lat=gps?fmt(gps.lat,6)+'°':'NO DISPONIBLE',lon=gps?fmt(gps.lon,6)+'°':'NO DISPONIBLE';
- const headerH=(portrait?215:155)*unit;
+ const headerH=(portrait?160:155)*unit;
  ctx.save();ctx.fillStyle='rgba(3,12,22,.84)';ctx.fillRect(0,0,w,headerH);
  ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#39ff14';
  ctx.font='700 '+(portrait?36:33)*unit+'px Arial,sans-serif';ctx.fillText('RENOU',left,(portrait?34:38)*unit);
  ctx.fillStyle='#fff';ctx.font='600 '+(portrait?20:19)*unit+'px Arial,sans-serif';
- if(portrait){ctx.fillText(date+'  '+time,left,66*unit);}
- else{ctx.textAlign='right';ctx.fillText(date+'  '+time,w-left,38*unit);ctx.textAlign='left';}
+ ctx.textAlign='right';ctx.fillText(date+'  '+time,w-left,(portrait?34:38)*unit);ctx.textAlign='left';
  ctx.fillStyle='#fff';ctx.font='700 '+(portrait?24:22)*unit+'px Arial,sans-serif';
- ctx.fillText('AZIMUT  '+az+'  '+dir,left,(portrait?109:79)*unit);
- ctx.font='600 '+(portrait?21:20)*unit+'px Arial,sans-serif';
- ctx.fillText('ELEVACIÓN  '+el,left,(portrait?143:110)*unit);
- ctx.font='600 '+(portrait?19:18)*unit+'px Arial,sans-serif';
- ctx.fillText('LATITUD  '+lat,left,(portrait?175:135)*unit);
- if(portrait){ctx.fillText('LONGITUD  '+lon,left,202*unit);}
- else{ctx.fillText('LONGITUD  '+lon,left+Math.min(w*.48,700*unit),135*unit);}
+ if(portrait){
+  ctx.fillText('AZ '+az+' '+dir,left,82*unit);
+  ctx.fillText('EL '+el,w*.52,82*unit);
+  ctx.font='600 19px Arial,sans-serif';
+  ctx.fillText('LAT '+lat,left,132*unit);
+  ctx.textAlign='right';ctx.fillText('LON '+lon,w-left,132*unit);
+ }else{
+  ctx.fillText('AZIMUT '+az+' '+dir,left,79*unit);
+  ctx.font='600 20px Arial,sans-serif';ctx.fillText('ELEVACIÓN '+el,left,110*unit);
+  ctx.font='600 18px Arial,sans-serif';ctx.fillText('LAT '+lat,left,135*unit);
+  ctx.fillText('LON '+lon,left+Math.min(w*.48,700*unit),135*unit);
+ }
  ctx.restore();
 }
 async function startRecording(){
@@ -216,28 +224,40 @@ async function startRecording(){
   const portrait=video.videoHeight>video.videoWidth;
   const canvas=document.createElement('canvas');canvas.width=portrait?1080:1920;canvas.height=portrait?1920:1080;
   const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('No se pudo preparar el video.');
-  const draw=()=>{
-   if(!video.videoWidth||!video.videoHeight)return;
-   const sw=video.videoWidth,sh=video.videoHeight,scale=Math.max(canvas.width/sw,canvas.height/sh),dw=sw*scale,dh=sh*scale;
-   ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.drawImage(video,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);
-   drawRenouOverlay(ctx,canvas.width,canvas.height);
-   state.recordFrame=requestAnimationFrame(draw);
+  // Dibujar únicamente cuando la cámara entrega un fotograma nuevo.
+  // Esto evita renderizar 60 veces por segundo una imagen que llega a 24 fps.
+  let lastFrameTime=0;
+  const canvasStream=canvas.captureStream(0);
+  const canvasTrack=canvasStream.getVideoTracks()[0];
+  const draw=(now,metadata)=>{
+   if(!video.videoWidth||!video.videoHeight||!state.recorder&&state.recordStartedAt===null)return;
+   const mediaTime=metadata&&Number.isFinite(metadata.mediaTime)?metadata.mediaTime*1000:now;
+   if(mediaTime-lastFrameTime>=40){
+    lastFrameTime=mediaTime;
+    const sw=video.videoWidth,sh=video.videoHeight,scale=Math.max(canvas.width/sw,canvas.height/sh),dw=sw*scale,dh=sh*scale;
+    ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(video,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);
+    drawRenouOverlay(ctx,canvas.width,canvas.height);
+    if(canvasTrack&&typeof canvasTrack.requestFrame==='function')canvasTrack.requestFrame();
+   }
+   if(typeof video.requestVideoFrameCallback==='function')state.recordFrame=video.requestVideoFrameCallback(draw);
+   else state.recordFrame=requestAnimationFrame(t=>draw(t,null));
   };
-  draw();
-  const canvasStream=canvas.captureStream(24);
+  state.recordStartedAt=Date.now();
+  if(typeof video.requestVideoFrameCallback==='function')state.recordFrame=video.requestVideoFrameCallback(draw);
+  else state.recordFrame=requestAnimationFrame(t=>draw(t,null));
   const candidates=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp8','video/webm'];
   const mimeType=candidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
   let recorder;
-  try{recorder=new MediaRecorder(canvasStream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:8000000});}
+  try{recorder=new MediaRecorder(canvasStream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:6000000});}
   catch(err){recorder=new MediaRecorder(canvasStream);}
-  state.recordChunks=[];state.recordStartedAt=Date.now();state.recorder=recorder;state.recordCanvas=canvas;state.recordCanvasStream=canvasStream;state.stopCameraAfterRecording=false;
+  state.recordChunks=[];state.recorder=recorder;state.recordCanvas=canvas;state.recordCanvasStream=canvasStream;state.stopCameraAfterRecording=false;
   const actualWidth=settings.width||video.videoWidth,actualHeight=settings.height||video.videoHeight,actualFps=settings.frameRate||24;
   state.recordMetadata={resolution:canvas.width+'x'+canvas.height,orientation:portrait?'vertical':'horizontal',captureResolution:actualWidth+'x'+actualHeight,frameRate:24,sourceFrameRate:actualFps};
   recorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)state.recordChunks.push(ev.data);};
   recorder.onerror=ev=>setStatus('loc-record-status','Error de grabación: '+(ev.error?.message||'grabador'),'error');
   recorder.onstop=async()=>{
-   if(state.recordFrame)cancelAnimationFrame(state.recordFrame);state.recordFrame=null;
+   if(state.recordFrame){if(typeof video.cancelVideoFrameCallback==='function')video.cancelVideoFrameCallback(state.recordFrame);else cancelAnimationFrame(state.recordFrame);}state.recordFrame=null;
    if(state.recordCanvasStream)state.recordCanvasStream.getTracks().forEach(t=>t.stop());state.recordCanvasStream=null;state.recordCanvas=null;
    const mime=recorder.mimeType||'video/webm',blob=new Blob(state.recordChunks,{type:mime}),timestamp=new Date(state.recordStartedAt||Date.now()).toISOString();
    state.recordChunks=[];state.recorder=null;
@@ -250,7 +270,7 @@ async function startRecording(){
     try{await saveRecording({id,timestamp,duration_ms:Date.now()-(state.recordStartedAt||Date.now()),size:blob.size,mimeType:mime,filename,metadata:state.recordMetadata,blob});await loadRecordings();setStatus('loc-record-status','Video guardado · '+state.recordMetadata.resolution.replace('x',' × ')+' · 24 fps.','good');}
     catch(err){setStatus('loc-record-status','No se pudo guardar el video: '+err.message,'error');}
    }
-   if(state.stopCameraAfterRecording){state.stopCameraAfterRecording=false;if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}const v=$('loc-video');if(v){v.pause();v.srcObject=null;}const p=$('loc-camera-placeholder');if(p)p.style.display='grid';$('loc-record-start').disabled=true;$('loc-record-stop').disabled=true;setStatus('loc-camera-status','Cámara apagada.','');}
+   if(state.stopCameraAfterRecording){state.stopCameraAfterRecording=false;if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}const v=$('loc-video');if(v){v.pause();v.srcObject=null;}const p=$('loc-camera-placeholder');if(p)p.style.display='grid';$('loc-record-start').disabled=true;$('loc-record-stop').disabled=true;resetCameraButton();setStatus('loc-camera-status','Cámara apagada.','');}
   };
   recorder.start(1000);$('loc-record-start').disabled=true;$('loc-record-stop').disabled=false;
   setStatus('loc-record-status','GRABANDO · '+canvas.width+' × '+canvas.height+' · 24 fps','warn');
@@ -332,8 +352,7 @@ function init(){
  $('loc-start-sensors').addEventListener('click',()=>{startGps();requestOrientation();});
  $('loc-start-gps').addEventListener('click',startGps);
 
- $('loc-start-camera').addEventListener('click',()=>{if(!state.permission)requestOrientation();startCamera();});
- $('loc-stop-camera').addEventListener('click',stopCamera);
+ $('loc-start-camera').addEventListener('click',()=>{if(state.stream){stopCamera();return;}if(!state.permission)requestOrientation();startCamera();});
  $('loc-record-start').addEventListener('click',startRecording);
  $('loc-record-stop').addEventListener('click',stopRecording);
  $('loc-recordings').addEventListener('click',e=>{const b=e.target.closest('[data-delete-recording]');if(b)deleteRecording(b.dataset.deleteRecording);});
