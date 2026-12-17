@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={watchId:null,stream:null,recorder:null,recordChunks:[],recordStartedAt:null,recordCanvas:null,recordFrame:null,recordMetadata:null,orientation:null,gps:null,measurements:[],recordings:[],mode:'instrument',permission:false,orientationSource:'No disponible',stopCameraAfterRecording:false,heading:null,rawHeading:null,calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
+const state={watchId:null,stream:null,absoluteSensor:null,recorder:null,recordChunks:[],recordStartedAt:null,recordCanvas:null,recordFrame:null,recordMetadata:null,orientation:null,gps:null,measurements:[],recordings:[],mode:'instrument',permission:false,orientationSource:'No disponible',stopCameraAfterRecording:false,heading:null,rawHeading:null,calibrationOffset:0,calibrated:false,elevation:null,screenAngle:0};
 const STORE='renou_locator_measurements_v1';
 const VIDEO_DB='renou_locator_recordings_v1',VIDEO_STORE='recordings';
 function setStatus(id,msg,kind=''){const el=$(id);if(el){el.textContent=msg;el.className='locator-status'+(kind?' '+kind:'');}}
@@ -28,7 +28,7 @@ function updateOrientation(e,absoluteEvent=false){
  else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){heading=norm(360-e.alpha);source='Brújula automática (sensor absoluto)';}
  // No convertir alpha relativo en azimut: no referencia el norte magnético.
  // Los eventos relativos no deben borrar un rumbo absoluto válido recibido previamente.
- if(Number.isFinite(heading)){state.rawHeading=heading;state.heading=heading;state.orientationSource=source;}
+ if(Number.isFinite(heading)){state.rawHeading=heading;state.heading=norm(heading+state.screenAngle);state.orientationSource=source;}
  else if(!Number.isFinite(state.heading)){state.orientationSource='Esperando brújula absoluta';}
  let elev=null;
  if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
@@ -50,6 +50,7 @@ function renderReadouts(){
  $('loc-elevation').textContent=Number.isFinite(e)?fmt(e,1)+'°':'—';
  $('loc-sensor-source').textContent=state.orientationSource;
  $('loc-needle').style.transform='translate(-50%,-100%) rotate('+(Number.isFinite(h)?h:0)+'deg)';
+ const dial=$('loc-compass-dial');if(dial)dial.style.transform='rotate('+(Number.isFinite(h)?-h:0)+'deg)';
  $('loc-hud-az').textContent=Number.isFinite(h)?'AZ '+fmt(h,0)+'°  '+compassName(h):'AZ --';
  $('loc-hud-el').textContent=Number.isFinite(e)?'EL '+fmt(e,1)+'°':'EL --';
 }
@@ -66,6 +67,20 @@ async function requestOrientation(){
   window.addEventListener('deviceorientation',updateOrientation,true);
   window.addEventListener('deviceorientationabsolute',absoluteOrientationHandler,true);
   state.permission=true;
+  if('AbsoluteOrientationSensor' in window){
+   try{
+    if(state.absoluteSensor){state.absoluteSensor.stop();state.absoluteSensor=null;}
+    const sensor=new AbsoluteOrientationSensor({frequency:30,referenceFrame:'device'});
+    sensor.addEventListener('reading',()=>{
+     const q=sensor.quaternion;if(!q||q.length!==4)return;
+     const [x,y,z,w]=q;
+     const yaw=norm(Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))*180/Math.PI);
+     state.heading=norm(yaw+state.screenAngle);state.rawHeading=state.heading;state.orientationSource='Sensor absoluto del dispositivo';
+     renderReadouts();setStatus('loc-sensor-status','Brújula activa.','good');
+    });
+    sensor.start();state.absoluteSensor=sensor;
+   }catch(sensorError){}
+  }
   setStatus('loc-sensor-status','Esperando datos de orientación…','warn');
  }catch(err){setStatus('loc-sensor-status','No fue posible activar la orientación: '+err.message,'error');}
 }
@@ -158,19 +173,15 @@ function drawRecordingFrame(video,canvas,ctx){
 }
 
 function drawRenouOverlay(ctx,w,h){
- const pad=Math.round(w*.025),scale=w/1920;
+ const unit=Math.min(w/1920,h/1080),pad=28*unit,left=pad;
  const now=new Date(),date=now.toLocaleDateString('es-UY'),time=now.toLocaleTimeString('es-UY');
  const gps=state.gps,az=Number.isFinite(state.heading)?Math.round(state.heading)+'°':'--',dir=compassName(state.heading),el=Number.isFinite(state.elevation)?state.elevation.toFixed(1)+'°':'--';
  const coords=gps?fmt(gps.lat,6)+' , '+fmt(gps.lon,6):'GPS NO DISPONIBLE';
- ctx.save();ctx.scale(scale,scale);
- const p=pad/scale,barH=116;
- ctx.fillStyle='rgba(3,12,22,.72)';ctx.fillRect(p,p,1920-p*2,barH);
- ctx.fillStyle='#39ff14';ctx.font='700 34px Arial,sans-serif';ctx.fillText('RENOU',p+24,p+44);
- ctx.fillStyle='#fff';ctx.font='600 24px Arial,sans-serif';
- ctx.fillText('AZIMUT  '+az+'    '+dir,p+24,p+82);
- ctx.fillText('ELEVACIÓN  '+el,p+420,p+82);
- ctx.textAlign='right';ctx.fillText(date+'  '+time,p+1920-p-24,p+44);
- ctx.font='500 22px Arial,sans-serif';ctx.fillText('GPS  '+coords,p+1920-p-24,p+82);
+ ctx.save();ctx.fillStyle='rgba(3,12,22,.82)';ctx.fillRect(0,0,w,190*unit);
+ ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#39ff14';ctx.font='700 '+(42*unit)+'px Arial,sans-serif';ctx.fillText('RENOU',left,42*unit);
+ ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='600 '+(25*unit)+'px Arial,sans-serif';ctx.fillText(date+'  '+time,w-left,42*unit);
+ ctx.textAlign='left';ctx.font='600 '+(28*unit)+'px Arial,sans-serif';ctx.fillText('AZIMUT '+az+'  '+dir+'     ELEVACIÓN '+el,left,94*unit);
+ ctx.font='500 '+(25*unit)+'px Arial,sans-serif';ctx.fillText('GPS  '+coords,left,148*unit);
  ctx.restore();
 }
 async function startRecording(){
@@ -181,7 +192,8 @@ async function startRecording(){
   const video=$('loc-video'),track=state.stream.getVideoTracks()[0],settings=track?.getSettings?.()||{};
   if(!track||track.readyState!=='live')throw new Error('La cámara no está activa.');
   if(!video.videoWidth||!video.videoHeight)throw new Error('Esperá a que aparezca la imagen de cámara.');
-  const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=1080;
+  const portrait=video.videoHeight>video.videoWidth;
+  const canvas=document.createElement('canvas');canvas.width=portrait?1080:1920;canvas.height=portrait?1920:1080;
   const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('No se pudo preparar el video.');
   const draw=()=>{
    if(!video.videoWidth||!video.videoHeight)return;
@@ -200,7 +212,7 @@ async function startRecording(){
   catch(err){recorder=new MediaRecorder(canvasStream);}
   state.recordChunks=[];state.recordStartedAt=Date.now();state.recorder=recorder;state.recordCanvas=canvas;state.recordCanvasStream=canvasStream;state.stopCameraAfterRecording=false;
   const actualWidth=settings.width||video.videoWidth,actualHeight=settings.height||video.videoHeight,actualFps=settings.frameRate||24;
-  state.recordMetadata={resolution:'1920x1080',captureResolution:actualWidth+'x'+actualHeight,frameRate:24,sourceFrameRate:actualFps};
+  state.recordMetadata={resolution:canvas.width+'x'+canvas.height,orientation:portrait?'vertical':'horizontal',captureResolution:actualWidth+'x'+actualHeight,frameRate:24,sourceFrameRate:actualFps};
   recorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)state.recordChunks.push(ev.data);};
   recorder.onerror=ev=>setStatus('loc-record-status','Error de grabación: '+(ev.error?.message||'grabador'),'error');
   recorder.onstop=async()=>{
@@ -211,13 +223,13 @@ async function startRecording(){
    if(!blob.size)setStatus('loc-record-status','No se generaron fotogramas.','error');
    else{
     const ext=mime.includes('mp4')?'mp4':'webm',id='VID-'+Date.now(),filename='renou-'+id.toLowerCase()+'.'+ext;
-    try{await saveRecording({id,timestamp,duration_ms:Date.now()-(state.recordStartedAt||Date.now()),size:blob.size,mimeType:mime,filename,metadata:state.recordMetadata,blob});await loadRecordings();setStatus('loc-record-status','Video guardado · 1920 × 1080 · 24 fps.','good');}
+    try{await saveRecording({id,timestamp,duration_ms:Date.now()-(state.recordStartedAt||Date.now()),size:blob.size,mimeType:mime,filename,metadata:state.recordMetadata,blob});await loadRecordings();setStatus('loc-record-status','Video guardado · '+state.recordMetadata.resolution.replace('x',' × ')+' · 24 fps.','good');}
     catch(err){setStatus('loc-record-status','No se pudo guardar el video: '+err.message,'error');}
    }
    if(state.stopCameraAfterRecording){state.stopCameraAfterRecording=false;if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}const v=$('loc-video');if(v){v.pause();v.srcObject=null;}const p=$('loc-camera-placeholder');if(p)p.style.display='grid';$('loc-record-start').disabled=true;$('loc-record-stop').disabled=true;setStatus('loc-camera-status','Cámara apagada.','');}
   };
   recorder.start(1000);$('loc-record-start').disabled=true;$('loc-record-stop').disabled=false;
-  setStatus('loc-record-status','GRABANDO · 1920 × 1080 · 24 fps','warn');
+  setStatus('loc-record-status','GRABANDO · '+canvas.width+' × '+canvas.height+' · 24 fps','warn');
  }catch(err){state.recorder=null;setStatus('loc-record-status','No se pudo iniciar: '+err.message,'error');}
 }
 function stopRecording(){
@@ -309,5 +321,5 @@ function init(){
  loadSaved();loadRecordings();renderReadouts();setMode('instrument');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.addEventListener('pagehide',()=>{if(state.watchId!==null)navigator.geolocation.clearWatch(state.watchId);stopCamera();});
+window.addEventListener('pagehide',()=>{if(state.watchId!==null)navigator.geolocation.clearWatch(state.watchId);if(state.absoluteSensor){try{state.absoluteSensor.stop();}catch(e){}}stopCamera();});
 })();
