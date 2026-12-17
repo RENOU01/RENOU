@@ -28,3 +28,16 @@
 .renou-ar-slider-label{display:flex;justify-content:space-between;color:#c8dce8;font:11px Inter,sans-serif;margin:12px 0 5px}
 #sec-renou-ar input[type=range]{width:100%;accent-color:#39d5ff}
 @media(max-width:480px){.renou-ar-shell{padding:12px 10px 80px}.renou-ar-card{padding:12px}.renou-ar-actions .locator-btn{min-width:100%}}
+
+/* RENOU AR — puntos de ubicación y lectura estable */
+#renou-ar-placeholder[hidden],#renou-ar-placeholder.is-hidden{display:none!important}
+.renou-ar-camera{display:block;min-height:220px;position:relative}
+.renou-ar-camera video{width:100%;height:auto;max-height:72vh;object-fit:contain}
+.renou-ar-point{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-50%);pointer-events:none;min-width:20px}
+.renou-ar-dot{display:block;width:12px;height:12px;border-radius:50%;background:var(--ar-point-color);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 7px 2px var(--ar-point-glow),0 0 16px var(--ar-point-glow)}
+.renou-ar-point-label{max-width:130px;padding:2px 5px;border-radius:4px;background:rgba(0,8,16,.72);color:#fff;font:600 10px/1.2 Inter,Arial,sans-serif;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.renou-ar-point.aircraft{--ar-point-color:#35c9ff;--ar-point-glow:rgba(53,201,255,.8)}
+.renou-ar-point.satellite{--ar-point-color:#bd83ff;--ar-point-glow:rgba(189,131,255,.8)}
+.renou-ar-point.planet{--ar-point-color:#ffc84a;--ar-point-glow:rgba(255,200,74,.8)}
+.renou-ar-point.edge .renou-ar-dot{opacity:.65}
+.renou-ar-camera-hud{display:none!important}
