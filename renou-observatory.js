@@ -170,6 +170,7 @@ function init(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-lastAircraftAt>=3_000)loadAircraft(true);renderSky();}});
  window.addEventListener('resize',()=>{renderSky();if(aircraftMap)aircraftMap.invalidateSize();});
 }
+window.renouARGetAircraft=function(){return aircraftCache.map(a=>({...a}));};
 window.renouCollectObservationContext=async function(lat,lon,dateText,timeText,hasExactGps,timeCertainty){
  const result={generated_at:new Date().toISOString(),latitude:lat,longitude:lon,location_precision:hasExactGps?'GPS exacto':'Coordenadas aproximadas del departamento',event_date:dateText,event_time:timeText||null,time_certainty:timeCertainty||'no informado',sources:[]},lines=[];
  const when=timeText?new Date(dateText+'T'+timeText+':00-03:00'):null;
