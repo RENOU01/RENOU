@@ -1441,14 +1441,6 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
   <img class="observatory-hero" src="Polish_20261205_232501337.png" alt="Observatorio RENOU — Registro Nacional de OVNIs y UAPs">
 
   <div class="observatory-stats">
-    <article class="observatory-stat">
-      <span class="observatory-stat-icon" aria-hidden="true"><svg class="stat-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 43s15-14.2 15-25A15 15 0 0 0 9 18c0 10.8 15 25 15 25Z"/><circle cx="24" cy="18" r="5"/></svg></span>
-      <div><strong id="hn-total">—</strong><span>Casos Públicos</span></div><span class="observatory-stat-arrow">›</span>
-    </article>
-    <article class="observatory-stat">
-      <span class="observatory-stat-icon pin" aria-hidden="true"><svg class="stat-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="3"/><circle cx="16" cy="19" r="3"/><path d="m7 34 11-10 8 7 6-6 9 9"/></svg></span>
-      <div><strong id="hn-uy">—</strong><span>Cantidad de Evidencias</span></div><span class="observatory-stat-arrow">›</span>
-    </article>
     <button type="button" class="observatory-stat report-stat" onclick="goto('form')" aria-label="Reportar un caso">
       <span class="observatory-stat-icon report-stat-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M27 7H12a4 4 0 0 0-4 4v27a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4V20Z"/><path d="M27 7v13h13M16 29h16M16 36h10"/><path d="m30 27 7-7 4 4-7 7-6 2Z"/></svg></span>
       <div><strong class="open-label">REPORTAR</strong><span class="report-stat-caption">INGRESAR UN CASO</span></div><span class="observatory-stat-arrow" aria-hidden="true">›</span>
@@ -2072,6 +2064,16 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 <section id="sec-casos" class="section">
   <div class="page-wide">
     <div class="page-title">Base de datos RENOU</div>
+    <div class="observatory-stats cases-summary-stats">
+      <article class="observatory-stat">
+        <span class="observatory-stat-icon" aria-hidden="true"><svg class="stat-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 43s15-14.2 15-25A15 15 0 0 0 9 18c0 10.8 15 25 15 25Z"/><circle cx="24" cy="18" r="5"/></svg></span>
+        <div><strong id="hn-total">—</strong><span>Casos Públicos</span></div><span class="observatory-stat-arrow">›</span>
+      </article>
+      <article class="observatory-stat">
+        <span class="observatory-stat-icon pin" aria-hidden="true"><svg class="stat-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="3"/><circle cx="16" cy="19" r="3"/><path d="m7 34 11-10 8 7 6-6 9 9"/></svg></span>
+        <div><strong id="hn-uy">—</strong><span>Cantidad de Evidencias</span></div><span class="observatory-stat-arrow">›</span>
+      </article>
+    </div>
 
     <!-- Panel de consultas avanzado -->
     <div class="adv-filter-box" id="adv-filter-box">
@@ -3794,6 +3796,12 @@ function goto(name){
   document.querySelectorAll('[data-mobile-tab]').forEach(t=>t.classList.toggle('active',t.dataset.mobileTab===name));
   closeNavMenu();
 }
+function normalizeMainMenuOrder(){
+  const links=document.getElementById('nav-links');
+  const panel=links?.querySelector('.nav-btn[onclick*="goto(\\'panel\\')"]');
+  if(links&&panel)links.appendChild(panel);
+}
+normalizeMainMenuOrder();
 function toggleNavMenu(){
   document.getElementById('nav-links').classList.toggle('open');
   document.getElementById('nav-burger').classList.toggle('open');
