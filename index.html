@@ -3799,7 +3799,7 @@ function goto(name){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   section.classList.add('active');
   document.querySelectorAll('#nav-links .nav-btn').forEach(button=>{
-    const match=(button.getAttribute('onclick')||'').match(/goto\\(['"]([^'"]+)['"]\\)/);
+    const match=(button.getAttribute('onclick')||'').match(/goto\(['"]([^'"]+)['"]\\)/);
     button.classList.toggle('active',!!match&&match[1]===name);
   });
   if(name==='ai')initRenouAIChat();
@@ -3819,7 +3819,7 @@ function normalizeMainMenuOrder(){
   const buttons=Array.from(links.querySelectorAll(':scope > .nav-btn'));
   const byDestination=new Map();
   buttons.forEach(button=>{
-    const match=(button.getAttribute('onclick')||'').match(/goto\\(['"]([^'"]+)['"]\\)/);
+    const match=(button.getAttribute('onclick')||'').match(/goto\(['"]([^'"]+)['"]\\)/);
     if(match)byDestination.set(match[1],button);
   });
   desired.forEach(name=>{const button=byDestination.get(name);if(button)links.appendChild(button);});
