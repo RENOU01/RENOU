@@ -1383,6 +1383,25 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
 .observatory-stat.report-stat .observatory-stat-arrow{color:#063b2b;border:0;background:#b7ffcf;font-weight:900}
 @media(max-width:760px){.observatory-stat.report-stat{min-height:78px;padding:10px 14px;gap:13px}.observatory-stat.report-stat .report-stat-icon{flex-basis:48px;width:48px;height:48px}.report-stat-icon svg{width:30px;height:30px}.observatory-stat.report-stat strong.open-label{font-size:20px}.observatory-stat.report-stat .report-stat-caption{font-size:10px}}
  .renou-map-legend-inline{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;overflow-x:auto;white-space:nowrap;padding:8px 10px;margin:6px 0 10px;background:rgba(4,17,30,.72);border:1px solid rgba(122,184,245,.28);border-radius:7px;color:#eaf4fb;font:10px/1.4 Arial,sans-serif;scrollbar-width:thin}.renou-map-legend-inline strong{font-size:10px;letter-spacing:.5px;color:#a9c7dc;flex:0 0 auto}.renou-map-legend-inline span{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}.renou-map-legend-inline i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+
+/* RENOU FIX: orden explícito del menú y botones principales centrados */
+@media(min-width:861px){
+  #nav-links{justify-content:flex-start!important;flex-direction:row!important}
+  #nav-links>.nav-btn{order:0!important}
+  #nav-links>.nav-btn:last-child{margin-left:0!important}
+}
+#sec-home>.observatory-stats:has(> .report-stat){
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:min(100%,1080px);margin:0 auto 16px!important;padding:0!important;
+  gap:14px!important;justify-content:center;align-items:stretch;
+}
+#sec-home>.observatory-stats:has(> .report-stat)>.report-stat{width:100%;margin:0;min-width:0}
+@media(max-width:760px){
+  #sec-home>.observatory-stats:has(> .report-stat){
+    grid-template-columns:minmax(0,440px)!important;width:100%;justify-content:center;
+    margin:0 auto 16px!important;padding:0 8px!important;gap:9px!important;
+  }
+}
 </style>
 <link rel="stylesheet" href="renou-satellites.css?v=8">
 <link rel="stylesheet" href="renou-observatory.css?v=5">
@@ -3774,9 +3793,15 @@ function closeMod(e){
 }
 document.getElementById('modal-box').addEventListener('click',e=>e.stopPropagation());
 function goto(name){
+  const section=document.getElementById('sec-'+name);
+  if(!section){console.warn('RENOU: sección no encontrada:',name);return;}
   if(name!=='renou-ar'&&window.renouARStop)window.renouARStop();
-  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('sec-'+name).classList.add('active');const idx=['home','mapa','form','ubicador','renou-ar','casos','sobre','agrupaciones','ai','noticias','panel'].indexOf(name);if(idx>=0)document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  section.classList.add('active');
+  document.querySelectorAll('#nav-links .nav-btn').forEach(button=>{
+    const match=(button.getAttribute('onclick')||'').match(/goto\\(['"]([^'"]+)['"]\\)/);
+    button.classList.toggle('active',!!match&&match[1]===name);
+  });
   if(name==='ai')initRenouAIChat();
   if(name==='noticias')loadPublicNews();
   if(name==='mapa')setTimeout(()=>{if(lmap)lmap.invalidateSize();refreshMap();initConcentrationMap();refreshConcentrationMap();},100);
@@ -3789,8 +3814,15 @@ function goto(name){
 }
 function normalizeMainMenuOrder(){
   const links=document.getElementById('nav-links');
-  const panel=links?.querySelector('.nav-btn[onclick*="goto(\\'panel\\')"]');
-  if(links&&panel)links.appendChild(panel);
+  if(!links)return;
+  const desired=['home','form','mapa','casos','ubicador','renou-ar','ai','noticias','agrupaciones','panel'];
+  const buttons=Array.from(links.querySelectorAll(':scope > .nav-btn'));
+  const byDestination=new Map();
+  buttons.forEach(button=>{
+    const match=(button.getAttribute('onclick')||'').match(/goto\\(['"]([^'"]+)['"]\\)/);
+    if(match)byDestination.set(match[1],button);
+  });
+  desired.forEach(name=>{const button=byDestination.get(name);if(button)links.appendChild(button);});
 }
 normalizeMainMenuOrder();
 function toggleNavMenu(){
