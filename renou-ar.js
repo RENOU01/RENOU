@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={gps:null,watchId:null,heading:null,elevation:null,rawHeading:null,rawElevation:null,source:'Sin sensor',orientation:null,calibrated:false,stream:null,timer:null,yawOffset:0,pitchOffset:0,lastSat:[],lastSatAt:0,lastPlanets:[],lastPlanetsAt:0,aircraftCache:new Map(),visible:new Map(),orientationAt:0};
+const state={gps:null,watchId:null,heading:null,elevation:null,rawHeading:null,rawElevation:null,source:'Sin sensor',orientation:null,calibrated:false,stream:null,timer:null,yawOffset:0,pitchOffset:0,lastSat:[],lastSatAt:0,lastPlanets:[],lastPlanetsAt:0,aircraftCache:new Map(),visible:new Map(),screenPositions:new Map(),orientationAt:0};
 const NAMES={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
 const norm=v=>((v%360)+360)%360;
 const delta=(a,b)=>((a-b+540)%360)-180;
@@ -24,7 +24,7 @@ function onOrientation(e,absoluteEvent=false){
  let nextHeading=null;
  if(Number.isFinite(e.webkitCompassHeading)){nextHeading=norm(e.webkitCompassHeading);state.source='Brújula magnética nativa';}
  else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){nextHeading=norm(360-e.alpha);state.source='Sensor absoluto';}
- if(Number.isFinite(nextHeading)){state.rawHeading=nextHeading;state.heading=smoothAngle(state.heading,nextHeading,.16);}
+ if(Number.isFinite(nextHeading)){state.rawHeading=nextHeading;state.heading=smoothAngle(state.heading,nextHeading,.045);}
  if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
   // beta/gamma describen la inclinación del dispositivo, no la elevación
   // directa de la cámara. Corregir según la rotación física de la pantalla.
@@ -89,7 +89,7 @@ function getAircraft(){
   return {id:a.icao||a.callsign||String(a.lat),name:a.callsign||a.registration||a.icao||'Aeronave',sub:(a.aircraft_type||'ADS-B')+' · '+Math.round(g.distance/1000)+' km'+(known?'':' · altitud desconocida'),az:g.bearing,el,kind:'aircraft',unknown:!known,fresh:!Number.isFinite(a.seen_seconds)||a.seen_seconds<=180};
  }).filter(x=>x&&x.fresh);
  items.forEach(x=>state.aircraftCache.set(String(x.id),{item:x,at:now}));
- for(const [k,v] of state.aircraftCache)if(now-v.at>8000)state.aircraftCache.delete(k);
+ for(const [k,v] of state.aircraftCache)if(now-v.at>15000)state.aircraftCache.delete(k);
  return Array.from(state.aircraftCache.values()).map(x=>x.item);
 }
 function getPlanets(){
@@ -116,14 +116,14 @@ function project(items,layer){
   const key=item.kind+':'+item.id,dx=delta(item.az,heading),dy=item.unknown?0:item.el-elevation,old=state.visible.get(key);
   const limitX=hfov*(old&&old.inside?.62:.48),limitY=vfov*(old&&old.inside?.62:.48);
   if(Math.abs(dx)>limitX||Math.abs(dy)>limitY){
-   if(old&&now-old.at<(item.kind==='planet'?20000:6000)){found.push({...item,x:Math.max(3,Math.min(97,50+dx/hfov*100)),y:item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100)),edge:true});seen.add(key);state.visible.set(key,{inside:false,at:old.at});}
+   if(old&&now-old.at<(item.kind==='planet'?30000:15000)){const tx=Math.max(3,Math.min(97,50+dx/hfov*100)),ty=item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100)),p=state.screenPositions.get(key)||{x:tx,y:ty};p.x+=(tx-p.x)*.18;p.y+=(ty-p.y)*.18;state.screenPositions.set(key,p);found.push({...item,x:p.x,y:p.y,edge:true});seen.add(key);state.visible.set(key,{inside:false,at:old.at});}
    else state.visible.delete(key);
    continue;
   }
-  found.push({...item,x:Math.max(3,Math.min(97,50+dx/hfov*100)),y:item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100))});
+  const tx=Math.max(3,Math.min(97,50+dx/hfov*100)),ty=item.unknown?50:Math.max(4,Math.min(96,50-dy/vfov*100)),p=state.screenPositions.get(key)||{x:tx,y:ty};p.x+=(tx-p.x)*.18;p.y+=(ty-p.y)*.18;state.screenPositions.set(key,p);found.push({...item,x:p.x,y:p.y});
   seen.add(key);state.visible.set(key,{inside:true,at:now});
  }
- for(const [k,v] of state.visible)if(!seen.has(k)&&now-v.at>(k.startsWith('planet:')?20000:6000))state.visible.delete(k);
+ for(const [k,v] of state.visible)if(!seen.has(k)&&now-v.at>(k.startsWith('planet:')?30000:15000)){state.visible.delete(k);state.screenPositions.delete(k);}
  return found.slice(0,30);
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -133,8 +133,8 @@ function render(){
  if(!layer||!video||video.readyState<2)return;
  const items=[];
  if($('renou-ar-aircraft').checked)items.push(...getAircraft());
- if($('renou-ar-satellites').checked){if(Date.now()-state.lastSatAt>2500){state.lastSat=getSatellites();state.lastSatAt=Date.now();}items.push(...state.lastSat);}
- if($('renou-ar-planets').checked){if(Date.now()-state.lastPlanetsAt>10000){state.lastPlanets=getPlanets();state.lastPlanetsAt=Date.now();}items.push(...state.lastPlanets);}
+ if($('renou-ar-satellites').checked){if(Date.now()-state.lastSatAt>2500){const next=getSatellites();if(next.length){state.lastSat=next;state.lastSatAt=Date.now();}else if(Date.now()-state.lastSatAt>15000)state.lastSat=[];}items.push(...state.lastSat);}
+ if($('renou-ar-planets').checked){if(Date.now()-state.lastPlanetsAt>10000){const next=getPlanets();if(next.length){state.lastPlanets=next;state.lastPlanetsAt=Date.now();}else if(Date.now()-state.lastPlanetsAt>30000)state.lastPlanets=[];}items.push(...state.lastPlanets);}
  const visible=project(items,layer);
  layer.innerHTML=visible.map(x=>'<div class="renou-ar-point '+x.kind+(x.edge?' edge':'')+'" style="left:'+x.x.toFixed(1)+'%;top:'+x.y.toFixed(1)+'%" title="'+esc(x.name+' — '+x.sub)+'"><span class="renou-ar-dot"></span><span class="renou-ar-point-label">'+esc(x.name)+'</span></div>').join('');
  $('renou-ar-status').textContent=visible.length?visible.length+' objeto(s) calculado(s) · orientación aproximada.':'Sin coincidencias calculadas en el campo visual. No significa que el cielo esté vacío.';
@@ -148,7 +148,7 @@ async function startCamera(){
   state.stream=stream;video.srcObject=stream;video.muted=true;video.playsInline=true;await video.play();
   placeholder.hidden=true;placeholder.classList.add('is-hidden');
   stream.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{placeholder.hidden=false;placeholder.classList.remove('is-hidden');}));$('renou-ar-camera-toggle').textContent='APAGAR VISOR';$('renou-ar-camera-toggle').classList.add('camera-on');
-  if(!state.timer)state.timer=window.setInterval(()=>{if(document.visibilityState==='visible')render();},800);
+  if(!state.timer)state.timer=window.setInterval(()=>{if(document.visibilityState==='visible')render();},300);
   render();
  }catch(e){$('renou-ar-status').textContent='No se pudo iniciar la cámara: '+e.message;}
 }
