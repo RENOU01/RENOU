@@ -54,12 +54,15 @@ function onOrientation(e,absoluteEvent=false){
    state.rawHeading=null;
    state.heading=null;
   }
+ }else{
+  state.rawHeading=null;state.rawElevation=null;state.heading=null;state.elevation=null;
+  state.source='Lectura incompleta de los sensores';
  }
  const now=Date.now();if(now-state.orientationAt>200){state.orientationAt=now;updateReadouts();}
 }
 function absoluteHandler(e){onOrientation(e,true);}
 async function beginCalibration(){
- state.gps=null;state.heading=null;state.elevation=null;state.source='Esperando sensor';updateReadouts();
+ state.gps=null;state.heading=null;state.elevation=null;state.sensorAt=0;state.source='Esperando sensor';updateReadouts();
  status('Solicitando permisos de GPS y orientación…');
  if(!navigator.geolocation){status('Este navegador no ofrece geolocalización.','error');return;}
  if(state.watchId!==null)navigator.geolocation.clearWatch(state.watchId);
