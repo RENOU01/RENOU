@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={gps:null,watchId:null,heading:null,elevation:null,rawHeading:null,rawElevation:null,source:'Sin sensor',orientation:null,calibrated:false,stream:null,timer:null,yawOffset:0,pitchOffset:0,lastSat:[],lastSatAt:0,lastPlanets:[],lastPlanetsAt:0,aircraftCache:new Map(),visible:new Map(),screenPositions:new Map(),orientationAt:0};
+const state={gps:null,watchId:null,heading:null,elevation:null,rawHeading:null,rawElevation:null,source:'Sin sensor',orientation:null,calibrated:false,stream:null,timer:null,yawOffset:0,pitchOffset:0,lastSat:[],lastSatAt:0,lastPlanets:[],lastPlanetsAt:0,aircraftCache:new Map(),visible:new Map(),screenPositions:new Map(),orientationAt:0,sensorAt:0};
 const NAMES={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
 const norm=v=>((v%360)+360)%360;
 const delta=(a,b)=>((a-b+540)%360)-180;
@@ -14,33 +14,46 @@ function updateReadouts(){
  $('renou-ar-source-value').textContent=state.source;
  $('renou-ar-hud-az').textContent=Number.isFinite(state.heading)?'AZ '+Math.round(norm(state.heading+state.yawOffset))+'°':'AZ --';
  $('renou-ar-hud-el').textContent=Number.isFinite(state.elevation)?'EL '+(state.elevation+state.pitchOffset).toFixed(1)+'°':'EL --';
- $('renou-ar-confirm-calibration').disabled=!(state.gps&&Number.isFinite(state.heading)&&Number.isFinite(state.elevation));
+ $('renou-ar-confirm-calibration').disabled=!(state.gps&&Number.isFinite(state.heading)&&Number.isFinite(state.elevation)&&Date.now()-state.sensorAt<2000);
 }
 function onGps(p){const c=p.coords;state.gps={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,altitude:c.altitude,timestamp:p.timestamp};updateReadouts();}
 function gpsError(e){const m={1:'Permiso GPS denegado.',2:'No se pudo determinar la ubicación.',3:'La solicitud GPS agotó el tiempo.'};status((m[e.code]||'Error GPS')+' Revisá los permisos.','error');}
 function smoothAngle(previous,next,weight){if(!Number.isFinite(previous))return next;const r=delta(next,previous)*Math.PI/180;return norm(previous+Math.atan2(Math.sin(r)*weight,1-weight+Math.cos(r)*weight)*180/Math.PI);}
 function onOrientation(e,absoluteEvent=false){
  state.orientation={alpha:e.alpha,beta:e.beta,gamma:e.gamma,absolute:!!e.absolute};
- let nextHeading=null;
- if(Number.isFinite(e.webkitCompassHeading)){nextHeading=norm(e.webkitCompassHeading);state.source='Brújula magnética nativa';}
- else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){nextHeading=norm(360-e.alpha);state.source='Sensor absoluto';}
- if(Number.isFinite(nextHeading)){state.rawHeading=nextHeading;state.heading=smoothAngle(state.heading,nextHeading,.045);}
- if(Number.isFinite(e.beta)&&Number.isFinite(e.gamma)){
-  // beta/gamma describen la inclinación del dispositivo, no la elevación
-  // directa de la cámara. Corregir según la rotación física de la pantalla.
-  const angle=((Number(screen.orientation&&screen.orientation.angle)||Number(window.orientation)||0)%360+360)%360;
-  let pitch;
-  if(angle===90)pitch=e.gamma;
-  else if(angle===180)pitch=-e.beta;
-  else if(angle===270)pitch=-e.gamma;
-  else pitch=e.beta;
-  let el=90-pitch;
-  while(el>180)el-=360;
-  while(el< -180)el+=360;
-  if(el>90)el=180-el;
-  if(el< -90)el=-180-el;
-  state.rawElevation=Math.max(-90,Math.min(90,el));
-  state.elevation=Number.isFinite(state.elevation)?state.elevation*.84+state.rawElevation*.16:state.rawElevation;
+ state.sensorAt=Date.now();
+ const hasTilt=Number.isFinite(e.beta)&&Number.isFinite(e.gamma);
+ let alpha=null;
+ if(Number.isFinite(e.webkitCompassHeading)){
+  alpha=norm(360-e.webkitCompassHeading);
+  state.source='Brújula magnética + vector de cámara';
+ }else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){
+  alpha=norm(e.alpha);
+  state.source='Orientación absoluta + vector de cámara';
+ }else{
+  state.source='Inclinación disponible; rumbo absoluto no disponible';
+ }
+ if(hasTilt){
+  // Matriz de DeviceOrientation (Z-X-Y). Se proyecta el eje óptico
+  // trasero del teléfono (0,0,-1) sobre el marco terrestre.
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
+  const cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+  const up=Math.max(-1,Math.min(1,-cb*cg));
+  const el=Math.asin(up)*180/Math.PI;
+  state.rawElevation=el;
+  state.elevation=Number.isFinite(state.elevation)?state.elevation*.84+el*.16:el;
+  if(Number.isFinite(alpha)){
+   const ca=Math.cos(alpha*Math.PI/180),sa=Math.sin(alpha*Math.PI/180);
+   const r13=ca*sg+sa*sb*cg;
+   const r23=sa*sg-ca*sb*cg;
+   const east=-r13,north=-r23;
+   const az=norm(Math.atan2(east,north)*180/Math.PI);
+   state.rawHeading=az;
+   state.heading=smoothAngle(state.heading,az,.045);
+  }else{
+   state.rawHeading=null;
+   state.heading=null;
+  }
  }
  const now=Date.now();if(now-state.orientationAt>200){state.orientationAt=now;updateReadouts();}
 }
@@ -65,7 +78,7 @@ async function beginCalibration(){
  }catch(e){status(e.message,'error');}
 }
 function confirmCalibration(){
- if(!state.gps||!Number.isFinite(state.heading)||!Number.isFinite(state.elevation)){status('Falta GPS, rumbo o inclinación del dispositivo. Mové suavemente el teléfono hasta obtener las tres lecturas.','error');return;}
+ if(!state.gps||!Number.isFinite(state.heading)||!Number.isFinite(state.elevation)||Date.now()-state.sensorAt>=2000){status('Falta GPS, rumbo o inclinación del dispositivo. Mové suavemente el teléfono hasta obtener las tres lecturas.','error');return;}
  state.calibrated=true;
  $('renou-ar-calibration').hidden=true;
  $('renou-ar-view').hidden=false;
