@@ -2737,6 +2737,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     </div>
     <div class="edit-actions">
       <button class="act-btn act-save" id="inv-save-btn" onclick="saveInvestigador()">Guardar</button>
+      <button class="act-btn act-publish" id="inv-reset-password-btn" onclick="resetInvestigatorPassword()" style="display:none">Resetear clave</button>
       <button class="act-btn act-delete" id="inv-del-btn" onclick="desactivarInvestigador()" style="display:none">Desactivar</button>
     </div>
     <div id="invest-msg" style="font-size:12px;text-align:center;margin-top:.75rem;min-height:16px"></div>
@@ -4520,6 +4521,7 @@ function openInvestModal(id){
   document.getElementById('invest-modal-title').textContent=id?'Editar Investigador':'Nuevo Investigador';
   document.getElementById('inv-nuevo-fields').style.display=id?'none':'block';
   document.getElementById('inv-del-btn').style.display=id?'inline-block':'none';
+  document.getElementById('inv-reset-password-btn').style.display=id&&panelIsAdmin?'inline-block':'none';
   document.getElementById('inv-activo-wrap').style.display=id?'flex':'none';
 
   if(id){
@@ -4656,6 +4658,34 @@ async function saveInvestigador(){
     msg.style.color='#FF4136';msg.textContent='Error: '+detalle;
   }
   btn.disabled=false;btn.textContent='Guardar';
+}
+
+async function resetInvestigatorPassword(){
+  if(!panelIsAdmin||!editingInvId){toast('Acceso reservado a administradores.',true);return;}
+  const d=investData.find(x=>x.id===editingInvId);
+  if(!d){toast('No se encontró el investigador.',true);return;}
+  if(!confirm('¿Generar una nueva contraseña temporal para '+(d.nombre||'este investigador')+'? La contraseña actual dejará de funcionar y deberá cambiarla en su próximo ingreso.'))return;
+  const btn=document.getElementById('inv-reset-password-btn');
+  const msg=document.getElementById('invest-msg');
+  const box=document.getElementById('inv-created-credentials');
+  btn.disabled=true;btn.textContent='Generando...';msg.style.color='#8BA3BC';msg.textContent='Generando nueva contraseña temporal...';
+  box.style.display='none';
+  try{
+    const{data,error}=await sb.functions.invoke('renou-reset-investigator-password',{body:{investigator_id:editingInvId}});
+    if(error)throw error;
+    if(!data||data.ok!==true||!data.temporary_password)throw new Error(data?.error||'No se pudo generar la contraseña temporal.');
+    document.getElementById('inv-created-email').textContent=data.email||d.email_contacto||'Cuenta RENOU';
+    document.getElementById('inv-created-temp-password').value=data.temporary_password;
+    box.querySelector('strong').textContent='Contraseña restablecida · Entrega de acceso';
+    box.querySelector('label').textContent='Nueva contraseña temporal (se muestra solo ahora)';
+    box.querySelector('p').textContent='Copiala y entregala al investigador por un canal privado. La contraseña anterior ya no funciona. En el próximo ingreso deberá establecer una contraseña personal.';
+    box.style.display='block';
+    msg.style.color='#39FF14';msg.textContent='Clave restablecida. Entregá la nueva contraseña por un canal privado.';
+  }catch(e){
+    let detalle=e.message||'no se pudo restablecer';
+    try{if(e.context&&typeof e.context.clone==='function'){const r=await e.context.clone().json();if(r&&r.error)detalle=r.error;}}catch(_){}
+    msg.style.color='#FF4136';msg.textContent='Error: '+detalle;
+  }finally{btn.disabled=false;btn.textContent='Resetear clave';}
 }
 
 async function saveRenouFirstPassword(){
