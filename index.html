@@ -2481,7 +2481,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <div class="field"><label>Contraseña</label><input type="password" id="login-pass" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <button class="cta-btn" style="width:100%" onclick="doLogin()" id="login-btn">INICIAR SESION</button>
       <div id="login-err" style="color:#FF4136;font-size:12px;text-align:center;margin-top:.75rem"></div>
-      <p style="margin-top:1.25rem;font-size:11px">No tenes cuenta? Las cuentas de investigador las crea un administrador desde Supabase (Authentication &gt; Users).</p>
+      <p style="margin-top:1.25rem;font-size:11px">Las cuentas de investigador son creadas por un administrador de RENOU. Recibirás tus datos de acceso directamente; no se envían invitaciones por correo.</p>
     </div>
 
     <!-- PANEL (oculto hasta login) -->
@@ -2701,7 +2701,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
     <div class="field"><label>Email de contacto</label><input type="email" id="inv-email-c" placeholder="Para contacto interno (puede diferir del login)"></div>
     <div id="inv-nuevo-fields">
       <div style="background:rgba(57,255,20,.06);border:1px solid rgba(57,255,20,.2);border-radius:6px;padding:.85rem 1rem;margin-bottom:1rem;font-size:12px;color:#8BA3BC">
-        <b style="color:#39FF14">Alta directa desde RENOU.</b> Se enviará una invitación al correo indicado. El investigador podrá establecer su contraseña desde el enlace recibido.
+        <b style="color:#39FF14">Alta directa desde RENOU.</b> No se enviará ningún correo. Al crear la cuenta se generará una clave temporal que deberás entregar al investigador por un medio seguro. En su primer ingreso deberá establecer su propia contraseña.
       </div>
       <div class="field"><label>Email de acceso <span class="req">*</span></label><input type="email" id="inv-email" placeholder="nombre@correo.com" autocomplete="email"></div>
     </div>
@@ -2740,6 +2740,26 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <button class="act-btn act-delete" id="inv-del-btn" onclick="desactivarInvestigador()" style="display:none">Desactivar</button>
     </div>
     <div id="invest-msg" style="font-size:12px;text-align:center;margin-top:.75rem;min-height:16px"></div>
+    <div id="inv-created-credentials" style="display:none;margin-top:1rem;padding:1rem;border:1px solid rgba(255,200,50,.4);border-radius:7px;background:rgba(255,200,50,.06)">
+      <strong style="display:block;color:#FFC832;font-size:12px;margin-bottom:.5rem">Cuenta creada · Entrega de acceso</strong>
+      <div style="font-size:11px;color:#8BA3BC;margin-bottom:.6rem">Correo: <b id="inv-created-email" style="color:#E8F4FD"></b></div>
+      <label for="inv-created-temp-password" style="display:block;font-size:11px;color:#8BA3BC;margin-bottom:5px">Contraseña temporal (se muestra solo ahora)</label>
+      <input id="inv-created-temp-password" type="text" readonly autocomplete="off" style="width:100%;padding:10px;background:#0D1F30;color:#FFC832;border:1px solid rgba(255,200,50,.35);border-radius:5px;font-family:monospace;font-size:14px;letter-spacing:1px">
+      <p style="font-size:11px;color:#FFC832;margin-top:.6rem">Copiala y entregala al investigador por un canal privado. RENOU no la enviará por correo. En el primer ingreso deberá cambiarla obligatoriamente.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- PRIMER INGRESO: CAMBIO OBLIGATORIO DE CLAVE -->
+<div class="modal-ov" id="renou-first-login-ov">
+  <div class="modal" style="max-width:460px">
+    <h2>Primer ingreso · RENOU</h2>
+    <p style="font-size:13px;color:#8BA3BC;margin-bottom:1rem">Esta es una cuenta nueva. Antes de acceder al panel, establecé tu contraseña personal.</p>
+    <div class="field"><label>Nueva contraseña</label><input id="renou-first-new-password" type="password" autocomplete="new-password" minlength="12" placeholder="Mínimo 12 caracteres"></div>
+    <div class="field"><label>Confirmar nueva contraseña</label><input id="renou-first-confirm-password" type="password" autocomplete="new-password" minlength="12" placeholder="Repetí la nueva contraseña" onkeydown="if(event.key==='Enter')saveRenouFirstPassword()"></div>
+    <div id="renou-first-login-status" style="font-size:12px;color:#FF8478;text-align:center;min-height:18px;margin:.5rem 0"></div>
+    <button class="cta-btn" id="renou-first-login-save" style="width:100%" onclick="saveRenouFirstPassword()">ESTABLECER MI CONTRASEÑA</button>
   </div>
 </div>
 
@@ -3986,8 +4006,18 @@ async function doLogin(){
     const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
     if(error)throw error;
     panelSession=data.session;
-    onLoginSuccess();
-    setTimeout(()=>registrarLog('login'),500);
+    if(data.user&&data.user.app_metadata&&data.user.app_metadata.renou_password_setup_required===true){
+      document.getElementById('panel-login').style.display='none';
+      document.getElementById('panel-content').style.display='none';
+      document.getElementById('renou-first-new-password').value='';
+      document.getElementById('renou-first-confirm-password').value='';
+      document.getElementById('renou-first-login-status').textContent='';
+      document.getElementById('renou-first-login-ov').classList.add('open');
+      document.body.style.overflow='hidden';
+    }else{
+      onLoginSuccess();
+      setTimeout(()=>registrarLog('login'),500);
+    }
   }catch(e){
     errEl.textContent='No se pudo iniciar sesion: '+(e.message||'verifica tus datos');
   }
@@ -4482,6 +4512,9 @@ function renderInvestTable(){
 
 function openInvestModal(id){
   editingInvId=id||null;
+  document.getElementById('inv-created-credentials').style.display='none';
+  document.getElementById('inv-created-temp-password').value='';
+  document.getElementById('inv-created-email').textContent='';
   const msg=document.getElementById('invest-msg');
   msg.textContent='';
   document.getElementById('invest-modal-title').textContent=id?'Editar Investigador':'Nuevo Investigador';
@@ -4582,7 +4615,7 @@ async function saveInvestigador(){
     }else{
       const email=document.getElementById('inv-email').value.trim();
       if(!email){msg.style.color='#FF4136';msg.textContent='Ingresá el correo electrónico del investigador.';btn.disabled=false;btn.textContent='Guardar';return;}
-      btn.textContent='Enviando invitación...';
+      btn.textContent='Creando cuenta sin enviar correo...';
       const{data,error}=await sb.functions.invoke('renou-create-investigator',{
         body:{
           email,
@@ -4598,8 +4631,12 @@ async function saveInvestigador(){
       });
       if(error)throw error;
       if(!data||data.ok!==true)throw new Error(data?.error||'No se pudo crear el investigador.');
+      if(!data.temporary_password)throw new Error('La cuenta se creó, pero el servidor no devolvió la clave temporal. No vuelvas a crearla; verificá el directorio de investigadores.');
+      document.getElementById('inv-created-email').textContent=email;
+      document.getElementById('inv-created-temp-password').value=data.temporary_password;
+      document.getElementById('inv-created-credentials').style.display='block';
       msg.style.color='#39FF14';
-      msg.textContent='Investigador creado. Se envió la invitación a '+email+'.';
+      msg.textContent='Investigador creado sin enviar correo. Entregá la clave temporal por un canal privado.';
       await loadInvestigadores();
       btn.disabled=false;btn.textContent='Guardar';
       return;
@@ -4619,6 +4656,42 @@ async function saveInvestigador(){
     msg.style.color='#FF4136';msg.textContent='Error: '+detalle;
   }
   btn.disabled=false;btn.textContent='Guardar';
+}
+
+async function saveRenouFirstPassword(){
+  const status=document.getElementById('renou-first-login-status');
+  const button=document.getElementById('renou-first-login-save');
+  const temporaryPassword=document.getElementById('login-pass').value;
+  const newPassword=document.getElementById('renou-first-new-password').value;
+  const confirmation=document.getElementById('renou-first-confirm-password').value;
+  status.textContent='';
+  if(!panelSession){status.textContent='La sesión no está disponible. Iniciá sesión nuevamente.';return;}
+  if(!temporaryPassword){status.textContent='Volvé a ingresar con la contraseña temporal.';return;}
+  if(newPassword.length<12){status.textContent='La nueva contraseña debe tener al menos 12 caracteres.';return;}
+  if(newPassword===temporaryPassword){status.textContent='La nueva contraseña debe ser diferente de la temporal.';return;}
+  if(newPassword!==confirmation){status.textContent='Las contraseñas no coinciden.';return;}
+  button.disabled=true;button.textContent='Actualizando...';
+  try{
+    const{data,error}=await sb.functions.invoke('renou-complete-first-login',{body:{temporary_password:temporaryPassword,new_password:newPassword}});
+    if(error)throw error;
+    if(!data||data.ok!==true)throw new Error(data?.error||'No se pudo actualizar la contraseña.');
+    await sb.auth.signOut();
+    panelSession=null;
+    document.getElementById('renou-first-login-ov').classList.remove('open');
+    document.body.style.overflow='';
+    document.getElementById('login-email').value=document.getElementById('login-email').value.trim();
+    document.getElementById('login-pass').value='';
+    document.getElementById('panel-login').style.display='block';
+    document.getElementById('panel-content').style.display='none';
+    document.getElementById('login-err').style.color='#39FF14';
+    document.getElementById('login-err').textContent='Contraseña establecida. Ingresá nuevamente con tu nueva contraseña.';
+  }catch(e){
+    let detail=e.message||'Error desconocido';
+    try{if(e.context&&typeof e.context.clone==='function'){const payload=await e.context.clone().json();if(payload&&payload.error)detail=payload.error;}}catch(parseError){}
+    status.textContent='No se pudo establecer la contraseña: '+detail;
+  }finally{
+    button.disabled=false;button.textContent='ESTABLECER MI CONTRASEÑA';
+  }
 }
 
 async function desactivarInvestigador(){
