@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const state={gps:null,watchId:null,heading:null,elevation:null,rawHeading:null,rawElevation:null,source:'Sin sensor',orientation:null,calibrated:false,stream:null,timer:null,yawOffset:0,pitchOffset:0,lastSat:[],lastSatAt:0,lastPlanets:[],lastPlanetsAt:0,aircraftCache:new Map(),visible:new Map(),screenPositions:new Map(),orientationAt:0,sensorAt:0};
+const state={gps:null,watchId:null,heading:null,elevation:null,rawHeading:null,rawElevation:null,source:'Sin sensor',orientation:null,calibrated:false,stream:null,timer:null,yawOffset:0,pitchOffset:0,lastSat:[],lastSatAt:0,lastPlanets:[],lastPlanetsAt:0,aircraftCache:new Map(),visible:new Map(),screenPositions:new Map(),orientationAt:0,sensorAt:0,compassAlpha:null,compassAt:0,headingSamples:[],elevationSamples:[]};
 const NAMES={Sun:'Sol',Moon:'Luna',Mercury:'Mercurio',Venus:'Venus',Mars:'Marte',Jupiter:'Júpiter',Saturn:'Saturno'};
 const norm=v=>((v%360)+360)%360;
 const delta=(a,b)=>((a-b+540)%360)-180;
@@ -19,29 +19,46 @@ function updateReadouts(){
 function onGps(p){const c=p.coords;state.gps={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,altitude:c.altitude,timestamp:p.timestamp};updateReadouts();}
 function gpsError(e){const m={1:'Permiso GPS denegado.',2:'No se pudo determinar la ubicación.',3:'La solicitud GPS agotó el tiempo.'};status((m[e.code]||'Error GPS')+' Revisá los permisos.','error');}
 function smoothAngle(previous,next,weight){if(!Number.isFinite(previous))return next;const r=delta(next,previous)*Math.PI/180;return norm(previous+Math.atan2(Math.sin(r)*weight,1-weight+Math.cos(r)*weight)*180/Math.PI);}
+function median(values){
+ const sorted=values.slice().sort((a,b)=>a-b);
+ return sorted[Math.floor(sorted.length/2)];
+}
+function circularMean(values){
+ const sin=values.reduce((n,v)=>n+Math.sin(v*Math.PI/180),0);
+ const cos=values.reduce((n,v)=>n+Math.cos(v*Math.PI/180),0);
+ return norm(Math.atan2(sin,cos)*180/Math.PI);
+}
 function onOrientation(e,absoluteEvent=false){
+ const now=Date.now();
  state.orientation={alpha:e.alpha,beta:e.beta,gamma:e.gamma,absolute:!!e.absolute};
- state.sensorAt=Date.now();
+ state.sensorAt=now;
  const hasTilt=Number.isFinite(e.beta)&&Number.isFinite(e.gamma);
- let alpha=null;
+ let alpha=null,directCompass=false;
  if(Number.isFinite(e.webkitCompassHeading)){
-  alpha=norm(360-e.webkitCompassHeading);
-  state.source='Brújula magnética + vector de cámara';
+  alpha=norm(360-e.webkitCompassHeading);directCompass=true;
+  state.source='Brújula magnética estabilizada + vector de cámara';
  }else if((e.absolute===true||absoluteEvent)&&Number.isFinite(e.alpha)){
-  alpha=norm(e.alpha);
-  state.source='Orientación absoluta + vector de cámara';
+  alpha=norm(e.alpha);directCompass=true;
+  state.source='Orientación absoluta estabilizada + vector de cámara';
+ }else if(Number.isFinite(state.compassAlpha)&&now-state.compassAt<1500){
+  // Conserva el último rumbo absoluto válido: los eventos relativos
+  // de inclinación no deben borrar la brújula.
+  alpha=state.compassAlpha;
  }else{
-  state.source='Inclinación disponible; rumbo absoluto no disponible';
+  state.source='Inclinación disponible; esperando rumbo absoluto';
  }
+ if(directCompass){state.compassAlpha=alpha;state.compassAt=now;}
  if(hasTilt){
-  // Matriz de DeviceOrientation (Z-X-Y). Se proyecta el eje óptico
-  // trasero del teléfono (0,0,-1) sobre el marco terrestre.
+  // Proyección del eje óptico trasero del teléfono sobre el marco terrestre.
   const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
   const cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
   const up=Math.max(-1,Math.min(1,-cb*cg));
   const el=Math.asin(up)*180/Math.PI;
   state.rawElevation=el;
-  state.elevation=Number.isFinite(state.elevation)?state.elevation*.84+el*.16:el;
+  state.elevationSamples.push(el);
+  if(state.elevationSamples.length>7)state.elevationSamples.shift();
+  const stableEl=median(state.elevationSamples);
+  state.elevation=Number.isFinite(state.elevation)?state.elevation*.92+stableEl*.08:stableEl;
   if(Number.isFinite(alpha)){
    const ca=Math.cos(alpha*Math.PI/180),sa=Math.sin(alpha*Math.PI/180);
    const r13=ca*sg+sa*sb*cg;
@@ -49,16 +66,22 @@ function onOrientation(e,absoluteEvent=false){
    const east=-r13,north=-r23;
    const az=norm(Math.atan2(east,north)*180/Math.PI);
    state.rawHeading=az;
-   state.heading=smoothAngle(state.heading,az,.045);
+   state.headingSamples.push(az);
+   if(state.headingSamples.length>9)state.headingSamples.shift();
+   const stableAz=circularMean(state.headingSamples);
+   state.heading=smoothAngle(state.heading,stableAz,.08);
   }else{
    state.rawHeading=null;
    state.heading=null;
+   state.headingSamples=[];
   }
  }else{
-  state.rawHeading=null;state.rawElevation=null;state.heading=null;state.elevation=null;
+  state.rawHeading=null;state.rawElevation=null;
+  state.heading=null;state.elevation=null;
+  state.headingSamples=[];state.elevationSamples=[];
   state.source='Lectura incompleta de los sensores';
  }
- const now=Date.now();if(now-state.orientationAt>200){state.orientationAt=now;updateReadouts();}
+ if(now-state.orientationAt>200){state.orientationAt=now;updateReadouts();}
 }
 function absoluteHandler(e){onOrientation(e,true);}
 async function beginCalibration(){
@@ -140,7 +163,18 @@ function project(items,layer){
   seen.add(key);state.visible.set(key,{inside:true,at:now});
  }
  for(const [k,v] of state.visible)if(!seen.has(k)&&now-v.at>(k.startsWith('planet:')?30000:15000)){state.visible.delete(k);state.screenPositions.delete(k);}
- return found.slice(0,30);
+ // Prioridad visual: nunca sacrificar Sol, Luna o planetas por una lista
+ // extensa de satélites. Entre satélites se muestran primero los más cercanos
+ // al centro del campo visual.
+ const priority={planet:0,aircraft:1,satellite:2};
+ found.sort((a,b)=>{
+  const rank=(priority[a.kind]??3)-(priority[b.kind]??3);
+  if(rank)return rank;
+  const da=Math.hypot(delta(a.az,heading),a.unknown?0:a.el-elevation);
+  const db=Math.hypot(delta(b.az,heading),b.unknown?0:b.el-elevation);
+  return da-db;
+ });
+ return found.slice(0,60);
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
