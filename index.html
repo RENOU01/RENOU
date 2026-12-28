@@ -3924,9 +3924,28 @@ function closeMod(e){
   document.body.style.overflow='';
 }
 document.getElementById('modal-box').addEventListener('click',e=>e.stopPropagation());
-function goto(name){
+let renouBackNavigationReady=false;
+function initRenouBackNavigation(){
+  if(renouBackNavigationReady)return;
+  const active=document.querySelector('.section.active');
+  const initial=active?.id?.replace(/^sec-/,'')||'home';
+  history.replaceState({...history.state,renouSection:initial},document.title,location.href);
+  window.addEventListener('popstate',event=>{
+    const previous=event.state?.renouSection;
+    if(previous&&document.getElementById('sec-'+previous)){
+      goto(previous,{fromHistory:true});
+    }
+  });
+  renouBackNavigationReady=true;
+}
+function goto(name,options={}){
   const section=document.getElementById('sec-'+name);
   if(!section){console.warn('RENOU: sección no encontrada:',name);return;}
+  initRenouBackNavigation();
+  const current=document.querySelector('.section.active')?.id?.replace(/^sec-/,'');
+  if(!options.fromHistory&&current!==name){
+    history.pushState({renouSection:name},document.title,location.href);
+  }
   if(name!=='renou-ar'&&window.renouARStop)window.renouARStop();
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   section.classList.add('active');
