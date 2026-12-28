@@ -41,3 +41,10 @@
 .renou-ar-point.planet{--ar-point-color:#ffc84a;--ar-point-glow:rgba(255,200,74,.8)}
 .renou-ar-point.edge .renou-ar-dot{opacity:.65}
 .renou-ar-camera-hud{display:none!important}
+
+/* Mantener estable el bloque de calibración mientras cambian las lecturas. */
+#renou-ar-cal-status{min-height:4.8em;display:flex;align-items:center;}
+.renou-ar-cal-grid>div{min-height:68px;}
+.renou-ar-cal-grid strong{min-height:2.4em;}
+.renou-ar-actions{align-items:stretch;}
+.renou-ar-actions .locator-btn{min-height:42px;}
