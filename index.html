@@ -1854,7 +1854,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(36,91,125,.22),transpar
       <button class="qb" data-val="si" onclick="selQ('A2',this)"><span class="qi">&#9989;</span>Si</button>
       <button class="qb" data-val="no" onclick="selQ('A2',this)"><span class="qi">&#10060;</span>No</button>
     </div>
-    <div class="form-nav"><button class="btn-next" id="nxt1" onclick="goStep(2)" disabled>SIGUIENTE</button></div>
+    <div class="form-nav"><button class="btn-back" type="button" disabled aria-disabled="true">ANTERIOR</button><button class="btn-next" id="nxt1" onclick="goStep(2)" disabled>SIGUIENTE</button></div>
   </div>
 
   <!-- PASO B -->
@@ -3438,12 +3438,39 @@ function resetMapFilters(){
   mapTypeFilt='todos'; applyMapFilters();
 }
 let cs=1;
+let maxReachedStep=1;
 const F={A1:'',A2:'',D1:[],D2:[],D3:'',D4:[],D5:'',C3:'',E1:'',E2:'',E3:'',F1:'',F3:'',J1:'anónimo',media:[]};
+function canLeaveStep(step){
+  if(step===1)return !!(F.A1&&F.A2);
+  if(step===2)return true; // Los datos de contacto son opcionales.
+  if(step===3)return !!(document.getElementById('C1').value&&document.getElementById('C4c').value.trim());
+  if(step===4||step===5||step===6)return true; // Observaciones adicionales y evidencias son opcionales.
+  if(step===7)return document.getElementById('H1').value.trim().length>=15;
+  if(step===8)return !!(document.getElementById('I0').checked&&document.getElementById('I1').checked&&document.getElementById('I2').checked);
+  return false;
+}
 function goStep(n){
-  document.getElementById('sp'+cs).classList.remove('active');document.getElementById('si'+cs).classList.remove('active');document.getElementById('si'+cs).classList.add('done');
-  cs=n;document.getElementById('sp'+cs).classList.add('active');document.getElementById('si'+cs).classList.add('active');document.getElementById('si'+cs).classList.remove('done');
+  n=Number(n);
+  if(!Number.isInteger(n)||n<1||n>9||Math.abs(n-cs)!==1)return;
+  if(n>cs){
+    if(cs>maxReachedStep||!canLeaveStep(cs)){
+      const messages={1:'Selecciona la modalidad y si autorizas el contacto.',3:'Completa la fecha y la ciudad del evento.',7:'Describe el avistamiento con al menos 15 caracteres.',8:'Debes aceptar los tres consentimientos obligatorios para continuar.'};
+      toast(messages[cs]||'Completa esta etapa antes de continuar.',true);
+      return;
+    }
+    maxReachedStep=Math.max(maxReachedStep,n);
+  }
+  document.getElementById('sp'+cs).classList.remove('active');
+  document.getElementById('si'+cs).classList.remove('active');
+  if(n>cs)document.getElementById('si'+cs).classList.add('done');
+  else document.getElementById('si'+cs).classList.remove('done');
+  cs=n;
+  document.getElementById('sp'+cs).classList.add('active');
+  document.getElementById('si'+cs).classList.add('active');
+  document.getElementById('si'+cs).classList.remove('done');
   document.getElementById('pfill').style.width=(cs/9*100)+'%';
-  if(cs===9)buildReview();document.querySelector('.form-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+  if(cs===9)buildReview();
+  document.querySelector('.form-wrap').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function selQ(key,btn,tri){
   const g=btn.closest('.qg');g.querySelectorAll('.qb').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');F[key]=btn.dataset.val;
