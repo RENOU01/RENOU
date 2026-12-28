@@ -31,7 +31,6 @@ function circularMean(values){
 function onOrientation(e,absoluteEvent=false){
  const now=Date.now();
  state.orientation={alpha:e.alpha,beta:e.beta,gamma:e.gamma,absolute:!!e.absolute};
- state.sensorAt=now;
  const hasTilt=Number.isFinite(e.beta)&&Number.isFinite(e.gamma);
  let alpha=null,directCompass=false;
  if(Number.isFinite(e.webkitCompassHeading)){
@@ -70,15 +69,11 @@ function onOrientation(e,absoluteEvent=false){
    if(state.headingSamples.length>9)state.headingSamples.shift();
    const stableAz=circularMean(state.headingSamples);
    state.heading=smoothAngle(state.heading,stableAz,.08);
-  }else{
-   state.rawHeading=null;
-   state.heading=null;
-   state.headingSamples=[];
   }
- }else{
-  state.rawHeading=null;state.rawElevation=null;
-  state.heading=null;state.elevation=null;
-  state.headingSamples=[];state.elevationSamples=[];
+  // Solo una lectura completa y válida renueva la vigencia de calibración.
+  // Los eventos parciales no borran valores buenos ni hacen parpadear el botón.
+  if(Number.isFinite(state.heading)&&Number.isFinite(state.elevation))state.sensorAt=now;
+ }else if(!Number.isFinite(state.heading)||!Number.isFinite(state.elevation)){
   state.source='Lectura incompleta de los sensores';
  }
  if(now-state.orientationAt>200){state.orientationAt=now;updateReadouts();}
